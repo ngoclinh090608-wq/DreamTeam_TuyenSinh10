@@ -4,32 +4,7 @@ require_once dirname(__DIR__) . '/includes/ui.php';
 require_once dirname(__DIR__) . '/services/candidate_number_service.php';
 require_once dirname(__DIR__) . '/services/exam_service.php';
 
-// Support quick demo access if requested
-if (isset($_GET['demo_as_bantuyensinh']) || isset($_GET['demo_state'])) {
-    if (session_status() === PHP_SESSION_NONE) @session_start();
-    if (empty($_SESSION['user'])) {
-        $_SESSION['user'] = [
-            'maTaiKhoan' => 'TK_BANTUYENSINH',
-            'tenDangNhap' => 'bantuyensinh',
-            'hoTen' => 'Ban Tuyển sinh Sở GD&ĐT',
-            'vaiTro' => 'BAN_TUYEN_SINH',
-            'maThiSinh' => null,
-        ];
-        $_SESSION['last_seen'] = time();
-    }
-}
-
-$user = current_user();
-if (!$user) {
-    if (isset($_SESSION['user'])) {
-        $user = $_SESSION['user'];
-    } else {
-        $next = $_SERVER['REQUEST_URI'] ?? '';
-        ui_redirect('auth/login.php', $next !== '' ? ['next' => $next] : []);
-    }
-} elseif (!has_role($user, ['BAN_TUYEN_SINH', 'QUAN_TRI'])) {
-    tu_choi_truy_cap('candidates');
-}
+$user = require_role(['BAN_TUYEN_SINH', 'QUAN_TRI']);
 
 $error = null;
 $details = [];
@@ -62,13 +37,12 @@ if (!$councils) {
     ];
 }
 
-$exam = candidate_number_exam_scope($council);
-
 // Xử lý các yêu cầu POST
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         if ($csrf = ui_csrf_error()) throw new BusinessException($csrf);
         if (ui_input('confirm') !== '1') throw new BusinessException('Vui lòng xác nhận thao tác.');
+        $exam = candidate_number_exam_scope($council);
 
         $action = ui_input('action') ?: 'issue';
         if (!in_array($action, ['issue', 'issue_scope', 'revoke', 'revoke_scope', 'revoke_all'], true)) {
@@ -86,6 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($action === 'revoke_all') {
+            if (ui_input('revokeConfirmed') !== '1') throw new BusinessException('Vui lòng xác nhận thu hồi toàn bộ số báo danh.');
             // Alternative Flow 7.1: Hủy/Thu hồi toàn bộ SBD (Reset)
             $count = candidate_revoke_all($user, $council, true);
             flash_set('success', 'Đã hủy và thu hồi toàn bộ số báo danh (' . $count . ' thí sinh). Toàn bộ thí sinh được đưa về trạng thái "Chưa có SBD".');
@@ -98,10 +73,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($action === 'issue_scope') {
             // Basic Flow Bước 4, 5, 6: Cấp cho toàn bộ thí sinh trong phạm vi đang chờ cấp
             $pendingList = candidate_number_directory($council, 'pending');
+            $ids = array_column($pendingList, 'maThiSinh');
+            if (ui_input('expectedCount') !== (string) count($ids)
+                || !hash_equals(hash('sha256', json_encode($ids)), ui_input('scopeFingerprint'))) {
+                throw new BusinessException('Số hồ sơ đã thay đổi. Vui lòng kiểm tra và xác nhận lại.');
+            }
             if (empty($pendingList)) {
                 throw new BusinessException('Không có thí sinh nào đang chờ cấp số báo danh.');
             }
-            $ids = array_column($pendingList, 'maThiSinh');
         } elseif ($action === 'revoke_scope') {
             $issuedList = candidate_number_directory($council, 'issued');
             if (empty($issuedList)) {
@@ -114,6 +93,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             throw new BusinessException('Vui lòng chọn ít nhất một thí sinh để thực hiện.');
         }
 
+        if ($council !== '') {
+            $allowed = array_fill_keys(array_column(candidate_number_directory($council, 'all'), 'maThiSinh'), true);
+            foreach ($ids as $id) {
+                if (!is_string($id) || !isset($allowed[$id])) {
+                    throw new BusinessException('Thí sinh không thuộc phạm vi hội đồng đã chọn.');
+                }
+            }
+        }
+
         if (in_array($action, ['revoke', 'revoke_scope'], true)) {
             $count = candidate_revoke_numbers($user, $ids, true);
             flash_set('success', 'Đã thu hồi số báo danh của ' . $count . ' thí sinh.');
@@ -121,7 +109,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             // Basic Flow Bước 6 & 7: Cấp SBD
             $issued = candidate_issue_numbers($user, $ids, $exam);
-            flash_set('success', 'Đã cấp Số báo danh thành công cho ' . count($issued) . ' thí sinh.');
+            flash_set('success', 'Đã cấp số báo danh cho ' . count($issued) . ' thí sinh.');
             ui_redirect('candidates/cap-so-bao-danh.php', ['hoiDong' => $council, 'trangThai' => 'issued']);
         }
     } catch (BusinessException $e) {
@@ -170,12 +158,16 @@ if (ui_input('export') === '1') {
 }
 
 // 3. Tính toán số liệu tổng thể (Basic Flow Bước 2)
+$pendingIds = [];
 try {
     $allCandidatesInScope = candidate_number_directory($council, 'all');
     foreach ($allCandidatesInScope as $cand) {
         $totalEligible++;
         if (empty($cand['soBaoDanh'])) {
             $totalPending++;
+            if ((int) $cand['dieuKienDuThi'] === 1 && $cand['trangThaiDangKyDuThi'] === 'Đã duyệt') {
+                $pendingIds[] = $cand['maThiSinh'];
+            }
         } else {
             $totalIssued++;
         }
@@ -462,6 +454,8 @@ if ($error) ui_notice('error', $error, $details);
     <input type="hidden" name="confirm" value="1">
     <input type="hidden" name="hoiDong" value="<?= e($council) ?>">
     <input type="hidden" name="trangThai" value="<?= e($state) ?>">
+    <input type="hidden" name="expectedCount" value="<?= count($pendingIds) ?>">
+    <input type="hidden" name="scopeFingerprint" value="<?= e(hash('sha256', json_encode($pendingIds))) ?>">
 
     <section class="sbd-table-card">
       <div class="table-top">
@@ -678,7 +672,7 @@ if ($error) ui_notice('error', $error, $details);
 
       <div style="margin-bottom:20px">
         <label style="display:flex;align-items:flex-start;gap:8px;font-size:13.5px;cursor:pointer">
-          <input type="checkbox" id="revokeConfirmCheckbox" required onchange="document.getElementById('revokeSubmitBtn').disabled = !this.checked;">
+          <input type="checkbox" id="revokeConfirmCheckbox" name="revokeConfirmed" value="1" onchange="document.getElementById('revokeSubmitBtn').disabled = !this.checked;">
           <span>Tôi xác nhận danh sách bị sai lệch và đồng ý thu hồi toàn bộ số báo danh đã tạo.</span>
         </label>
       </div>
