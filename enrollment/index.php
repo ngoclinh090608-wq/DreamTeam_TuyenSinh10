@@ -90,9 +90,6 @@ ui_page_start(
 );
 ?>
 
-<link rel="stylesheet"
-      href="<?= e(url('assets/css/uc19-enrollment.css')) ?>">
-
 <div class="uc19-page">
 
     <!-- BỘ LỌC -->
