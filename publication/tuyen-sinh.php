@@ -56,7 +56,6 @@ try {
 ui_page_start('publication', 'Công bố kết quả tuyển sinh', 'HỘI ĐỒNG TUYỂN SINH',
     'Kiểm tra kết quả xét tuyển đã phê duyệt và công bố để thí sinh tra cứu.', 'UC22');
 ?>
-<link rel="stylesheet" href="<?= e(url('assets/css/uc22-publication.css')) ?>">
 <div class="uc22-page">
     <?php ui_flashes(); ?>
     <?php if ($loi !== ''): ?>

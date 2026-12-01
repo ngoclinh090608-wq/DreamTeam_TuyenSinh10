@@ -117,11 +117,6 @@ ui_page_start(
 );
 ?>
 
-<link
-    rel="stylesheet"
-    href="<?= e(url('assets/css/uc20-enrollment.css')) ?>"
->
-
 <div class="uc20-page">
 
     <?php ui_flashes(); ?>
