@@ -53,22 +53,6 @@ function uc20_layDanhSachTruong(): array
 }
 
 // =============================================
-// 2. KIỂM TRA ĐỊNH DẠNG MÃ
-// =============================================
-
-function uc20_kiemTraMa(string $ma): bool
-{
-    if ($ma === '') {
-        return true;
-    }
-
-    return (bool)preg_match(
-        '/\A[A-Za-z0-9_-]{1,20}\z/D',
-        $ma
-    );
-}
-
-// =============================================
 // 3. TÌM KIẾM THÍ SINH
 // =============================================
 
