@@ -243,11 +243,6 @@ ui_page_start(
 );
 ?>
 
-<link
-    rel="stylesheet"
-    href="<?= e(url('assets/css/uc21-statistics.css')) ?>"
->
-
 <div class="uc21-page">
 
     <!-- ====================================
