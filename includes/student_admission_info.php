@@ -401,7 +401,7 @@ $isDemoEmpty = isset($_GET['demo_state']) && $_GET['demo_state'] === 'empty';
                 <dd><?= e($method) ?></dd>
               </div>
               <div class="admission-spec-item">
-                <dt>Học phí áp dụng</dt>
+                <dt>Học phí theo thông tin công bố</dt>
                 <dd><?= $fee > 0 ? e(number_format($fee, 0, ',', '.')) . ' đồng' : 'Theo quy định công lập' ?></dd>
               </div>
               <div class="admission-spec-item">
