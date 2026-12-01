@@ -21,6 +21,10 @@ try {
     $q=$p->prepare("UPDATE KetQuaChamThi g JOIN BaiThi b ON b.maBaiThi=g.maBaiThi SET g.trangThaiCongBo='Chưa công bố' WHERE b.maThiSinh=?");$q->execute([$row['maThiSinh']]);
     lookup_check(public_published_scores($row['soBaoDanh'],$row['ngaySinh'])===[],'unpublished scores never exposed');
 } finally {$p->rollBack();}
-passthru('python3 '.escapeshellarg(__DIR__.'/kiem_thu_public_scores_http.py'),$status);
+passthru(
+    'python3 '.escapeshellarg(__DIR__.'/kiem_thu_public_scores_http.py')
+    .' '.escapeshellarg($row['soBaoDanh']).' '.escapeshellarg($row['ngaySinh']),
+    $status
+);
 lookup_check($status===0,'anonymous HTTP: CSRF, lookup and unchanged private routes');
 echo "Public scores: $checks checks passed.\n";
