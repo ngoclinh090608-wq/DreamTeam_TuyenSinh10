@@ -15,7 +15,7 @@ $studentShell = $layout === 'dashboard' && function_exists('current_user') && ha
   <title><?= e($page_title) ?> | Cổng thông tin tuyển sinh vào lớp 10</title>
   <link rel="icon" type="image/svg+xml" href="<?= e(url('assets/images/logo.svg')) ?>">
   <link rel="stylesheet" href="<?= e(url('assets/css/style.css')) ?>">
-  <link rel="stylesheet" href="<?= e(url('assets/css/portal.css')) ?>">
+  <link rel="stylesheet" href="<?= e(url('assets/css/portal.css') . '?v=' . filemtime(__DIR__ . '/../assets/css/portal.css')) ?>">
   <script defer src="<?= e(url('assets/js/app.js')) ?>"></script>
 </head>
 <body class="<?= $studentShell ? 'student-body' : ($layout === 'dashboard' ? 'dash-body' : 'public-body') ?>">
