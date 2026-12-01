@@ -49,6 +49,8 @@ khoi_phuc(){
 trap khoi_phuc EXIT
 
 SO_CA=0; SO_DUNG=0; SO_SAI=0
+# v(): ghi chuỗi tiếng Việt ra file để curl dùng --data-urlencode "@file", tránh lỗi mã hóa trong Git Bash trên Windows.
+v(){ printf '%s' "$2" > "$V/$1"; }
 ok(){ printf '%s\t%s\t%s\tĐẠT\n' "$1" "$2" "$3" >> "$OUT"; SO_CA=$((SO_CA+1)); SO_DUNG=$((SO_DUNG+1)); printf '  \033[32m✓\033[0m %-6s %s\n' "$1" "$2"; }
 ko(){ printf '%s\t%s\t%s\tLỖI: %s\n' "$1" "$2" "$3" "$4" >> "$OUT"; SO_CA=$((SO_CA+1)); SO_SAI=$((SO_SAI+1)); printf '  \033[31m✗\033[0m %-6s %s (%s)\n' "$1" "$2" "$4"; }
 
@@ -63,7 +65,7 @@ post(){ local url="$1"; shift; curl -s -c "$J" -b "$J" -L "$B/$url" --data-urlen
 
 MAT_KHAU_DEMO="${MAT_KHAU_DEMO:-dreamteam2026}"
 dang_nhap(){
-  rm -f "$J"
+  J=$(mktemp "$S/cookie.XXXXXX") || return 1
   local t; t=$(tok "auth/login.php")
   curl -s -o "$NUL" -c "$J" -b "$J" "$B/auth/login.php" \
     --data-urlencode "csrf_token=$t" \
@@ -112,7 +114,8 @@ post "exam/tao-phong.php" -d "action=tao_phong&kyThi=KT2026&maDiemThi=DT01&maPho
 
 # Tạo phòng mới P103 thành công
 T=$(tok "exam/tao-phong.php?kyThi=KT2026&diemThi=DT01")
-post "exam/tao-phong.php" -d "action=tao_phong&kyThi=KT2026&maDiemThi=DT01&maPhong=P103&tenPhong=Phòng+103&sucChua=12" | kiem UC06 "Tạo phòng thi P103 thành công" "Tạo thông tin phòng thi thành công."
+v phong103 'Phòng 103'
+post "exam/tao-phong.php" -d "action=tao_phong&kyThi=KT2026&maDiemThi=DT01&maPhong=P103&sucChua=12" --data-urlencode "tenPhong@$V/phong103" | kiem UC06 "Tạo phòng thi P103 thành công" "Tạo thông tin phòng thi thành công."
 dung UC06 "CSDL có phòng P103 sức chứa 12" "$(gtri "SELECT COUNT(*) FROM PhongThi WHERE maPhong = 'P103'")" 1
 
 # Xóa phòng thi vừa tạo P103 (chưa có thí sinh)
@@ -130,13 +133,15 @@ dung UC06 "Sức chứa không hợp lệ không tạo phòng" "$(gtri "SELECT C
 # UC06: 100 ký tự tiếng Việt hợp lệ dù dài hơn 100 byte; 101 ký tự phải bị chặn.
 printf -v TEN_100 '%*s' 100 ''
 TEN_100=${TEN_100// /Đ}
+v ten100 "$TEN_100"
+v ten101 "${TEN_100}Đ"
 T=$(tok "exam/tao-phong.php?kyThi=KT2026&diemThi=DT01")
-post "exam/tao-phong.php" -d "action=tao_phong&kyThi=KT2026&maDiemThi=DT01&maPhong=P_UTF_TEST&sucChua=1" --data-urlencode "tenPhong=$TEN_100" | kiem UC06 "Chấp nhận tên phòng 100 ký tự tiếng Việt" "Tạo thông tin phòng thi thành công."
+post "exam/tao-phong.php" -d "action=tao_phong&kyThi=KT2026&maDiemThi=DT01&maPhong=P_UTF_TEST&sucChua=1" --data-urlencode "tenPhong@$V/ten100" | kiem UC06 "Chấp nhận tên phòng 100 ký tự tiếng Việt" "Tạo thông tin phòng thi thành công."
 dung UC06 "Lưu đủ 100 ký tự, sức chứa nguyên 1" "$(gtri "SELECT CONCAT(CHAR_LENGTH(tenPhong), ':', sucChua) FROM PhongThi WHERE maPhong='P_UTF_TEST'")" "100:1"
 T=$(tok "exam/tao-phong.php?kyThi=KT2026&diemThi=DT01")
 post "exam/tao-phong.php" -d "action=xoa_phong&kyThi=KT2026&diemThi=DT01&maPhongXoa=P_UTF_TEST" > "$NUL"
 T=$(tok "exam/tao-phong.php?kyThi=KT2026&diemThi=DT01")
-post "exam/tao-phong.php" -d "action=tao_phong&kyThi=KT2026&maDiemThi=DT01&maPhong=P_UTF_TEST&sucChua=12" --data-urlencode "tenPhong=${TEN_100}Đ" | kiem UC06 "Từ chối tên phòng 101 ký tự" "Thông tin phòng thi không hợp lệ."
+post "exam/tao-phong.php" -d "action=tao_phong&kyThi=KT2026&maDiemThi=DT01&maPhong=P_UTF_TEST&sucChua=12" --data-urlencode "tenPhong@$V/ten101" | kiem UC06 "Từ chối tên phòng 101 ký tự" "Thông tin phòng thi không hợp lệ."
 dung UC06 "Tên vượt giới hạn không tạo phòng" "$(gtri "SELECT COUNT(*) FROM PhongThi WHERE maPhong='P_UTF_TEST'")" 0
 
 # Chặn xóa phòng P101 đang có thí sinh
@@ -187,8 +192,9 @@ get "exam/tao-phong.php?kyThi=KT2026&diemThi=DT01" | kiem UC06 "Tự động sin
 T=$(tok "exam/tao-phong.php?kyThi=KT2026&diemThi=DT01")
 post "exam/tao-phong.php" -d "action=tao_phong&kyThi=KT2026&maDiemThi=DT01&maPhong=P199&tenPhong=Phong+199&sucChua=0" | kiem UC06 "Sức chứa 0 bị báo lỗi" "Thông tin phòng thi không hợp lệ."
 # UC06 8.1: trùng tên phòng trong cùng điểm thi
+v p101 "Phòng 101"
 T=$(tok "exam/tao-phong.php?kyThi=KT2026&diemThi=DT01")
-post "exam/tao-phong.php" --data-urlencode "tenPhong=Phòng 101" -d "action=tao_phong&kyThi=KT2026&maDiemThi=DT01&maPhong=P199&sucChua=12" | kiem UC06 "Trùng tên phòng trong điểm thi bị báo lỗi" "Thông tin phòng thi bị trùng."
+post "exam/tao-phong.php" --data-urlencode "tenPhong@$V/p101" -d "action=tao_phong&kyThi=KT2026&maDiemThi=DT01&maPhong=P199&sucChua=12" | kiem UC06 "Trùng tên phòng trong điểm thi bị báo lỗi" "Thông tin phòng thi bị trùng."
 
 # UC07 6.3: cảnh báo thí sinh khác khu vực đang ở điểm thi
 T=$(tok "exam/phan-phong.php?kyThi=KT2026&diemThi=DT01")
