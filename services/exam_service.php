@@ -157,10 +157,6 @@ function exam_ds_phong_thi(string $maDiemThi = ''): array {
     return db()->query($sql . ' ORDER BY d.maDiemThi, p.maPhong')->fetchAll();
 }
 
-function exam_ds_mon_thi(): array {
-    return db()->query('SELECT maMonThi, tenMonThi, thangDiem FROM MonThi ORDER BY maMonThi')->fetchAll();
-}
-
 // =============================================================================
 // UC06: TẠO THÔNG TIN PHÒNG THI (Ban Tuyển sinh Sở GD&ĐT)
 // =============================================================================
