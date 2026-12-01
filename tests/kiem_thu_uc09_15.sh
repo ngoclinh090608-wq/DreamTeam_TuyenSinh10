@@ -83,7 +83,15 @@ tok(){ get "$1" | grep -o 'name="csrf_token" value="[^"]*"' | head -1 | sed 's/.
 post(){ local url="$1"; shift; curl -s -c "$J" -b "$J" -L "$B/$url" --data-urlencode "csrf_token=$T" "$@"; }
 # Đăng nhập bằng tài khoản demo (mật khẩu chung dreamteam2026), phiên mới mỗi lần.
 MAT_KHAU_DEMO="${MAT_KHAU_DEMO:-dreamteam2026}"
-dang_nhap(){ rm -f "$J"; TK_HIEN_TAI="$1"; local t; t=$(tok "auth/login.php"); curl -s -o "$NUL" -c "$J" -b "$J" "$B/auth/login.php" --data-urlencode "csrf_token=$t" --data-urlencode "tenDangNhap=$1" --data-urlencode "matKhau=${2:-$MAT_KHAU_DEMO}"; }
+dang_nhap(){
+  J=$(mktemp "$S/cookie.XXXXXX") || return 1
+  TK_HIEN_TAI="$1"
+  local t; t=$(tok "auth/login.php")
+  curl -s -o "$NUL" -c "$J" -b "$J" "$B/auth/login.php" \
+    --data-urlencode "csrf_token=$t" \
+    --data-urlencode "tenDangNhap=$1" \
+    --data-urlencode "matKhau=${2:-$MAT_KHAU_DEMO}"
+}
 
 # ================= Đăng nhập, đăng xuất, đổi mật khẩu, phân quyền =================
 ma_http(){ curl -s -o "$NUL" -c "$J" -b "$J" -w '%{http_code}' "$B/$1"; }

@@ -104,14 +104,13 @@ function candidate_number_context(PDO $pdo, array $candidate, string $exam = '')
 
 function candidate_number_exam_scope(string $council): string {
     if ($council === '') return '';
-    try {
-        if (live_available()) {
-            $q = db()->prepare('SELECT maKyThi FROM HoiDongThi WHERE maHoiDongThi=?'); $q->execute([$council]);
-            $exam = $q->fetchColumn();
-            if (!$exam) throw new BusinessException('Hội đồng thi không tồn tại.');
-            return (string)$exam;
-        }
-    } catch (Throwable $e) {}
+    if (live_available()) {
+        $q = db()->prepare('SELECT maKyThi FROM HoiDongThi WHERE maHoiDongThi=?');
+        $q->execute([$council]);
+        $exam = $q->fetchColumn();
+        if (!$exam) throw new BusinessException('Hội đồng thi không tồn tại.');
+        return (string)$exam;
+    }
     return 'KTDEMO26';
 }
 
@@ -247,9 +246,10 @@ function candidate_revoke_numbers(array $actor, array $ids, bool $confirmed): in
     }
     $ids = array_values(array_unique($ids)); sort($ids);
 
-    try {
-        if (live_available()) {
-            $pdo = db(); $pdo->beginTransaction();
+    if (live_available()) {
+        $pdo = db();
+        $pdo->beginTransaction();
+        try {
             $marks = implode(',', array_fill(0, count($ids), '?'));
             $q = $pdo->prepare("SELECT maThiSinh,soBaoDanh FROM ThiSinh WHERE maThiSinh IN ($marks) ORDER BY maThiSinh FOR UPDATE");
             $q->execute($ids); $rows = $q->fetchAll();
@@ -262,9 +262,11 @@ function candidate_revoke_numbers(array $actor, array $ids, bool $confirmed): in
             $count = $q->rowCount();
             $pdo->commit();
             return $count;
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $e;
         }
-    } catch (BusinessException $e) { throw $e; }
-    catch (Throwable $e) { error_log('candidate_revoke_numbers: ' . $e->getMessage()); }
+    }
 
     // Demo session update
     $dataset = candidate_number_demo_dataset();
@@ -290,10 +292,11 @@ function candidate_revoke_all(array $actor, string $council = '', bool $confirme
     if (!$confirmed) {
         throw new BusinessException('Vui lòng xác nhận hủy toàn bộ số báo danh.');
     }
-    try {
-        if (live_available()) {
-            $exam = candidate_number_exam_scope($council);
-            $pdo = db(); $pdo->beginTransaction();
+    if (live_available()) {
+        $exam = candidate_number_exam_scope($council);
+        $pdo = db();
+        $pdo->beginTransaction();
+        try {
             $sql = "UPDATE ThiSinh t SET soBaoDanh=NULL WHERE t.soBaoDanh IS NOT NULL AND t.soBaoDanh<>''";
             $params = [];
             if ($exam !== '') {
@@ -305,9 +308,10 @@ function candidate_revoke_all(array $actor, string $council = '', bool $confirme
             $count = $st->rowCount();
             $pdo->commit();
             return $count;
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $e;
         }
-    } catch (Throwable $e) {
-        error_log('candidate_revoke_all: ' . $e->getMessage());
     }
 
     // Demo session update
@@ -341,9 +345,10 @@ function candidate_issue_numbers(array $actor, array $ids, string $exam = ''): a
     }
     $ids = array_values(array_unique($ids));
 
-    try {
-        if (live_available()) {
-            $pdo = db(); $pdo->beginTransaction();
+    if (live_available()) {
+        $pdo = db();
+        $pdo->beginTransaction();
+        try {
             $rows = $pdo->query('SELECT t.* FROM ThiSinh t ORDER BY t.maThiSinh FOR UPDATE')->fetchAll();
             $byId = array_column($rows, null, 'maThiSinh'); $max = 0;
             foreach ($rows as $row) {
@@ -380,9 +385,11 @@ function candidate_issue_numbers(array $actor, array $ids, string $exam = ''): a
             }
             $pdo->commit();
             return $issued;
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $e;
         }
-    } catch (BusinessException $e) { throw $e; }
-    catch (Throwable $e) { error_log('candidate_issue_numbers: ' . $e->getMessage()); }
+    }
 
     // Demo fallback allocation
     $dataset = candidate_number_demo_dataset();
