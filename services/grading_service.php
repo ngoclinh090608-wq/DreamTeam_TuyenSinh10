@@ -315,72 +315,9 @@ function capNhatTrangThaiCongBo(string $maKyThi, string $maMonThi): int {
 /** Câu chi tiết khi bài thi chưa đủ điều kiện nhập điểm (exception 8.2). */
 const TB_CT_BAI_CHUA_DANH_PHACH = 'Bài thi chưa được đánh số phách (chưa hoàn tất khâu cắt phách và chấm thi), chưa thể nhập điểm.';
 
-/**
- * Tìm danh sách bài thi cần nhập điểm theo kỳ thi và môn thi.
- * Ẩn thông tin nhận diện thí sinh theo nguyên tắc bảo mật phách (không JOIN ThiSinh).
- */
-function timBaiThiCanNhapDiem(string $maKyThi, string $maMonThi, ?string $timKiem = null): array {
-    $maKyThi = trim($maKyThi);
-    $maMonThi = trim($maMonThi);
-    $timKiem = trim((string)$timKiem);
-
-    if ($maKyThi === '' || $maMonThi === '') {
-        throw new GradingException(TB_CHON_KY_MON);
-    }
-
-    $sql = 'SELECT b.maBaiThi, b.soPhach, b.maLoBaiThi, b.trangThaiCham,
-                   m.maMonThi, m.tenMonThi, m.thangDiem,
-                   k.maKyThi, k.tenKyThi,
-                   kq.maKetQuaChamThi, kq.diemThi, kq.trangThaiCongBo
-            FROM BaiThi b
-            JOIN MonThi m ON m.maMonThi = b.maMonThi
-            JOIN KyThi k ON k.maKyThi = b.maKyThi
-            LEFT JOIN KetQuaChamThi kq ON kq.maBaiThi = b.maBaiThi
-            WHERE b.maKyThi = ? AND b.maMonThi = ?';
-
-    $params = [$maKyThi, $maMonThi];
-    if ($timKiem !== '') {
-        $sql .= ' AND (b.soPhach = ? OR b.maBaiThi = ?)';
-        $params[] = $timKiem;
-        $params[] = $timKiem;
-    }
-    // Bài chưa có kết quả lên trước để Hội đồng chấm thi tiếp tục nhập (alternative 12.1)
-    $sql .= ' ORDER BY (kq.maKetQuaChamThi IS NULL) DESC, b.soPhach, b.maBaiThi';
-
-    $st = db()->prepare($sql);
-    $st->execute($params);
-    return $st->fetchAll();
-}
-
 /** Bài thi còn cần nhập điểm: chưa có dòng KetQuaChamThi. */
 function baiThiCanNhapDiem(array $bai): bool {
     return $bai['maKetQuaChamThi'] === null;
-}
-
-/**
- * Lấy thông tin bài thi để phục vụ biểu mẫu nhập điểm (bước 6).
- * Nếu có kỳ thi/môn thi thì bài thi phải thuộc đúng phạm vi đó.
- */
-function layThongTinBaiThiNhapDiem(string $maBaiThi, string $maKyThi = '', string $maMonThi = ''): array {
-    $sql = 'SELECT b.maBaiThi, b.soPhach, b.maLoBaiThi, b.trangThaiCham,
-                   m.maMonThi, m.tenMonThi, m.thangDiem,
-                   k.maKyThi, k.tenKyThi,
-                   kq.maKetQuaChamThi, kq.diemThi, kq.trangThaiCongBo, kq.nguoiNhap, kq.thoiDiemNhap
-            FROM BaiThi b
-            JOIN MonThi m ON m.maMonThi = b.maMonThi
-            JOIN KyThi k ON k.maKyThi = b.maKyThi
-            LEFT JOIN KetQuaChamThi kq ON kq.maBaiThi = b.maBaiThi
-            WHERE (b.maBaiThi = ? OR b.soPhach = ?)';
-    $params = [$maBaiThi, $maBaiThi];
-    if ($maKyThi !== '') { $sql .= ' AND b.maKyThi = ?'; $params[] = $maKyThi; }
-    if ($maMonThi !== '') { $sql .= ' AND b.maMonThi = ?'; $params[] = $maMonThi; }
-    $st = db()->prepare($sql);
-    $st->execute($params);
-    $row = $st->fetch();
-    if (!$row) {
-        throw new GradingException(TB_KHONG_TIM_THAY_BAI, ["Không tìm thấy bài thi với mã/số phách '{$maBaiThi}' trong kỳ thi và môn thi đã chọn."]);
-    }
-    return $row;
 }
 
 /**
