@@ -16,7 +16,7 @@ $tongPhong = count($dsPhong);
 $tongSucChua = array_sum(array_column($dsPhong, 'sucChua'));
 $tongThiSinhDaPhan = array_sum(array_column($dsPhong, 'soLuongThiSinh'));
 
-ui_page_start('exam', 'Kỳ thi & phòng thi', 'Tổ chức thi · Phòng thi · Phân phòng', 'Quản lý thông tin phòng thi, phân bổ thí sinh vào các điểm thi - phòng thi và xem phân công ra đề thi.', 'UC06 · UC07 · UC08');
+ui_page_start('exam', 'Kỳ thi & phòng thi', 'Tổ chức thi · Phòng thi · Phân phòng', 'Quản lý thông tin phòng thi, phân bổ thí sinh vào các điểm thi - phòng thi và xem phân công ra đề thi.');
 exam_tabs('index.php');
 ?>
 
@@ -44,19 +44,16 @@ exam_tabs('index.php');
       <span class="quick-icon">🔢</span>
       <strong>Cấp số báo danh cho thí sinh</strong>
       <p>Đánh số báo danh tự động theo quy tắc A–B–C sau khi chốt thời gian đăng ký và hoàn tất phân phòng thi.</p>
-      <span class="uc-tag">UC03</span>
     </a>
     <a class="panel" href="<?= e(url('exam/tao-phong.php')) ?>">
       <span class="quick-icon">⊞</span>
       <strong>Tạo thông tin phòng thi</strong>
       <p>Chọn kỳ thi, điểm thi và thêm phòng thi mới với sức chứa quy định.</p>
-      <span class="uc-tag">UC06</span>
     </a>
     <a class="panel" href="<?= e(url('exam/phan-phong.php')) ?>">
       <span class="quick-icon">⇶</span>
       <strong>Phân phòng thi cho thí sinh</strong>
       <p>Phân bổ thí sinh theo trường THCS vào các phòng thi phù hợp, không vượt sức chứa.</p>
-      <span class="uc-tag">UC07</span>
     </a>
   <?php endif; ?>
 
@@ -65,7 +62,6 @@ exam_tabs('index.php');
       <span class="quick-icon">📋</span>
       <strong>Xem phân công ra đề thi</strong>
       <p>Tra cứu danh sách môn thi, cán bộ phụ trách và nhiệm vụ ra đề thi.</p>
-      <span class="uc-tag">UC08</span>
     </a>
   <?php endif; ?>
 
@@ -74,7 +70,6 @@ exam_tabs('index.php');
       <span class="quick-icon">⇆</span>
       <strong>Phân công coi thi</strong>
       <p>Phân công 2 giám thị cho từng phòng thi và từng môn thi.</p>
-      <span class="uc-tag">UC11</span>
     </a>
   <?php endif; ?>
 </div>

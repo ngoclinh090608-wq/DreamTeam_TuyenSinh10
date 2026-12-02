@@ -213,7 +213,7 @@ if (($_GET['export'] ?? '') === 'csv') {
         return preg_match('/^[\s]*[=+\-@]/u', $text) ? "'" . $text : $text;
     };
     header('Content-Type: text/csv; charset=UTF-8');
-    header('Content-Disposition: attachment; filename="UC21_' . $nam . '_' . $loai . '.csv"');
+    header('Content-Disposition: attachment; filename="thong-ke-tuyen-sinh_' . $nam . '_' . $loai . '.csv"');
     header('Cache-Control: no-store');
     $out = fopen('php://output', 'wb');
     fwrite($out, "\xEF\xBB\xBF");
@@ -238,9 +238,7 @@ ui_page_start(
     'statistics',
     'Thống kê kết quả tuyển sinh',
     'BAN TUYỂN SINH SỞ GD&ĐT',
-    'Tổng hợp, phân tích và theo dõi số liệu tuyển sinh theo từng tiêu chí.',
-    'UC21'
-);
+    'Tổng hợp, phân tích và theo dõi số liệu tuyển sinh theo từng tiêu chí.');
 ?>
 
 <div class="uc21-page">

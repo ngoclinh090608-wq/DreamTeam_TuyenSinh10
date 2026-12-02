@@ -91,7 +91,7 @@ get "grading/nhap-diem.php?kyThi=KT2026&monThi=TOAN&phongThi=P202&tuiBai=LO_P202
 get "grading/nhap-diem.php?kyThi=KT2026&monThi=TOAN&phongThi=P202&tuiBai=LO_P202_TOAN" | kiem UC05 "Có import lại túi đã điền điểm" "Import và kiểm tra file"
 get "grading/nhap-diem.php?kyThi=KT2026&monThi=TOAN" | khong UC05 "Không còn ô nhập tay" 'name="diemThi"'
 T=$(tok "grading/nhap-diem.php?kyThi=KT2026&monThi=TOAN")
-post "grading/nhap-diem.php" -d "action=nhap_diem&maBaiThi=BT046&kyThi=KT2026&monThi=TOAN&diemThi=8.75" | kiem UC05 "Chặn API nhập tay cũ" "UC05 chỉ nhập điểm bằng file Excel"
+post "grading/nhap-diem.php" -d "action=nhap_diem&maBaiThi=BT046&kyThi=KT2026&monThi=TOAN&diemThi=8.75" | kiem UC05 "Chặn API nhập tay cũ" "Chỉ nhập điểm bằng file Excel"
 dung UC05 "Nhập tay không lưu điểm" "$(gtri "SELECT COUNT(*) FROM KetQuaChamThi WHERE maBaiThi='BT046'")" 0
 
 # =============================================================================

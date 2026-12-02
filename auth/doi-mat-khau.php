@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$loiHeThong) {
     }
 }
 
-ui_page_start('', 'Đổi mật khẩu', 'Tài khoản', 'Tài khoản ' . $user['tenDangNhap'] . ' · ' . ten_vai_tro($user['vaiTro']), 'Tài khoản');
+ui_page_start('', 'Đổi mật khẩu', 'Tài khoản', 'Tài khoản ' . $user['tenDangNhap'] . ' · ' . ten_vai_tro($user['vaiTro']));
 ui_flashes();
 if ($loiHeThong) ui_notice('error', $loiHeThong);
 ?>

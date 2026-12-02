@@ -441,11 +441,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--secondary);
 .student-account-menu > div { position:absolute; right:0; top:calc(100% + 8px); min-width:165px; background:white; padding:8px; border:1px solid var(--border); border-radius:8px; box-shadow:var(--shadow); z-index:100; }
 .student-account-menu a,.student-account-menu button { display:block; width:100%; padding:10px; border:0; background:none; text-align:left; color:var(--ink); font:inherit; font-size:14px; cursor:pointer; }
 .student-account-menu a:hover,.student-account-menu button:hover { background:var(--bg); }
-.student-portal-welcome { text-align:center; max-width:800px; margin:38px auto 26px; padding:0 20px; }
-.student-portal-welcome h1 { font-size:clamp(25px,3vw,36px); margin:0 0 10px; }
-.student-portal-welcome h1 span { color:var(--primary); }
-.student-portal-welcome p { max-width:660px; margin:auto; }
-.student-portal-nav { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; width:fit-content; max-width:calc(100% - 30px); margin:0 auto 32px; padding:6px; background:#e9eef5; border:1px solid var(--border); border-radius:12px; }
+.student-portal-nav { display:flex; gap:6px; flex-wrap:wrap; justify-content:center; width:fit-content; max-width:calc(100% - 30px); margin:24px auto; padding:6px; background:#e9eef5; border:1px solid var(--border); border-radius:12px; }
 .student-portal-nav a { display:flex; gap:8px; align-items:center; padding:10px 17px; border-radius:8px; font-size:14px; font-weight:600; color:var(--muted); }
 .student-portal-nav a.is-active { background:white; color:var(--primary-dark); box-shadow:0 2px 6px rgb(38 62 80 / 9%); }
 .student-portal-content { width:min(1180px,calc(100% - 40px)); margin:0 auto 56px; min-height:48vh; }
@@ -489,11 +485,12 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--secondary);
 .student-progress small { margin-top:7px; font-weight:400; }
 .student-progress .is-complete { color:#288b43; }
 .student-progress .is-rejected { color:#bf3946; }
-.student-profile-actions { display:flex; justify-content:flex-end; margin-top:14px; }
+.student-wishes { align-self:start; }
+.student-profile-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
 @media(max-width:1200px) { .student-overview { grid-template-columns:1fr; } }
 @media(max-width:600px) { .student-progress { grid-template-columns:repeat(3,minmax(0,1fr)); row-gap:22px; } .student-preference summary { flex-wrap:wrap; } }
 @media print {
- .student-site-header,.student-portal-welcome,.student-portal-nav,.student-site-footer,.student-print-button,.student-profile-actions { display:none !important; }
+ .student-site-header,.student-portal-nav,.student-site-footer,.student-print-button,.student-profile-actions { display:none !important; }
  .student-overview { display:block; } .student-portal-content { width:100%; margin:0; }
  .student-preference:not([open]) > :not(summary) { display:block !important; }
  .student-profile,.student-preference { break-inside:avoid; }
@@ -560,12 +557,6 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--secondary);
 /* ==========================================================================
    UC01 - Xem thông tin tuyển sinh lớp 10 (Styles)
    ========================================================================== */
-.demo-flow-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 10px 16px; margin-bottom: 20px; background: #ffffff; border: 1px dashed var(--secondary); border-radius: 8px; font-size: 13px; color: var(--muted); }
-.demo-flow-toolbar .toolbar-label { font-weight: 700; color: var(--primary-dark); display: flex; align-items: center; gap: 6px; }
-.demo-flow-toolbar .toolbar-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.demo-flow-toolbar .toolbar-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 20px; background: #eaf2f8; color: var(--primary-dark); font-size: 12px; font-weight: 600; text-decoration: none; border: 1px solid transparent; transition: all .15s; }
-.demo-flow-toolbar .toolbar-chip:hover { background: var(--soft-blue); text-decoration: none; }
-.demo-flow-toolbar .toolbar-chip.is-active { background: var(--primary); color: #fff; }
 
 .admission-header-card { margin-bottom: 24px; padding: 26px 30px; background: #ffffff; border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); position: relative; overflow: hidden; }
 .admission-header-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%); }
@@ -1855,3 +1846,23 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--secondary);
 .uc22-actions { display:flex; flex-wrap:wrap; gap:12px; }
 @media(max-width:1000px) { .uc22-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:640px) { .uc22-page .uc22-card { padding:20px 16px; } .uc22-stats { grid-template-columns:1fr; } .uc22-field { max-width:none; } }
+
+/* Tra cứu điểm thi công khai */
+.portal-main .score-lookup {
+  max-width: 580px;
+  margin: clamp(24px, 5vw, 56px) auto;
+  padding: clamp(20px, 4vw, 32px);
+}
+.score-lookup-heading {
+  text-align: center;
+  margin-bottom: 24px;
+}
+.score-lookup-heading h1 {
+  margin-bottom: 8px;
+}
+.score-lookup-heading p {
+  margin-bottom: 0;
+}
+.score-lookup form > .btn {
+  width: 100%;
+}

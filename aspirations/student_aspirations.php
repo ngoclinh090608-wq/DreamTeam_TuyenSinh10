@@ -513,7 +513,7 @@ require dirname(__DIR__) . '/includes/header.php';
   </div>
 
   <!-- Thẻ kiểm tra 3 Tiền điều kiện (Preconditions) -->
-  <div class="preconditions-card" aria-label="Kiểm tra tiền điều kiện của use case">
+  <div class="preconditions-card" aria-label="Điều kiện đăng ký nguyện vọng">
     <div class="precondition-item">
       <div class="precondition-icon icon-ok" title="Đã đăng nhập">✓</div>
       <div>

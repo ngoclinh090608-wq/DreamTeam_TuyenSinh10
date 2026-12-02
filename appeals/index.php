@@ -30,7 +30,7 @@ try {
     }
 } catch (BusinessException $e) { $error = $e->getMessage(); }
 catch (Throwable $e) { error_log('appeal read: ' . $e->getMessage()); $error = 'Không thể tải dữ liệu phúc khảo. Vui lòng thử lại.'; }
-ui_page_start('appeals', $isStudent ? 'Phúc khảo của tôi' : 'Kết quả phúc khảo', 'Phúc khảo điểm thi', $isStudent ? 'Chỉ tiếp nhận bài thi của bạn từ ngày sau công bố điểm, trong 7 ngày.' : 'Xử lý yêu cầu của kỳ thi được phân công; điểm và hồ sơ phúc khảo được lưu cùng nhau.', $isStudent ? 'UC18' : 'UC16');
+ui_page_start('appeals', $isStudent ? 'Phúc khảo của tôi' : 'Kết quả phúc khảo', 'Phúc khảo điểm thi', $isStudent ? 'Chỉ tiếp nhận bài thi của bạn từ ngày sau công bố điểm, trong 7 ngày.' : 'Xử lý yêu cầu của kỳ thi được phân công; điểm và hồ sơ phúc khảo được lưu cùng nhau.');
 ui_flashes(); if ($error) ui_notice('error', $error);
 ?>
 <?php if ($isStudent): ?>

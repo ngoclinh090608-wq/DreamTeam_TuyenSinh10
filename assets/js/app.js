@@ -55,13 +55,6 @@
    const input=document.getElementById(btn.dataset.togglePassword);
    if(input){input.type=input.type==='password'?'text':'password';btn.setAttribute('aria-label',input.type==='password'?'Hiện mật khẩu':'Ẩn mật khẩu');}
  }));
- // UI-only forms never submit or modify database.
- $$('[data-demo-form]').forEach(form=>form.addEventListener('submit',ev=>{
-   ev.preventDefault(); if(!form.reportValidity())return;
-   const context=form.dataset.demoContext||'Thao tác';
-   toast(`${context}: Chức năng chưa sẵn sàng. Chưa có dữ liệu nào được lưu.`);
- }));
- $$('[data-demo-action]').forEach(btn=>btn.addEventListener('click',()=>toast('Chức năng này hiện chưa sẵn sàng.')));
  // Frontend table filtering
  $('[data-table-search]')?.addEventListener('input',ev=>{
    const query=ev.target.value.trim().toLocaleLowerCase('vi');
@@ -86,7 +79,6 @@
  $('[data-school-search]')?.addEventListener('input',filterSchools);
  const schoolDirectory=$('[data-school-directory]');
  if(schoolDirectory){
-   const source=$('[data-school-source]',schoolDirectory);
    fetch(schoolDirectory.dataset.schoolsApi,{headers:{Accept:'application/json'}})
      .then(async response=>{
        const payload=await response.json();
@@ -100,9 +92,9 @@
          const quota=document.createElement('td');quota.append(document.createTextNode(String(school.quota??0)+' '));const unit=document.createElement('small');unit.textContent='học sinh';quota.append(unit);
          row.append(code,name,region,quota);return row;
        }));
-       if(source)source.textContent='Đã đồng bộ qua REST API';filterSchools();
+       filterSchools();
      })
-     .catch(()=>{if(source)source.textContent='Đang dùng dữ liệu PHP dự phòng';});
+     .catch(()=>{/* Keep the rows rendered by PHP if the request fails. */});
  }
  $$('[data-api-try]').forEach(button=>button.addEventListener('click',async()=>{
    const card=button.closest('[data-api-card]');if(!card)return;const output=$('[data-api-output]',card);if(!output)return;
