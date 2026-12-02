@@ -44,7 +44,7 @@ if ($soPhach !== '' || isset($_GET['traCuu'])) {
     }
 }
 
-ui_page_start('grading', 'Cập nhật kết quả chấm thi', 'Chấm thi · Sửa điểm', 'Nhập mã phách để xem điểm hiện tại, sau đó nhập điểm mới và lý do chỉnh sửa. Mỗi lần sửa đều được ghi vào lịch sử.', 'UC13');
+ui_page_start('grading', 'Cập nhật kết quả chấm thi', 'Chấm thi · Sửa điểm', 'Nhập mã phách để xem điểm hiện tại, sau đó nhập điểm mới và lý do chỉnh sửa. Mỗi lần sửa đều được ghi vào lịch sử.');
 grading_tabs('grading', 'cap-nhat.php');
 ui_flashes();
 if (isset($_GET['huy'])) ui_notice('info', 'Đã hủy cập nhật. Điểm thi được giữ nguyên và không tạo lịch sử chỉnh sửa.');

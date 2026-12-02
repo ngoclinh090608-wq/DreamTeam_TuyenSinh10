@@ -22,7 +22,7 @@ try {
 $thang = null; $tenMon = '';
 foreach ($dsMonThi as $m) if ($m['maMonThi'] === $maMonThi) { $thang = $m['thangDiem']; $tenMon = $m['tenMonThi']; }
 
-ui_page_start('grading', 'Thống kê kết quả chấm thi', 'Chấm thi · Thống kê', 'Chọn kỳ thi và môn thi để xem tổng số bài đã chấm, điểm trung bình, điểm cao nhất và thấp nhất.', 'UC14');
+ui_page_start('grading', 'Thống kê kết quả chấm thi', 'Chấm thi · Thống kê', 'Chọn kỳ thi và môn thi để xem tổng số bài đã chấm, điểm trung bình, điểm cao nhất và thấp nhất.');
 grading_tabs('grading', 'thong-ke.php');
 if ($loiHeThong) ui_notice('error', $loiHeThong);
 ?>

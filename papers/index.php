@@ -43,7 +43,7 @@ if (!$loiHeThong && $maLoChon !== '') {
 }
 $q = array_filter($dk, fn($v) => $v !== '') + ['traCuu' => 1];
 
-ui_page_start('papers', 'Tra cứu thông tin lô bài thi', 'Lô bài thi · Đối chiếu bàn giao', 'Nhập mã lô hoặc chọn điểm thi, phòng thi, môn thi để tìm lô bài thi, rồi xem chi tiết để đối chiếu với lô bài thi thực tế được bàn giao.', 'UC09');
+ui_page_start('papers', 'Tra cứu thông tin lô bài thi', 'Lô bài thi · Đối chiếu bàn giao', 'Nhập mã lô hoặc chọn điểm thi, phòng thi, môn thi để tìm lô bài thi, rồi xem chi tiết để đối chiếu với lô bài thi thực tế được bàn giao.');
 if ($loiHeThong) ui_notice('error', $loiHeThong);
 ?>
 <section class="panel">

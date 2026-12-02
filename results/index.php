@@ -14,7 +14,7 @@ try {
 }
 catch (BusinessException $e) { $error = $e->getMessage(); }
 catch (Throwable $e) { error_log('results: ' . $e->getMessage()); $error = 'Không thể tải kết quả. Vui lòng thử lại.'; }
-ui_page_start('results', 'Kết quả của tôi', 'Tra cứu tuyển sinh', 'Chỉ hiển thị điểm và kết quả đã công bố gắn với tài khoản của bạn.', 'UC04');
+ui_page_start('results', 'Kết quả của tôi', 'Tra cứu tuyển sinh', 'Chỉ hiển thị điểm và kết quả đã công bố gắn với tài khoản của bạn.');
 if ($error) ui_notice('error', $error);
 ?>
 <section class="panel ui-mt"><h2>Điểm thi đã công bố</h2>

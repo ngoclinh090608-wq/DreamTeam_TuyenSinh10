@@ -75,7 +75,7 @@ if os.environ.get('UC17_HTTP_SAVE') == '1':
     save={'action':'save','exam':'U17_EXAM','csrf_token':token(preview),'preview':nonce,'confirm':'1'}
     try:
         status, failed, _ = request(council, '/admission/', save)
-        assert status == 200 and 'Không thể tải/lưu xét tuyển' in failed
+        assert status == 200 and 'Không thể tải hoặc lưu kết quả xét tuyển' in failed
         assert 'Danh sách dự kiến' in failed and 'U17_TS3' in failed and '3 thí sinh dự kiến trúng tuyển' in failed
         assert f'name="preview" value="{nonce}"' in failed
         assert sql("SELECT COUNT(*) FROM XetTuyenLanChay WHERE maKyThi='U17_EXAM'") == before

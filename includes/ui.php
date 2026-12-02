@@ -12,12 +12,11 @@ app_session_start();
 require_auth();
 
 /** Mở trang trong layout quản trị chung. $active là khóa module trên sidebar. */
-function ui_page_start(string $active, string $title, string $eyebrow, string $desc, string $uc): void {
+function ui_page_start(string $active, string $title, string $eyebrow, string $desc): void {
     $page_title = $title; $layout = 'dashboard';
     require __DIR__ . '/header.php';
     echo '<div class="ui-page">';
-    echo '<div class="page-head"><div><div class="eyebrow"><span></span>' . e($eyebrow) . '</div><h1>' . e($title) . '</h1><p>' . e($desc) . '</p></div>'
-       . '<div class="page-head-actions"><span class="uc-tag">' . e($uc) . '</span></div></div>';
+    echo '<div class="page-head"><div><div class="eyebrow"><span></span>' . e($eyebrow) . '</div><h1>' . e($title) . '</h1><p>' . e($desc) . '</p></div></div>';
 }
 
 function ui_page_end(): void {

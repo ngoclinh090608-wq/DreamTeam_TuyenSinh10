@@ -5,7 +5,7 @@
 ## Chạy trên XAMPP
 
 1. Đặt dự án tại `C:\xampp\htdocs\DreamTeam_TuyenSinh10`, bật Apache và MySQL.
-2. Máy mới: nhập **`database/demo/dreamteam_tuyensinh10_demo.sql`** bằng phpMyAdmin vào database demo trống. Xem [hướng dẫn dữ liệu demo](database/demo/README.md).
+2. Máy mới: nhập **`database/demo/dreamteam_tuyensinh10_demo.sql`** bằng phpMyAdmin vào database demo trống, rồi làm theo mục [Kiểm tra dữ liệu demo](database/demo/README.md#kiểm-tra) để cập nhật và đối chiếu liên kết phòng thi và túi bài.
 3. Máy đã có dữ liệu: không nhập lại bản SQL đầy đủ hoặc reset database chỉ vì vừa pull code. Với các cấu trúc mới còn thiếu, xem hướng dẫn cập nhật trong tài liệu demo.
 4. Nếu cần cấu hình riêng, sao chép `database/demo/database.local.example.php` thành `config/database.local.php`; giữ thông tin kết nối cá nhân. File local được Git bỏ qua.
 5. Mở `http://localhost/DreamTeam_TuyenSinh10/`, đăng nhập rồi vào bảng điều khiển.
@@ -38,7 +38,7 @@ Danh sách tài khoản và mật khẩu khởi tạo nằm trong [bảng tài k
 |---|---|---|
 | Đăng nhập, đổi mật khẩu | `auth/` | Session, CSRF và phân quyền |
 | Bảng điều khiển | `admin/` | Số liệu và biểu đồ từ database |
-| Hồ sơ học sinh | `admin/` (vai trò học sinh) | Lưu liên hệ, ảnh, gia đình, học bạ cá nhân; ba tab Hồ sơ/Hướng dẫn/Văn bản |
+| Hồ sơ học sinh | `admin/` (vai trò học sinh) | Lưu liên hệ, ảnh, gia đình và học bạ cá nhân |
 | Thí sinh, nguyện vọng | `candidates/`, `aspirations/` | Tra cứu, bộ lọc, phân trang; học sinh chỉ xem nguyện vọng của mình |
 | UC05 nhập điểm | `grading/nhap-diem.php` | Chọn lô bài, tải/import Excel, kiểm tra và lưu điểm |
 | UC06–UC08 tổ chức thi | `exam/` | Tạo phòng, phân phòng, xem phân công ra đề |

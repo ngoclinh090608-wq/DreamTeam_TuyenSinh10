@@ -85,9 +85,7 @@ ui_page_start(
     'enrollment',
     'Xem tình trạng nhập học',
     'HỘI ĐỒNG TUYỂN SINH',
-    'Tra cứu kết quả tuyển sinh và tình trạng nhập học theo các tiêu chí.',
-    'UC19'
-);
+    'Tra cứu kết quả tuyển sinh và tình trạng nhập học theo các tiêu chí.');
 ?>
 
 <div class="uc19-page">

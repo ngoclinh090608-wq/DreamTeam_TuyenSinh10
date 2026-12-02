@@ -18,13 +18,13 @@ function exam_tabs(string $current): void {
     $tabs['index.php'] = 'Tổng quan phòng thi';
 
     if (has_role($u, ['BAN_TUYEN_SINH', 'QUAN_TRI'])) {
-        $tabs['tao-phong.php'] = 'Tạo phòng thi · UC06';
-        $tabs['phan-phong.php'] = 'Phân phòng thi · UC07';
-        $tabs['cap-so-bao-danh.php'] = 'Cấp số báo danh · UC03';
+        $tabs['tao-phong.php'] = 'Tạo phòng thi';
+        $tabs['phan-phong.php'] = 'Phân phòng thi';
+        $tabs['cap-so-bao-danh.php'] = 'Cấp số báo danh';
     }
 
     if (has_role($u, ['HD_RA_DE', 'BAN_TUYEN_SINH', 'QUAN_TRI'])) {
-        $tabs['phan-cong-ra-de.php'] = 'Phân công ra đề · UC08';
+        $tabs['phan-cong-ra-de.php'] = 'Phân công ra đề';
     }
 
     echo '<nav class="ui-tabs" aria-label="Chức năng kỳ thi">';

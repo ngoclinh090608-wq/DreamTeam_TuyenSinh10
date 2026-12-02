@@ -5,7 +5,7 @@ $rows = []; $error = null;
 try { $rows = student_published_admissions($user); }
 catch (BusinessException $e) { $error = $e->getMessage(); }
 catch (Throwable $e) { error_log('student enrollment: ' . $e->getMessage()); $error = 'Không thể tải tình trạng nhập học. Vui lòng thử lại.'; }
-ui_page_start('enrollment', 'Tình trạng nhập học của tôi', 'Hồ sơ tuyển sinh', 'Thông tin từ danh sách kết quả tuyển sinh đã công bố.', 'UC19');
+ui_page_start('enrollment', 'Tình trạng nhập học của tôi', 'Hồ sơ tuyển sinh', 'Thông tin từ danh sách kết quả tuyển sinh đã công bố.');
 if ($error) ui_notice('error', $error);
 ?>
 <section class="panel ui-mt">
