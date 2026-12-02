@@ -18,7 +18,7 @@ if ($loiHeThong) $action = '';
 
 if ($action === 'luu') {
     try {
-        $r = capNhatDiem($soPhach, $diemMoi, $lyDo, $nguoiDung['hoTen']);   // ghi nhận người thực hiện
+        $r = capNhatDiem($soPhach, $diemMoi, $lyDo, $nguoiDung['hoTen'], ui_input('diemDaXem'));
         flash_set('success', TB_CAP_NHAT_THANH_CONG);
         flash_set('info', sprintf('Điểm thi sau khi cập nhật của bài %s: %s (trước khi sửa: %s).', $r['soPhach'], grading_fmt_diem($r['diemSau']), grading_fmt_diem($r['diemTruoc'])));
         ui_redirect('grading/cap-nhat.php', ['soPhach' => $r['soPhach']]);
@@ -91,6 +91,7 @@ if ($loiHeThong) ui_notice('error', $loiHeThong);
     <?= csrf_field() ?>
     <input type="hidden" name="soPhach" value="<?= e($ketQua['soPhach']) ?>">
     <input type="hidden" name="diemMoi" value="<?= e($diemMoi) ?>">
+    <input type="hidden" name="diemDaXem" value="<?= e(grading_fmt_diem($ketQua['diemThi'])) ?>">
     <input type="hidden" name="lyDo" value="<?= e($lyDo) ?>">
     <button class="btn btn-primary" type="submit" name="action" value="luu">✓ Xác nhận cập nhật</button>
     <button class="btn btn-outline" type="submit" name="action" value="sua">Sửa lại</button>
