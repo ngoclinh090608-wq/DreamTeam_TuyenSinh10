@@ -48,7 +48,7 @@ if ($pv && $buocXacNhan && $pv['loiCongBo'] !== null && !$loi) {
     $loiChiTiet = $goiY ? [$goiY] : [];
 }
 
-ui_page_start('publication', 'Công bố điểm thi', 'Công bố · Điểm thi', 'Chọn kỳ thi và môn thi, tra cứu danh sách kết quả rồi công bố để thí sinh tra cứu điểm. Điểm thi không thay đổi khi công bố.', 'UC15');
+ui_page_start('publication', 'Công bố điểm thi', 'Công bố · Điểm thi', 'Chọn kỳ thi và môn thi, tra cứu danh sách kết quả rồi công bố để thí sinh tra cứu điểm. Điểm thi không thay đổi khi công bố.');
 grading_tabs('publication', 'diem-thi.php');
 ui_flashes();
 if (isset($_GET['huy'])) ui_notice('info', 'Đã hủy công bố. Trạng thái kết quả chấm thi được giữ nguyên.');

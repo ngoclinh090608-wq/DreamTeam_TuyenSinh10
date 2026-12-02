@@ -1,5 +1,5 @@
 <?php $g = $gradingDashboard; ?>
-<div class="page-head"><div><div class="eyebrow"><span></span><?= e($module['eyebrow']) ?></div><h1><?= e($module['title']) ?></h1><p><?= e($module['desc']) ?></p></div><div class="page-head-actions"><span class="uc-tag">UC05 · UC12–UC14</span></div></div>
+<div class="page-head"><div><div class="eyebrow"><span></span><?= e($module['eyebrow']) ?></div><h1><?= e($module['title']) ?></h1><p><?= e($module['desc']) ?></p></div></div>
 <?php if (!$live): ?><div class="notice notice-blue" role="alert"><div><strong>Không tải được dữ liệu chấm thi.</strong> Hãy kiểm tra kết nối cơ sở dữ liệu và thử lại.</div></div><?php return; endif; ?>
 
 <div class="metric-grid">

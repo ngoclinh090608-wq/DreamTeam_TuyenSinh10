@@ -24,7 +24,7 @@ function uc17_plan(array $data, string $examId, array $options): array {
         if ($info['maDot'] !== $round['maDot']) continue;
         if ($info['trangThaiCongBo'] !== 'Đã công bố') throw new BusinessException('Chỉ tiêu của đợt chưa được công bố đầy đủ.');
         if (isset($quotas[$info['maTruongTHPT']])) throw new BusinessException('Có nhiều chỉ tiêu cho cùng trường; cần quy định phân hệ trước khi xét.');
-        if ($info['phuongThucTuyenSinh'] !== 'Thi tuyển') throw new BusinessException('UC17 hiện chỉ hỗ trợ phương thức Thi tuyển.');
+        if ($info['phuongThucTuyenSinh'] !== 'Thi tuyển') throw new BusinessException('Chức năng xét tuyển hiện chỉ hỗ trợ phương thức Thi tuyển.');
         $quotas[$info['maTruongTHPT']] = (int)$info['chiTieuTuyenSinh'];
     }
     if (!$quotas) throw new BusinessException('Chưa có chỉ tiêu cho đợt tuyển sinh.');

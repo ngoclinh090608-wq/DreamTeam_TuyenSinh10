@@ -49,6 +49,8 @@ Snapshot demo hiện hành đã có hồ sơ bổ sung, cột lớp chuyên và 
 
 Máy đang dùng dữ liệu cũ: sao lưu và đối chiếu cấu trúc trước khi bổ sung phần thiếu; có thể lấy lại migration từ lịch sử Git. Không import chồng toàn bộ snapshot lên dữ liệu đang làm việc.
 
+Nếu bản demo cũ còn tên trường THCS trùng với THPT hoặc chứa chữ “Mẫu”, áp dụng [migration đổi tên trường THCS](migrations/20261202_distinct_thcs_school_names.sql). Snapshot demo mới đã có tên mới. Migration giữ nguyên mã trường và liên kết với hồ sơ, cán bộ.
+
 ## Bản sửa QA 10/11/2026: công bố điểm và phúc khảo
 
 - Bộ build/test nay chỉ dùng `qa_dt_*` (mặc định `qa_dt_test`, CI dùng `qa_dt_ci`). Ví dụ `DB_NAME=qa_dt_test php database/build.php`. Không chạy các test ghi trên `dreamteam_tuyensinh10` hoặc `dreamteam_tuyensinh10_demo`. Đặt cùng DB_NAME cho PHP server và lệnh test; database test phải nằm trên môi trường riêng.

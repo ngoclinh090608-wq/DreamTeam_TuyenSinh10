@@ -31,7 +31,7 @@ try {
 }
 $q = ['traCuu' => 1, 'kyThi' => $maKyThi, 'monThi' => $maMonThi, 'soPhach' => $soPhach];
 
-ui_page_start('grading', 'Xem lịch sử chỉnh sửa điểm', 'Chấm thi · Lịch sử chỉnh sửa', 'Chọn kỳ thi, môn thi và nhập mã phách để xem kết quả chấm hiện tại, sau đó chọn “Xem lịch sử chỉnh sửa”.', 'UC12');
+ui_page_start('grading', 'Xem lịch sử chỉnh sửa điểm', 'Chấm thi · Lịch sử chỉnh sửa', 'Chọn kỳ thi, môn thi và nhập mã phách để xem kết quả chấm hiện tại, sau đó chọn “Xem lịch sử chỉnh sửa”.');
 grading_tabs('grading', 'lich-su.php');
 ui_flashes();
 if ($loiHeThong) ui_notice('error', $loiHeThong);

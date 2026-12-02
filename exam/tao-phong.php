@@ -97,7 +97,7 @@ if ($maDiemThi !== '') {
     }
 }
 
-ui_page_start('exam', 'Tạo thông tin phòng thi', 'Tổ chức thi · Quản lý phòng thi', 'Tạo mới thông tin phòng thi cho từng điểm thi, thiết lập sức chứa tối đa và kiểm tra trùng lặp.', 'UC06');
+ui_page_start('exam', 'Tạo thông tin phòng thi', 'Tổ chức thi · Quản lý phòng thi', 'Tạo mới thông tin phòng thi cho từng điểm thi, thiết lập sức chứa tối đa và kiểm tra trùng lặp.');
 exam_tabs('tao-phong.php');
 ui_flashes();
 
@@ -197,7 +197,7 @@ if ($loi) ui_notice('error', $loi, $chiTietLoi);
   <div class="panel-heading">
     <div>
       <h2>3. Danh sách phòng thi tại <?= e(catalog_display_name((string)$diemThiHienTai['tenDiemThi'])) ?></h2>
-      <p>Các phòng thi sẵn sàng cho công tác phân phòng thi (UC07).</p>
+      <p>Các phòng thi sẵn sàng cho công tác phân phòng thi.</p>
     </div>
   </div>
 

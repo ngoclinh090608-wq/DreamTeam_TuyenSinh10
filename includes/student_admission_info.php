@@ -67,40 +67,9 @@ if (is_array($admissionNotices)) {
         $visibleQuota += (int)($row['chiTieuTuyenSinh'] ?? 0);
     }
 }
-$isDemoEmpty = isset($_GET['demo_state']) && $_GET['demo_state'] === 'empty';
 ?>
 
 <div class="admission-portal-wrapper" data-admission-container data-active-region="<?= e($filterRegion) ?>">
-  <!-- Demo Toolbar: Cho phép kiểm thử nhanh tất cả các luồng theo Use Case -->
-  <aside class="demo-flow-toolbar" aria-label="Thanh công cụ kiểm thử nhanh Use Case">
-    <div class="toolbar-label">
-      <span aria-hidden="true">⚙</span>
-      <span>Kiểm thử Use Case UC01:</span>
-    </div>
-    <div class="toolbar-actions">
-      <a class="toolbar-chip<?= (!$isDemoEmpty && $admissionSearch === '' && $filterRegion === 'all') ? ' is-active' : '' ?>"
-         href="<?= e(url('admission-info/')) ?>" title="Luồng cơ bản: Xem danh mục thông tin tuyển sinh">
-        Basic Flow (Toàn bộ danh mục)
-      </a>
-      <a class="toolbar-chip<?= ($admissionSearch === 'Sao Mai') ? ' is-active' : '' ?>"
-         href="<?= e(url('admission-info/?q=Sao+Mai')) ?>" title="Luồng thay thế: Tìm kiếm nhanh theo tên trường">
-        Alternative Flow 3.1 (Tìm kiếm "Sao Mai")
-      </a>
-      <a class="toolbar-chip<?= ($filterRegion === 'KV01') ? ' is-active' : '' ?>"
-         href="<?= e(url('admission-info/?khu_vuc=KV01')) ?>" title="Chọn xem chi tiết theo Khu vực 1">
-        Basic Flow Bước 3 (Lọc Khu vực 1)
-      </a>
-      <a class="toolbar-chip<?= ($admissionSearch === 'KhongTimThayTruongNay999') ? ' is-active' : '' ?>"
-         href="<?= e(url('admission-info/?q=KhongTimThayTruongNay999')) ?>" title="Luồng ngoại lệ 3.1: Không tìm thấy kết quả">
-        Exception Flow 3.1 (Không có kết quả)
-      </a>
-      <a class="toolbar-chip<?= $isDemoEmpty ? ' is-active' : '' ?>"
-         href="<?= e(url('admission-info/?demo_state=empty')) ?>" title="Luồng ngoại lệ 2.1: Chưa có thông tin tuyển sinh">
-        Exception Flow 2.1 (Chưa có thông tin)
-      </a>
-    </div>
-  </aside>
-
   <!-- Breadcrumb Navigation -->
   <nav class="public-breadcrumb" aria-label="Đường dẫn">
     <a href="<?= e(url()) ?>">Trang chủ</a>
@@ -148,7 +117,7 @@ $isDemoEmpty = isset($_GET['demo_state']) && $_GET['demo_state'] === 'empty';
     </div>
   </header>
 
-  <?php if (!$hasAnyAdmissionData || $isDemoEmpty): ?>
+  <?php if (!$hasAnyAdmissionData): ?>
     <!-- ====================================================================
          EXCEPTION FLOW 2.1: Chưa có thông tin tuyển sinh / Chưa tới kỳ công bố
          1. Thông báo “Chưa có thông tin tuyển sinh”.
@@ -167,9 +136,6 @@ $isDemoEmpty = isset($_GET['demo_state']) && $_GET['demo_state'] === 'empty';
         <div class="exception-actions">
           <a class="btn btn-primary" href="<?= e(url()) ?>">← Quay lại Trang chủ</a>
           <a class="btn btn-outline" href="<?= e(url('admission-info/huong-dan.php')) ?>">Xem quy trình & hướng dẫn</a>
-          <?php if ($isDemoEmpty): ?>
-            <a class="btn btn-soft" href="<?= e(url('admission-info/')) ?>">Bật lại dữ liệu tuyển sinh đã công bố</a>
-          <?php endif; ?>
         </div>
       </div>
     </section>

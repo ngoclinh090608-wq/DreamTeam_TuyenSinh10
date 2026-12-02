@@ -18,27 +18,21 @@ $council = ui_input('hoiDong');
 $state = ui_input('trangThai') ?: 'pending';
 $searchQuery = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
 
-// 1. Kiểm tra thời hạn chốt hồ sơ (Ngoại lệ 2.1)
-$regWindow = candidate_number_check_registration_window();
+$regWindow = ['is_open' => false, 'deadline' => '', 'message' => ''];
+$directoryAvailable = false;
+try {
+    $regWindow = candidate_number_check_registration_window();
+    $councils = db()->query('SELECT h.maHoiDongThi, h.tenHoiDongThi, k.tenKyThi FROM HoiDongThi h JOIN KyThi k ON k.maKyThi=h.maKyThi ORDER BY h.maKyThi, h.maHoiDongThi')->fetchAll();
+    $directoryAvailable = true;
+} catch (Throwable $e) {
+    error_log('candidate number setup: ' . $e->getMessage());
+    $error = 'Tạm thời không tải được dữ liệu số báo danh. Vui lòng thử lại sau.';
+    http_response_code(503);
+}
 $registrationBlocked = $regWindow['is_open'];
 
-try {
-    if (live_available()) {
-        $councils = db()->query('SELECT h.maHoiDongThi, h.tenHoiDongThi, k.tenKyThi FROM HoiDongThi h JOIN KyThi k ON k.maKyThi=h.maKyThi ORDER BY h.maKyThi, h.maHoiDongThi')->fetchAll();
-    }
-} catch (Throwable $e) {
-    error_log('councils: ' . $e->getMessage());
-}
-if (!$councils) {
-    $councils = [
-        ['maHoiDongThi' => 'HD001', 'tenHoiDongThi' => 'Hội đồng thi Quận 1 - THPT Sao Mai', 'tenKyThi' => 'Tuyển sinh 10 năm học 2026–2027'],
-        ['maHoiDongThi' => 'HD002', 'tenHoiDongThi' => 'Hội đồng thi Quận 3 - THPT Bình Minh', 'tenKyThi' => 'Tuyển sinh 10 năm học 2026–2027'],
-        ['maHoiDongThi' => 'HD003', 'tenHoiDongThi' => 'Hội đồng thi Quận 5 - THPT Hòa An', 'tenKyThi' => 'Tuyển sinh 10 năm học 2026–2027'],
-    ];
-}
-
 // Xử lý các yêu cầu POST
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if ($directoryAvailable && $_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         if ($csrf = ui_csrf_error()) throw new BusinessException($csrf);
         if (ui_input('confirm') !== '1') throw new BusinessException('Vui lòng xác nhận thao tác.');
@@ -52,11 +46,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Ngoại lệ 2.1: Chặn cấp SBD khi thời gian đăng ký chưa chốt
         if (in_array($action, ['issue', 'issue_scope'], true) && $registrationBlocked) {
             throw new BusinessException('Chưa kết thúc thời gian chốt hồ sơ. Không thể thực hiện cấp SBD lúc này.');
-        }
-
-        // Ngoại lệ 6.1: Kiểm tra lỗi dữ liệu nếu đang test demo_state=data_error
-        if (in_array($action, ['issue', 'issue_scope'], true) && isset($_GET['demo_state']) && $_GET['demo_state'] === 'data_error') {
-            throw new BusinessException('Lỗi dữ liệu thí sinh: Phát hiện hồ sơ bị thiếu thông tin bắt buộc hoặc chưa được phân phòng thi. Quá trình cấp SBD đã dừng lại.');
         }
 
         if ($action === 'revoke_all') {
@@ -127,10 +116,13 @@ try {
 } catch (Throwable $e) {
     error_log('SBD load rows: ' . $e->getMessage());
     $rows = [];
+    $directoryAvailable = false;
+    $error ??= 'Tạm thời không tải được danh sách số báo danh. Vui lòng thử lại sau.';
+    if ($e instanceof PDOException) http_response_code(503);
 }
 
 // Alternative Flow 7.2: Xuất danh sách SBD (CSV)
-if (ui_input('export') === '1') {
+if ($directoryAvailable && ui_input('export') === '1') {
     header('Content-Type: text/csv; charset=UTF-8');
     header('Content-Disposition: attachment; filename="danh-sach-so-bao-danh.csv"');
     $out = fopen('php://output', 'w');
@@ -162,16 +154,15 @@ $pendingIds = [];
 try {
     $allCandidatesInScope = candidate_number_directory($council, 'all');
     foreach ($allCandidatesInScope as $cand) {
-        $totalEligible++;
-        if (empty($cand['soBaoDanh'])) {
-            $totalPending++;
-            if ((int) $cand['dieuKienDuThi'] === 1 && $cand['trangThaiDangKyDuThi'] === 'Đã duyệt') {
+        if (!empty($cand['soBaoDanh'])) $totalIssued++;
+        if ((int) $cand['dieuKienDuThi'] === 1 && $cand['trangThaiDangKyDuThi'] === 'Đã duyệt') {
+            $totalEligible++;
+            if (empty($cand['soBaoDanh'])) {
                 $pendingIds[] = $cand['maThiSinh'];
             }
-        } else {
-            $totalIssued++;
         }
     }
+    $totalPending = count($pendingIds);
 } catch (Throwable $e) {
     error_log('SBD stats: ' . $e->getMessage());
 }
@@ -179,60 +170,16 @@ try {
 // Kiểm tra Ngoại lệ 2.2: Toàn bộ thí sinh đã có SBD
 $isAllIssued = ($totalPending === 0 && $totalEligible > 0);
 
-// Kiểm tra Ngoại lệ 6.1: Lỗi dữ liệu thí sinh
-$dataErrors = candidate_number_check_data_errors($rows);
-
-ui_page_start('candidates', 'Cấp số báo danh cho thí sinh', 'Phân hệ Quản lý kỳ thi', 'Đánh số báo danh tự động theo quy tắc A–B–C sau khi chốt thời gian đăng ký và hoàn tất phân phòng thi.', 'UC03');
+ui_page_start('candidates', 'Cấp số báo danh cho thí sinh', 'Phân hệ Quản lý kỳ thi', 'Đánh số báo danh tự động theo quy tắc A–B–C sau khi chốt thời gian đăng ký và hoàn tất phân phòng thi.');
 ui_flashes();
 if ($error) ui_notice('error', $error, $details);
+if (!$directoryAvailable) {
+    ui_page_end();
+    return;
+}
 ?>
 
 <div class="sbd-wrapper">
-  <!-- Demo Toolbar: Hỗ trợ kiểm thử nhanh tất cả các luồng theo Use Case 03 -->
-  <aside class="demo-flow-toolbar" aria-label="Thanh công cụ kiểm thử nhanh Use Case 3">
-    <div class="toolbar-label">
-      <span aria-hidden="true">⚙</span>
-      <span>Kiểm thử UC03 (Cấp số báo danh):</span>
-    </div>
-    <div class="toolbar-actions">
-      <a class="toolbar-chip<?= (!isset($_GET['demo_state']) && $state === 'pending') ? ' is-active' : '' ?>"
-         href="<?= e(url('candidates/cap-so-bao-danh.php', ['trangThai' => 'pending'])) ?>"
-         title="Luồng cơ bản: Xem danh sách chờ cấp và thực hiện cấp SBD với Modal xác nhận">
-        Basic Flow (Chờ cấp SBD)
-      </a>
-      <a class="toolbar-chip<?= ($state === 'issued') ? ' is-active' : '' ?>"
-         href="<?= e(url('candidates/cap-so-bao-danh.php', ['trangThai' => 'issued'])) ?>"
-         title="Xem danh sách các thí sinh đã được cấp SBD">
-        Danh sách đã có SBD
-      </a>
-      <a class="toolbar-chip"
-         href="<?= e(url('candidates/cap-so-bao-danh.php', ['trangThai' => $state, 'export' => '1'])) ?>"
-         title="Luồng thay thế 7.2: Xuất danh sách SBD định dạng CSV">
-        Alternative Flow 7.2 (Xuất CSV)
-      </a>
-      <a class="toolbar-chip<?= (isset($_GET['demo_state']) && $_GET['demo_state'] === 'registration_open') ? ' is-active' : '' ?>"
-         href="<?= e(url('candidates/cap-so-bao-danh.php', ['demo_state' => 'registration_open'])) ?>"
-         title="Luồng ngoại lệ 2.1: Chưa kết thúc thời gian chốt hồ sơ">
-        Exception Flow 2.1 (Đang mở đăng ký)
-      </a>
-      <a class="toolbar-chip<?= (isset($_GET['demo_state']) && $_GET['demo_state'] === 'data_error') ? ' is-active' : '' ?>"
-         href="<?= e(url('candidates/cap-so-bao-danh.php', ['demo_state' => 'data_error'])) ?>"
-         title="Luồng ngoại lệ 6.1: Lỗi dữ liệu thí sinh thiếu thông tin/chưa gắn phòng">
-        Exception Flow 6.1 (Lỗi dữ liệu)
-      </a>
-      <a class="toolbar-chip<?= (isset($_GET['demo_state']) && $_GET['demo_state'] === 'all_issued') ? ' is-active' : '' ?>"
-         href="<?= e(url('candidates/cap-so-bao-danh.php', ['demo_state' => 'all_issued', 'trangThai' => 'all'])) ?>"
-         title="Luồng ngoại lệ 2.2: Toàn bộ thí sinh đã có Số báo danh">
-        Exception Flow 2.2 (Đã có đủ SBD)
-      </a>
-      <a class="toolbar-chip"
-         href="<?= e(url('candidates/cap-so-bao-danh.php', ['demo_state' => 'pending', 'trangThai' => 'pending'])) ?>"
-         title="Khôi phục trạng thái chờ cấp SBD để làm lại từ đầu">
-        ↺ Làm mới dữ liệu demo
-      </a>
-    </div>
-  </aside>
-
   <!-- ====================================================================
        BASIC FLOW - BƯỚC 2: Hiển thị thông tin quản lý cấp SBD & Chỉ số KPI
        ==================================================================== -->
@@ -280,7 +227,7 @@ if ($error) ui_notice('error', $error, $details);
       <div class="admission-stat-box">
         <span class="stat-label">Tiến độ cấp SBD</span>
         <span class="stat-value">
-          <?= $totalEligible > 0 ? round(($totalIssued / $totalEligible) * 100, 1) : 0 ?>%
+          <?= $totalEligible > 0 ? round((($totalEligible - $totalPending) / $totalEligible) * 100, 1) : 0 ?>%
         </span>
         <span class="stat-sub"><?= $isAllIssued ? 'Đã hoàn tất toàn bộ' : 'Sẵn sàng xử lý' ?></span>
       </div>
@@ -354,35 +301,8 @@ if ($error) ui_notice('error', $error, $details);
             <span aria-hidden="true">📥</span> Xuất danh sách SBD (CSV)
           </a>
           <button type="button" class="btn btn-outline btn-sm" data-student-dialog-open="modal-revoke-all">
-            <span aria-hidden="true">↺</span> Hủy / Thu hồi toàn bộ SBD (Reset)
+            <span aria-hidden="true">↺</span> Thu hồi toàn bộ số báo danh
           </button>
-        </div>
-      </div>
-    </section>
-  <?php endif; ?>
-
-  <!-- ====================================================================
-       EXCEPTION FLOW 6.1: Lỗi dữ liệu thí sinh
-       1. Hệ thống phát hiện có thí sinh bị thiếu thông tin bắt buộc hoặc chưa gắn phòng thi.
-       2. Dừng quá trình cấp SBD.
-       3. Thông báo lỗi và cung cấp danh sách các mã hồ sơ bị lỗi để rà soát.
-       ==================================================================== -->
-  <?php if (!empty($dataErrors) && (isset($_GET['demo_state']) && $_GET['demo_state'] === 'data_error')): ?>
-    <section class="sbd-alert sbd-alert-danger" role="alert">
-      <div class="alert-icon" aria-hidden="true">❌</div>
-      <div>
-        <h3>Lỗi dữ liệu thí sinh: Dừng quá trình cấp SBD</h3>
-        <p>
-          Hệ thống phát hiện có thí sinh bị thiếu thông tin bắt buộc hoặc chưa được phân phòng thi hợp lệ. Quá trình cấp SBD đã dừng lại để đảm bảo tính toàn vẹn dữ liệu.
-        </p>
-        <p style="font-weight:600;margin-bottom:6px">Danh sách các mã hồ sơ bị lỗi cần Ban tuyển sinh rà soát lại:</p>
-        <ul style="margin:0 0 10px 20px;padding:0;font-size:13.5px">
-          <?php foreach ($dataErrors as $err): ?>
-            <li><strong><?= e($err['id']) ?></strong> (<?= e($err['name']) ?>): <?= e($err['error']) ?></li>
-          <?php endforeach; ?>
-        </ul>
-        <div class="alert-actions">
-          <a class="btn btn-outline btn-sm" href="<?= e(url('exam/phan-phong.php')) ?>">Đến trang phân phòng thi (UC07) →</a>
         </div>
       </div>
     </section>
@@ -395,10 +315,6 @@ if ($error) ui_notice('error', $error, $details);
        ==================================================================== -->
   <section class="sbd-filter-bar">
     <form method="get" action="<?= e(url('candidates/cap-so-bao-danh.php')) ?>" class="sbd-filter-form">
-      <?php if (isset($_GET['demo_state'])): ?>
-        <input type="hidden" name="demo_state" value="<?= e($_GET['demo_state']) ?>">
-      <?php endif; ?>
-
       <!-- Chọn phạm vi cấp SBD (Toàn thành phố hoặc theo từng Hội đồng thi) -->
       <div class="field">
         <label for="hoiDongSelect">Phạm vi cấp SBD:</label>
@@ -423,7 +339,7 @@ if ($error) ui_notice('error', $error, $details);
             Đã có số báo danh (<?= $totalIssued ?>)
           </option>
           <option value="all"<?= $state === 'all' ? ' selected' : '' ?>>
-            Tất cả thí sinh hợp lệ (<?= $totalEligible ?>)
+            Tất cả thí sinh
           </option>
         </select>
       </div>
@@ -439,7 +355,7 @@ if ($error) ui_notice('error', $error, $details);
         <?php if ($council !== '' || $state !== 'pending' || $searchQuery !== ''): ?>
           <a href="<?= e(url('candidates/cap-so-bao-danh.php')) ?>" class="btn btn-outline">Đặt lại</a>
         <?php endif; ?>
-        <a class="btn btn-outline" href="<?= e(url('candidates/cap-so-bao-danh.php', array_filter(['hoiDong' => $council ?: null, 'trangThai' => $state, 'q' => $searchQuery ?: null, 'export' => '1']))) ?>" title="Alternative Flow 7.2">
+        <a class="btn btn-outline" href="<?= e(url('candidates/cap-so-bao-danh.php', array_filter(['hoiDong' => $council ?: null, 'trangThai' => $state, 'q' => $searchQuery ?: null, 'export' => '1']))) ?>">
           Xuất CSV
         </a>
       </div>
@@ -591,7 +507,7 @@ if ($error) ui_notice('error', $error, $details);
                   class="btn btn-outline"
                   style="color:#c62828;border-color:#ef9a9a"
                   data-student-dialog-open="modal-revoke-all">
-            Hủy / Thu hồi toàn bộ SBD (Reset)
+            Thu hồi toàn bộ số báo danh
           </button>
         <?php endif; ?>
       </div>

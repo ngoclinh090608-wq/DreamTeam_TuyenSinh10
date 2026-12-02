@@ -71,7 +71,7 @@ function hd_form(array $form, array $dsKyThi, array $dsLoai, string $action, str
   </form>
 <?php }
 
-ui_page_start('councils', 'Quản lý Hội đồng thi', 'Hội đồng thi · Thành phần', 'Xem danh sách, xem chi tiết và cập nhật thông tin các Hội đồng thi theo kỳ thi.', 'UC10');
+ui_page_start('councils', 'Quản lý Hội đồng thi', 'Hội đồng thi · Thành phần', 'Xem danh sách, xem chi tiết và cập nhật thông tin các Hội đồng thi theo kỳ thi.');
 ui_flashes();
 if (isset($_GET['huy'])) ui_notice('info', 'Đã hủy thao tác. Thông tin Hội đồng thi được giữ nguyên.');
 if ($loiHeThong) ui_notice('error', $loiHeThong);

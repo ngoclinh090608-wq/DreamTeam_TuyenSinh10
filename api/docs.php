@@ -38,7 +38,7 @@ $getEndpoints = [
   <div class="section-heading"><div><span class="section-overline">NGHIỆP VỤ CÓ BẢO VỆ</span><h2 id="api-write-title">API chuẩn bị phòng thi</h2></div></div>
   <article class="panel api-endpoint">
    <header><span class="api-method api-method-post">POST</span><code>/api/v1/exams/{examId}/room-preparations</code></header>
-   <p>Yêu cầu session của Ban Tuyển sinh hoặc Quản trị và header <code>X-CSRF-Token</code>. API gọi transaction UC06–UC07 hiện có, tạo đúng điểm thi được chọn và đủ phòng 30 chỗ.</p>
+   <p>Yêu cầu session của Ban Tuyển sinh hoặc Quản trị và header <code>X-CSRF-Token</code>. API tạo điểm thi được chọn và bố trí đủ phòng, mỗi phòng 30 chỗ.</p>
    <pre class="api-response">{
   "selection": "truong:THPT_4"
 }</pre>

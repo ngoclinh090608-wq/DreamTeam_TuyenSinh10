@@ -112,9 +112,7 @@ ui_page_start(
     'enrollment',
     'Cập nhật tình trạng nhập học',
     'HỘI ĐỒNG TUYỂN SINH',
-    'Tra cứu, xác nhận và cập nhật tình trạng nhập học của thí sinh.',
-    'UC20'
-);
+    'Tra cứu, xác nhận và cập nhật tình trạng nhập học của thí sinh.');
 ?>
 
 <div class="uc20-page">

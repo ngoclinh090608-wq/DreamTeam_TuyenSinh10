@@ -333,7 +333,7 @@ function kiemTraNhapDiem(array $bai, string $diemRaw): float {
         throw new GradingException(TB_DIEM_DA_XAC_NHAN, [
             $bai['trangThaiCongBo'] === GRADING_DA_CONG_BO
                 ? 'Điểm bài thi này đã được công bố, không thể thay đổi bằng chức năng nhập điểm.'
-                : 'Bài thi đã có kết quả chấm thi. Muốn điều chỉnh điểm, dùng chức năng Cập nhật kết quả chấm thi (UC13).',
+                : 'Bài thi đã có kết quả chấm thi. Muốn điều chỉnh điểm, dùng chức năng Cập nhật kết quả chấm thi.',
         ]);
     }
     // 8.2: bài thi chưa đủ điều kiện nhập điểm

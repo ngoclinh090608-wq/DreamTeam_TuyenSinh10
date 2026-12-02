@@ -27,7 +27,11 @@ Hai migration bổ sung lớp chuyên và UC17 cũng đã được gộp trong s
 
 ## Kiểm tra
 
+Sau khi nhập snapshot mới, áp dụng [migration thời điểm công bố điểm](../migrations/20261110_publication_timestamp.sql) vào database demo đã chọn. Sau đó kiểm tra liên kết túi bài theo hướng dẫn dưới đây.
+
 `php database/demo/verify.php` kiểm tra chỉ đọc database demo theo host/user/password cấu hình, báo số liệu và liên kết dữ liệu. Không chạy test ghi dữ liệu trên demo đang dùng.
+
+Nếu kiểm tra báo túi bài lệch phòng hoặc môn, chạy `php database/demo/reconcile-paper-bags.php` để xem số liên kết cần sửa. Chạy lại với `--apply` để cập nhật liên kết trên database demo. Lệnh ghi bản sao lưu liên kết cũ vào `storage/` trước khi thay đổi và giữ nguyên mã bài, mã phách, điểm và lịch sử chấm.
 
 SHA-256 của file người dùng cung cấp, trước khi chuẩn hóa tên bảng cho Linux và bỏ `DEFINER` phụ thuộc tài khoản máy xuất:
 

@@ -38,7 +38,8 @@ def call(opener, path, method='GET', body=None, headers=None):
 anonymous = client()
 school_page = anonymous.open(urllib.parse.urljoin(base, 'schools/danh-sach.php')).read().decode()
 assert 'data-school-directory' in school_page and 'data-schools-api="/api/v1/schools"' in school_page
-assert 'data-school-body' in school_page and 'Dữ liệu PHP dự phòng' in school_page
+assert re.search(r'<tbody\b[^>]*\bdata-school-body\b[^>]*>\s*<tr\b', school_page)
+assert 'data-school-source' not in school_page
 
 docs_page = anonymous.open(urllib.parse.urljoin(base, 'api/docs.php')).read().decode()
 assert 'Tài liệu REST API' in docs_page and 'data-api-explorer' in docs_page
