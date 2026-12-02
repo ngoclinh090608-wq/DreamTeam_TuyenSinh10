@@ -240,13 +240,15 @@ post "$C" -d "soPhach=P0023&action=kiem_tra&diemMoi=8,75" --data-urlencode "lyDo
 get "$C?huy=1" | kiem UC13 "Hủy bỏ (10.1)" "không tạo lịch sử chỉnh sửa"
 curl -s -c "$J" -b "$J" -L "$B/$C" -d "csrf_token=sai&soPhach=P0023&action=luu&diemMoi=8.75" --data-urlencode "lyDo@$V/lydo" | kiem UC13 "CSRF sai bị chặn" "Phiên làm việc đã hết hạn"
 LS0=$(gtri "SELECT COUNT(*) FROM LichSuChinhSuaDiem")
-post "$C" -d "soPhach=P0023&action=luu&diemMoi=8.75" --data-urlencode "lyDo@$V/lydo" | kiem UC13 "Lưu thành công (13)" "Cập nhật kết quả chấm thi thành công."
+post "$C" -d "soPhach=P0023&action=luu&diemMoi=8.75&diemDaXem=9.25" --data-urlencode "lyDo@$V/lydo" | kiem UC13 "Chặn lưu khi điểm đã xem không còn khớp" "Điểm lúc xác nhận không khớp với điểm hiện tại."
+dung UC13 "Xác nhận cũ không sửa điểm hoặc ghi lịch sử" "$(gtri "SELECT CONCAT(diemThi, ':', (SELECT COUNT(*) FROM LichSuChinhSuaDiem)) FROM KetQuaChamThi WHERE maBaiThi='BT002'")" "9.00:$LS0"
+post "$C" -d "soPhach=P0023&action=luu&diemMoi=8.75&diemDaXem=9.00" --data-urlencode "lyDo@$V/lydo" | kiem UC13 "Lưu thành công (13)" "Cập nhật kết quả chấm thi thành công."
 [ "$(gtri "SELECT diemThi FROM KetQuaChamThi WHERE maBaiThi='BT002'")" = 8.75 ] && [ "$(gtri "SELECT COUNT(*) FROM LichSuChinhSuaDiem")" = $((LS0+1)) ] && ok UC13 "DB: điểm 8.75 + thêm 1 lịch sử" "đúng" || ko UC13 "DB: điểm 8.75 + thêm 1 lịch sử" "đúng" "sai"
 dung UC13 "Lịch sử ghi tên người đăng nhập" "$(gtri "SELECT nguoiThucHien FROM LichSuChinhSuaDiem ORDER BY thoiGianChinhSua DESC, maLichSu DESC LIMIT 1")" "Phan Thùy Dương"
 trg UPDATE KetQuaChamThi
-post "$C" -d "soPhach=P0004&action=luu&diemMoi=5" --data-urlencode "lyDo@$V/lydo" | kiem UC13 "Lỗi cập nhật điểm (11.1)" "Không thể cập nhật kết quả chấm thi. Vui lòng thực hiện lại."
+post "$C" -d "soPhach=P0004&action=luu&diemMoi=5&diemDaXem=4.75" --data-urlencode "lyDo@$V/lydo" | kiem UC13 "Lỗi cập nhật điểm (11.1)" "Không thể cập nhật kết quả chấm thi. Vui lòng thực hiện lại."
 trg INSERT LichSuChinhSuaDiem
-post "$C" -d "soPhach=P0004&action=luu&diemMoi=5" --data-urlencode "lyDo@$V/lydo" | kiem UC13 "Lỗi ghi lịch sử (12.1)" "Không thể ghi nhận lịch sử chỉnh sửa điểm. Kết quả chấm thi chưa được cập nhật."
+post "$C" -d "soPhach=P0004&action=luu&diemMoi=5&diemDaXem=4.75" --data-urlencode "lyDo@$V/lydo" | kiem UC13 "Lỗi ghi lịch sử (12.1)" "Không thể ghi nhận lịch sử chỉnh sửa điểm. Kết quả chấm thi chưa được cập nhật."
 boTrg
 [ "$(gtri "SELECT diemThi FROM KetQuaChamThi WHERE maBaiThi='BT005'")" = 4.75 ] && ok UC13 "Điểm cũ giữ nguyên sau lỗi" "4.75" || ko UC13 "Điểm cũ giữ nguyên sau lỗi" "4.75" "đã đổi"
 
@@ -270,6 +272,8 @@ U="publication/diem-thi.php?xem=1&kyThi=KT2026"
 get "$U&monThi=" | kiem UC15 "Thiếu môn thi" "Vui lòng chọn đầy đủ Kỳ thi và Môn thi."
 get "$U&monThi=NN" | kiem UC15 "Bước 4: danh sách + nút Công bố" "Công bố điểm thi</a>"
 get "$U&monThi=VAN&buoc=xac-nhan" | kiem UC15 "Đã công bố (6.1)" "Kết quả chấm thi đã được công bố."
+sql "UPDATE KetQuaChamThi k JOIN BaiThi b USING(maBaiThi) SET k.trangThaiCongBo='Đã công bố' WHERE b.maKyThi='KT2026' AND b.maMonThi='TOAN';"
+get "$U&monThi=TOAN&buoc=xac-nhan" | kiem UC15 "Điểm đã chấm đều công bố, vẫn còn bài chưa chấm" "Còn 3 bài thi chưa chấm."
 sql "UPDATE KetQuaChamThi SET trangThaiCongBo='Chưa công bố' WHERE maBaiThi='BT001';"
 get "$U&monThi=TOAN&buoc=xac-nhan" | kiem UC15 "Chưa đủ điều kiện (6.2)" "Kết quả chấm thi chưa đủ điều kiện công bố."
 get "$U&monThi=NN&buoc=xac-nhan" | kiem UC15 "Bước 6: hộp xác nhận" "Xác nhận công bố điểm thi"
