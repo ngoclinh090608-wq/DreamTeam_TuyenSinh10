@@ -25,5 +25,5 @@ $school_regions = array_values(array_unique(array_column($public_schools, 'distr
   </tbody></table>
  </div>
  <p class="empty-state" id="school-empty" role="status" hidden>Không có trường phù hợp. Hãy thử tên hoặc khu vực khác.</p>
- <div class="directory-note"><span data-school-count aria-live="polite"><?= count($public_schools) ?> trường</span><span data-school-source>Dữ liệu PHP dự phòng · đang đồng bộ REST API</span></div>
+ <div class="directory-note"><span data-school-count aria-live="polite"><?= count($public_schools) ?> trường</span></div>
 </div>

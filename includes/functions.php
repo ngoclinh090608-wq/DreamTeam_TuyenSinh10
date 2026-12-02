@@ -58,7 +58,7 @@ function render_module(string $key): void {
     $admissionSearch = is_string($_GET['q'] ?? null) ? mb_substr(trim($_GET['q']), 0, 120) : '';
     require_once dirname(__DIR__) . '/services/live_data.php';
     $module['rows'] = []; // Never retain illustrative rows after a database failure.
-    $liveStats = $liveAssign = null; $live = false;
+    $liveStats = null; $live = false;
     $kindNow = $module['kind'] ?? 'table';
     if ($isStudent && $key === 'admin') {
         $studentDashboard = live_student_dashboard($studentId);
@@ -78,11 +78,8 @@ function render_module(string $key): void {
         $live = $admissionNotices !== null;
     }
     elseif ($kindNow === 'table') { $rows = live_rows($key, $studentId); if ($rows !== null) { $module['rows'] = $rows; $live = true; } }
-    elseif ($kindNow === 'dashboard' || $kindNow === 'stats') { $liveStats = live_stats(); $live = $liveStats !== null; }
-    elseif ($kindNow === 'assignments') { $liveAssign = live_assignments(); $live = $liveAssign !== null; }
+    elseif ($kindNow === 'dashboard') { $liveStats = live_stats(); $live = $liveStats !== null; }
     if ($isStudent && $key === 'admission-info') $module['desc'] = 'Xem thông tin tuyển sinh và chỉ tiêu đã công bố.';
-    if ($isStudent && $key === 'appeals') { $module['title'] = 'Phúc khảo của tôi'; $module['desc'] = 'Theo dõi các yêu cầu phúc khảo của bạn.'; }
-    if ($isStudent && $key === 'enrollment') { $module['title'] = 'Tình trạng nhập học'; $module['desc'] = 'Xem tình trạng nhập học gắn với hồ sơ của bạn.'; }
     $page_title = $module['title']; $layout = 'dashboard'; $active = $key;
     $moduleTemplate = $isStudent && $key === 'admin' ? 'student_dashboard.php'
         : ($key === 'admin' && has_role($user, ['HD_CHAM_THI']) ? 'grading_dashboard.php'

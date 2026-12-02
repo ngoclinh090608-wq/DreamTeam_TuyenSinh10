@@ -422,7 +422,7 @@ function kiemTraVaTinhToanPhanPhong(string $maKyThi, string $maDiemThi): array {
     $dsPhong = exam_ds_phong_thi($maDiemThi);
     if (empty($dsPhong)) {
         throw new ExamException(EXAM_TB_CHUA_DU_DIEU_KIEN_PHAN_PHONG, [
-            'Điểm thi được chọn chưa có phòng thi nào. Vui lòng thực hiện chức năng Tạo thông tin phòng thi (UC06) trước khi phân phòng.',
+            'Điểm thi được chọn chưa có phòng thi nào. Vui lòng thực hiện chức năng Tạo thông tin phòng thi trước khi phân phòng.',
         ]);
     }
 

@@ -34005,15 +34005,15 @@ CREATE TABLE `TruongTHCS` (
 --
 
 INSERT INTO `TruongTHCS` (`maTruongTHCS`, `tenTruongTHCS`, `diaChi`, `quanHuyen`, `maKhuVuc`) VALUES
-('THCS_A', 'Trường THCS Mẫu A', 'Quận 1, TP.HCM (mô phỏng)', 'Quận 1', 'KV01'),
-('THCS_B', 'Trường THCS Mẫu B', 'Quận 3, TP.HCM (mô phỏng)', 'Quận 3', 'KV01'),
-('THCS_C', 'Trường THCS Mẫu C', 'Quận 5, TP.HCM (mô phỏng)', 'Quận 5', 'KV02'),
-('THCS_D', 'Trường THCS Mẫu D', 'Bình Thạnh, TP.HCM (mô phỏng)', 'Bình Thạnh', 'KV03'),
-('THCS_DEMO1', 'Trường THCS Sao Mai (mẫu)', 'Quận 1, TP.HCM (dữ liệu mô phỏng)', 'Quận 1', 'KV01'),
-('THCS_DEMO2', 'Trường THCS Bình Minh (mẫu)', 'Quận 3, TP.HCM (dữ liệu mô phỏng)', 'Quận 3', 'KV01'),
-('THCS_DEMO3', 'Trường THCS Hòa An (mẫu)', 'Quận 5, TP.HCM (dữ liệu mô phỏng)', 'Quận 5', 'KV02'),
-('THCS_DEMO4', 'Trường THCS Ánh Dương (mẫu)', 'Quận 10, TP.HCM (dữ liệu mô phỏng)', 'Quận 10', 'KV02'),
-('THCS_DEMO5', 'Trường THCS Tương Lai (mẫu)', 'Gò Vấp, TP.HCM (dữ liệu mô phỏng)', 'Gò Vấp', 'KV03');
+('THCS_A', 'Trường THCS Thanh Hà', 'Quận 1, TP.HCM (mô phỏng)', 'Quận 1', 'KV01'),
+('THCS_B', 'Trường THCS Hồng Hà', 'Quận 3, TP.HCM (mô phỏng)', 'Quận 3', 'KV01'),
+('THCS_C', 'Trường THCS Bạch Đằng', 'Quận 5, TP.HCM (mô phỏng)', 'Quận 5', 'KV02'),
+('THCS_D', 'Trường THCS Phú An', 'Bình Thạnh, TP.HCM (mô phỏng)', 'Bình Thạnh', 'KV03'),
+('THCS_DEMO1', 'Trường THCS Hải Đăng', 'Quận 1, TP.HCM (dữ liệu mô phỏng)', 'Quận 1', 'KV01'),
+('THCS_DEMO2', 'Trường THCS Trúc Lâm', 'Quận 3, TP.HCM (dữ liệu mô phỏng)', 'Quận 3', 'KV01'),
+('THCS_DEMO3', 'Trường THCS An Phú', 'Quận 5, TP.HCM (dữ liệu mô phỏng)', 'Quận 5', 'KV02'),
+('THCS_DEMO4', 'Trường THCS Hướng Dương', 'Quận 10, TP.HCM (dữ liệu mô phỏng)', 'Quận 10', 'KV02'),
+('THCS_DEMO5', 'Trường THCS Tương Lai', 'Gò Vấp, TP.HCM (dữ liệu mô phỏng)', 'Gò Vấp', 'KV03');
 
 -- --------------------------------------------------------
 

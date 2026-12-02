@@ -281,14 +281,11 @@ require dirname(__DIR__) . '/includes/header.php';
                 <option value=""><?= $isReq ? '-- Vui lòng chọn trường THPT cho NV1 --' : '-- Không đăng ký nguyện vọng ' . $order . ' --' ?></option>
                 <?php foreach ($dsTruong as $school):
                     $isSelected = ($selectedSchoolCode === $school['maTruongTHPT']);
-                    $schoolLabel = $school['maTruongTHPT'] . ' – ' . school_display_name($school['tenTruongTHPT']) . ' (' . $school['tenKhuVuc'] . ')';
-                    if (!empty($school['chiTieuTuyenSinh'])) {
-                        $schoolLabel .= ' · Chỉ tiêu: ' . $school['chiTieuTuyenSinh'];
-                    }
+                    $schoolLabel = school_display_name($school['tenTruongTHPT']);
                 ?>
                   <option
                     value="<?= e($school['maTruongTHPT']) ?>"
-                    data-school-name="<?= e(school_display_name($school['tenTruongTHPT'])) ?>"
+                    data-school-name="<?= e($schoolLabel) ?>"
                     data-school-region="<?= e($school['tenKhuVuc']) ?>"
                     data-school-quota="<?= e((string)($school['chiTieuTuyenSinh'] ?? '—')) ?>"
                     data-school-method="<?= e((string)($school['phuongThucTuyenSinh'] ?? 'Thi tuyển')) ?>"

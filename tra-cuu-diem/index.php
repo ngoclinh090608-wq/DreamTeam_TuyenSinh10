@@ -21,9 +21,11 @@ $page_title = 'Tra cứu điểm thi'; $layout = 'public'; $public_active = 'sco
 require dirname(__DIR__) . '/includes/header.php';
 ?>
 <main id="main" class="portal-main"><div class="container">
-<section class="panel" style="max-width:760px;margin:24px auto;padding:24px" aria-labelledby="lookup-title">
+<section class="panel score-lookup" aria-labelledby="lookup-title">
+<header class="score-lookup-heading">
 <h1 id="lookup-title">Tra cứu điểm thi</h1>
-<p>Học sinh và phụ huynh có thể tra cứu không cần đăng nhập. Nhập số báo danh và ngày sinh của thí sinh; hệ thống chỉ hiển thị điểm đã công bố.</p>
+<p>Nhập số báo danh và ngày sinh để xem điểm thi đã công bố.</p>
+</header>
 <?php if ($error !== ''): ?><p role="alert"><?= e($error) ?></p><?php endif; ?>
 <form method="post" action="<?= e(url('tra-cuu-diem/')) ?>">
 <?= csrf_field() ?>

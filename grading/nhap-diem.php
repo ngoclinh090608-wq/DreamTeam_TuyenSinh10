@@ -64,7 +64,7 @@ try {
             flash_set('success', "Đã nhập điểm thành công cho {$n} bài thi từ Excel.");
             ui_redirect('grading/nhap-diem.php', ['kyThi' => $maKyThi, 'monThi' => $maMonThi, 'phongThi' => $maPhong, 'tuiBai' => $maTui]);
         } else {
-            throw new GradingException('UC05 chỉ nhập điểm bằng file Excel của túi bài thi.');
+            throw new GradingException('Chỉ nhập điểm bằng file Excel của túi bài thi.');
         }
     }
 } catch (BusinessException $e) {
@@ -77,7 +77,7 @@ $phongHopLe = in_array($maPhong, array_column($dsPhong, 'maPhong'), true);
 $soChuaNhap = count(array_filter($dsBai, 'baiThiCanNhapDiem'));
 $scope = ['kyThi' => $maKyThi, 'monThi' => $maMonThi, 'phongThi' => $maPhong, 'tuiBai' => $maTui];
 ui_page_start('grading', 'Nhập điểm thi', 'Chấm thi · Import Excel theo túi bài',
-    'Lọc kỳ thi, môn thi, phòng thi → tải túi bài → điền điểm trong Excel → import lại để kiểm tra và lưu.', 'UC05');
+    'Lọc kỳ thi, môn thi, phòng thi → tải túi bài → điền điểm trong Excel → import lại để kiểm tra và lưu.');
 grading_tabs('grading', 'nhap-diem.php');
 ui_flashes();
 if ($loi) ui_notice('error', $loi, $chiTietLoi);
@@ -119,7 +119,7 @@ $downloadUrl = url('grading/nhap-diem.php', $downloadQuery);
 <section class="panel" id="chi-tiet-tui">
   <div class="panel-heading"><div>
     <h2>Danh sách điểm đã nhập <?= e($maTui) ?></h2>
-    <p>Túi đã nhập đủ <?= count($dsBai) ?> bài. File tải về là danh sách có điểm đã lưu; xem điểm bên dưới. Muốn điều chỉnh điểm, dùng UC13.</p>
+    <p>Túi đã nhập đủ <?= count($dsBai) ?> bài. File tải về là danh sách có điểm đã lưu; xem điểm bên dưới. Muốn điều chỉnh điểm, dùng chức năng Cập nhật kết quả chấm thi.</p>
   </div></div>
   <a class="btn btn-primary" href="<?= e($downloadUrl) ?>">Tải danh sách điểm (.xlsx)</a>
 </section>

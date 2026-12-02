@@ -65,7 +65,7 @@ $tinhTrang = pc_tinh_trang($hienCo);
 $daChonDu = $phong && $tenMon !== '';
 $dsVaiTro = array_map(fn($v) => ['v' => $v], PC_VAI_TRO);
 
-ui_page_start('assignments', 'Phân công coi thi', 'Tổ chức thi · Coi thi', 'Chọn điểm thi, phòng thi, môn thi rồi chọn ít nhất 2 cán bộ/giám thị (Giám thị 1 và Giám thị 2) để phân công coi thi.', 'UC11');
+ui_page_start('assignments', 'Phân công coi thi', 'Tổ chức thi · Coi thi', 'Chọn điểm thi, phòng thi, môn thi rồi chọn ít nhất 2 cán bộ/giám thị (Giám thị 1 và Giám thị 2) để phân công coi thi.');
 ui_flashes();
 if (isset($_GET['huyBo'])) ui_notice('info', 'Đã hủy thao tác. Thông tin phân công trước đó không thay đổi.');
 if ($loiHeThong) ui_notice('error', $loiHeThong);

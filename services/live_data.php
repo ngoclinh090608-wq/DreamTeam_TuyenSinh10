@@ -23,8 +23,15 @@ function live_rows(string $key, ?string $studentId = null): ?array {
     if (!live_available()) return null;
     $q = [
       'candidates' => "SELECT t.maThiSinh, t.hoTen, c.tenTruongTHCS, t.trangThaiDangKyDuThi FROM ThiSinh t JOIN TruongTHCS c ON c.maTruongTHCS=t.maTruongTHCS ORDER BY t.maThiSinh",
-      'schools' => "SELECT maTruongTHPT, tenTruongTHPT, k.tenKhuVuc, 'THPT' FROM TruongTHPT p JOIN KhuVuc k ON k.maKhuVuc=p.maKhuVuc
-                    UNION ALL SELECT maTruongTHCS, tenTruongTHCS, k.tenKhuVuc, 'THCS' FROM TruongTHCS c JOIN KhuVuc k ON k.maKhuVuc=c.maKhuVuc ORDER BY 4,1",
+      'schools' => "SELECT p.maTruongTHPT, p.tenTruongTHPT, k.tenKhuVuc, NULL, 'THPT'
+                    FROM TruongTHPT p JOIN KhuVuc k ON k.maKhuVuc=p.maKhuVuc
+                    UNION ALL
+                    SELECT c.maTruongTHCS, c.tenTruongTHCS, k.tenKhuVuc, s.soThiSinh, 'THCS'
+                    FROM TruongTHCS c JOIN KhuVuc k ON k.maKhuVuc=c.maKhuVuc
+                    JOIN (
+                        SELECT maTruongTHCS, COUNT(*) AS soThiSinh FROM ThiSinh GROUP BY maTruongTHCS
+                    ) s ON s.maTruongTHCS=c.maTruongTHCS
+                    ORDER BY 5,1",
       'admission-info' => "SELECT i.maThongTin, CONCAT(p.tenTruongTHPT,' · chỉ tiêu ',i.chiTieuTuyenSinh), CONCAT(d.namTuyenSinh,'–',d.namTuyenSinh+1), i.trangThaiCongBo
                     FROM ThongTinTuyenSinh i JOIN TruongTHPT p ON p.maTruongTHPT=i.maTruongTHPT JOIN DotTuyenSinh d ON d.maDot=i.maDot ORDER BY i.maThongTin",
       'aspirations' => "SELECT n.maThiSinh, MAX(CASE WHEN thuTuNguyenVong=1 THEN p.tenTruongTHPT END), MAX(CASE WHEN thuTuNguyenVong=2 THEN p.tenTruongTHPT END), COALESCE(MAX(CASE WHEN thuTuNguyenVong=3 THEN p.tenTruongTHPT END),'—')
@@ -34,8 +41,17 @@ function live_rows(string $key, ?string $studentId = null): ?array {
                     FROM PhongThi r JOIN DiemThi d ON d.maDiemThi=r.maDiemThi
                     LEFT JOIN (SELECT maPhong, COUNT(*) n FROM PhanPhongThi WHERE trangThai='Đã phân' GROUP BY maPhong) x ON x.maPhong=r.maPhong ORDER BY r.maPhong",
       'councils' => "SELECT h.maHoiDongThi, h.tenHoiDongThi, h.loaiHoiDong, k.tenKyThi FROM HoiDongThi h JOIN KyThi k ON k.maKyThi=h.maKyThi ORDER BY h.maHoiDongThi",
-      'staff' => "SELECT c.maCanBo, c.hoTen, COALESCE(t.tenTruongTHCS, p.tenTruongTHPT, '—'), COALESCE(h.loaiHoiDong, c.chucVu, '—')
-                    FROM CanBo c LEFT JOIN TruongTHCS t ON t.maTruongTHCS=c.maTruongTHCS LEFT JOIN TruongTHPT p ON p.maTruongTHPT=c.maTruongTHPT LEFT JOIN HoiDongThi h ON h.maHoiDongThi=c.maHoiDongThi ORDER BY c.maCanBo",
+      'staff' => "SELECT c.maCanBo, c.hoTen, COALESCE(t.tenTruongTHCS, p.tenTruongTHPT, '—'),
+                         a.tenDangNhap, COALESCE(h.loaiHoiDong, c.chucVu, '—')
+                    FROM CanBo c
+                    LEFT JOIN TruongTHCS t ON t.maTruongTHCS=c.maTruongTHCS
+                    LEFT JOIN TruongTHPT p ON p.maTruongTHPT=c.maTruongTHPT
+                    LEFT JOIN HoiDongThi h ON h.maHoiDongThi=c.maHoiDongThi
+                    JOIN (
+                        SELECT maCanBo, GROUP_CONCAT(tenDangNhap ORDER BY tenDangNhap SEPARATOR ', ') AS tenDangNhap
+                        FROM TaiKhoan WHERE maCanBo IS NOT NULL GROUP BY maCanBo
+                    ) a ON a.maCanBo=c.maCanBo
+                    ORDER BY c.maCanBo",
       'papers' => "SELECT l.maLoBaiThi, m.tenMonThi, l.maPhong,
                     CASE WHEN SUM(b.trangThaiCham='Chưa chấm')=0 THEN 'Đã chấm xong' ELSE CONCAT('Đang chấm (', SUM(b.trangThaiCham='Chưa chấm'), ' bài chờ)') END
                     FROM LoBaiThi l JOIN MonThi m ON m.maMonThi=l.maMonThi LEFT JOIN BaiThi b ON b.maLoBaiThi=l.maLoBaiThi GROUP BY l.maLoBaiThi, m.tenMonThi, l.maPhong ORDER BY l.maLoBaiThi",
@@ -82,7 +98,9 @@ function live_stats(): ?array {
             'database' => (string)db()->query('SELECT DATABASE()')->fetchColumn(),
             'theoTHCS' => live_all("SELECT c.tenTruongTHCS, COUNT(t.maThiSinh) FROM TruongTHCS c JOIN ThiSinh t ON t.maTruongTHCS=c.maTruongTHCS GROUP BY c.maTruongTHCS,c.tenTruongTHCS ORDER BY c.maTruongTHCS"),
             'theoTruong' => live_all("SELECT p.tenTruongTHPT,
-                (SELECT COUNT(*) FROM NguyenVong n WHERE n.maTruongTHPT=p.maTruongTHPT AND n.thuTuNguyenVong=1),
+                (SELECT COUNT(*) FROM NguyenVong n JOIN QuyDinhNguyenVong q ON q.maQuyDinh=n.maQuyDinh
+                    WHERE n.maTruongTHPT=p.maTruongTHPT AND n.thuTuNguyenVong=1
+                      AND q.namTuyenSinh=(SELECT MAX(namTuyenSinh) FROM DotTuyenSinh)),
                 COALESCE((SELECT SUM(i.chiTieuTuyenSinh) FROM ThongTinTuyenSinh i WHERE i.maTruongTHPT=p.maTruongTHPT
                     AND i.maDot=(SELECT maDot FROM DotTuyenSinh ORDER BY namTuyenSinh DESC, maDot DESC LIMIT 1)),0)
                 FROM TruongTHPT p ORDER BY p.maTruongTHPT"),
@@ -122,21 +140,6 @@ function live_grading_dashboard(): ?array {
             'ganDay'=>$recent,
         ];
     } catch (Throwable $e) { error_log('live_grading_dashboard: '.$e->getMessage()); return null; }
-}
-
-/** Danh sách phân công coi thi + lựa chọn cho biểu mẫu UC11. */
-function live_assignments(): ?array {
-    if (!live_available()) return null;
-    try {
-        $rows = live_all("SELECT p.maPhanCong, c.hoTen, m.tenMonThi, p.maPhong, p.vaiTro FROM PhanCongCoiThi p JOIN CanBo c ON c.maCanBo=p.maCanBo JOIN MonThi m ON m.maMonThi=p.maMonThi ORDER BY p.maPhanCong LIMIT 8");
-        return [
-            'list' => array_map(fn($r) => ['id'=>$r[0],'staff'=>$r[1],'subject'=>$r[2],'room'=>$r[3],'role'=>$r[4],'status'=>'Đã phân công'], $rows),
-            'total' => live_val('SELECT COUNT(*) FROM PhanCongCoiThi'),
-            'staff' => live_all("SELECT maCanBo, hoTen FROM CanBo WHERE maHoiDongThi='HD02' OR maHoiDongThi IS NULL ORDER BY maCanBo"),
-            'subjects' => live_all('SELECT maMonThi, tenMonThi FROM MonThi ORDER BY maMonThi'),
-            'rooms' => live_all('SELECT maPhong, tenPhong FROM PhongThi ORDER BY maPhong'),
-        ];
-    } catch (Throwable $e) { error_log('live_assignments: ' . $e->getMessage()); return null; }
 }
 
 /** Chỉ tiêu và số nguyện vọng 1 của từng trường THPT cho trang chủ. */
@@ -189,11 +192,6 @@ function live_student_dashboard(string $studentId): ?array {
 
 /** Published admission notices for the student's read-only information page (UC01). */
 function live_student_admission_info(string $query = '', array $filters = []): ?array {
-    // Check if demo empty state is requested for testing Exception Flow 2.1
-    if (isset($_GET['demo_state']) && $_GET['demo_state'] === 'empty') {
-        return [];
-    }
-
     try {
         if (live_available()) {
             $sql = "SELECT i.maThongTin, i.chiTieuTuyenSinh, i.heDaoTao, i.phuongThucTuyenSinh, i.hocPhi, i.noiDungChiTiet,

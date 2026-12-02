@@ -150,7 +150,7 @@ $tongSucChua = array_sum(array_column($dsPhong, 'sucChua'));
 $soLuongThiSinhCanPhan = count($dsThiSinhPhuHop);
 $soLuongDaPhan = count(array_filter($dsThiSinhPhuHop, fn($t) => $t['maPhanPhong'] !== null));
 
-ui_page_start('exam', 'Phân phòng thi cho thí sinh', 'Tổ chức thi · Phân bổ phòng thi', 'Ưu tiên xếp thí sinh tại trường THPT nguyện vọng 1; chỉ điều phối sang trường khác khi điểm thi NV1 hết chỗ.', 'UC07');
+ui_page_start('exam', 'Phân phòng thi cho thí sinh', 'Tổ chức thi · Phân bổ phòng thi', 'Ưu tiên xếp thí sinh tại trường THPT nguyện vọng 1; chỉ điều phối sang trường khác khi điểm thi NV1 hết chỗ.');
 exam_tabs('phan-phong.php');
 ui_flashes();
 
@@ -222,7 +222,7 @@ if ($loi) ui_notice('error', $loi, $chiTietLoi);
         <input type="hidden" name="diemThi" value="<?= e($maDiemThi) ?>">
         <button class="btn btn-primary" type="submit">⚙ Bắt đầu phân phòng</button>
       </form>
-      <a class="btn btn-outline" href="<?= e(url('exam/tao-phong.php', ['kyThi' => $maKyThi, 'diemThi' => $maDiemThi])) ?>">+ Thêm phòng thi (UC06)</a>
+      <a class="btn btn-outline" href="<?= e(url('exam/tao-phong.php', ['kyThi' => $maKyThi, 'diemThi' => $maDiemThi])) ?>">+ Thêm phòng thi</a>
     </div>
   </div>
 

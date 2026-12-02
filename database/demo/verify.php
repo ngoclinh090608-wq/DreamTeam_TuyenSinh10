@@ -18,9 +18,20 @@ try {
         '5250_bai_thi' => $stats['baiThi'] === 5250,
         'ket_qua_thuc_te' => $stats['ketQuaChamThi'] >= 4870 && $stats['ketQuaChamThi'] <= $stats['baiThi'],
         'tong_theo_THCS' => array_sum(array_column($stats['theoTHCS'], 1)) === $stats['thiSinh'],
+        'tong_nv1_theo_THPT' => array_sum(array_column($stats['theoTruong'], 1)) === live_val('SELECT COUNT(*) FROM NguyenVong WHERE thuTuNguyenVong=1'),
+        'tong_bai_thi_theo_mon' => array_sum(array_column(live_grading_dashboard()['theoMon'] ?? [], 'tongBai')) === $stats['baiThi'],
         'ho_so_bo_sung_day_du' => $profileCounts['hoSoBoSung'] === $stats['thiSinh'] && $profileCounts['nguoiThan'] === $stats['thiSinh']*3 && $profileCounts['namHoc'] === $stats['thiSinh']*4,
         'mot_ky_thi' => live_val('SELECT COUNT(*) FROM KyThi') === 1,
         'khong_mo_coi_ket_qua' => live_val('SELECT COUNT(*) FROM KetQuaChamThi k LEFT JOIN BaiThi b ON b.maBaiThi=k.maBaiThi WHERE b.maBaiThi IS NULL') === 0,
+        'tui_bai_dung_phong_va_mon' => live_val("SELECT COUNT(*) FROM BaiThi b
+            LEFT JOIN LoBaiThi l ON l.maLoBaiThi=b.maLoBaiThi
+            WHERE l.maLoBaiThi IS NULL OR l.maMonThi<>b.maMonThi OR NOT EXISTS (
+                SELECT 1 FROM PhanPhongThi f
+                JOIN PhongThi p ON p.maPhong=f.maPhong
+                JOIN DiemThi d ON d.maDiemThi=p.maDiemThi
+                WHERE f.maThiSinh=b.maThiSinh AND f.maPhong=l.maPhong
+                  AND f.trangThai='Đã phân' AND d.maKyThi=b.maKyThi
+            )") === 0,
         'khong_mo_coi_nguyen_vong' => live_val('SELECT COUNT(*) FROM NguyenVong n LEFT JOIN ThiSinh t ON t.maThiSinh=n.maThiSinh WHERE t.maThiSinh IS NULL') === 0,
         'diem_thi_dung_nguyen_vong_1' => live_val("SELECT COUNT(*) FROM PhanPhongThi pp
             JOIN ThiSinh t ON t.maThiSinh=pp.maThiSinh

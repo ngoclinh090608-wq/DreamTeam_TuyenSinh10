@@ -53,7 +53,7 @@ try {
     $loi = EXAM_TB_LOI_TAI_PHAN_CONG;
 }
 
-ui_page_start('exam', 'Phân công ra đề thi', 'Tổ chức thi · Hội đồng ra đề thi', 'Xem thông tin phân công ra đề thi theo kỳ thi và môn thi thuộc phạm vi được phân công. Dữ liệu chỉ để xem, không thay đổi.', 'UC08');
+ui_page_start('exam', 'Phân công ra đề thi', 'Tổ chức thi · Hội đồng ra đề thi', 'Xem thông tin phân công ra đề thi theo kỳ thi và môn thi thuộc phạm vi được phân công. Dữ liệu chỉ để xem, không thay đổi.');
 exam_tabs('phan-cong-ra-de.php');
 ui_flashes();
 
