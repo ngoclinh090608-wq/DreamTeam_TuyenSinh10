@@ -179,12 +179,15 @@ function ghiNhanLichSu(PDO $pdo, string $maKetQuaChamThi, float $diemTruoc, floa
  * Lỗi khi cập nhật điểm → 11.1; lỗi khi ghi lịch sử → 12.1 (điểm được khôi phục nhờ rollback).
  * Lỗi kiểm tra: GradingException có message là câu thông báo đầu tiên, details() là toàn bộ [câu, gợi ý].
  */
-function capNhatDiem(string $soPhach, string $diemMoiRaw, string $lyDo, string $nguoiThucHien = GRADING_NGUOI_THUC_HIEN): array {
+function capNhatDiem(string $soPhach, string $diemMoiRaw, string $lyDo, string $nguoiThucHien, string $diemDaXem): array {
     $pdo = db();
     $buoc = 'cap_nhat';
     $pdo->beginTransaction();
     try {
         $kq = timBaiThiTheoMaPhach($soPhach, $pdo, true);
+        if ($diemDaXem !== grading_fmt_diem($kq['diemThi'])) {
+            throw new GradingException('Điểm lúc xác nhận không khớp với điểm hiện tại. Vui lòng kiểm tra lại trước khi lưu.');
+        }
         [$diemMoi, $loi] = kiemTraKetQuaCapNhat($kq, $diemMoiRaw, $lyDo);
         if ($loi) throw new GradingException($loi[0][0], $loi);
         $diemCu = (float)$kq['diemThi'];
@@ -240,7 +243,7 @@ function layTongQuanCongBo(): array {
     )->fetchAll();
     foreach ($rows as &$r) {
         foreach (['tong', 'daCham', 'chuaCham', 'daCongBo', 'chuaCongBo'] as $c) $r[$c] = (int)$r[$c];
-        $r['trangThai'] = $r['daCongBo'] > 0 && $r['chuaCongBo'] === 0 ? 'Đã công bố'
+        $r['trangThai'] = $r['daCongBo'] > 0 && $r['daCongBo'] === $r['tong'] ? 'Đã công bố'
             : ($r['daCongBo'] > 0 ? 'Đã công bố một phần' : 'Chưa công bố');
     }
     return $rows;
@@ -271,9 +274,9 @@ function layKetQuaTheoPhamVi(string $maKyThi, string $maMonThi, ?PDO $pdo = null
  * ngược lại [câu thông báo (6.1 hoặc 6.2), gợi ý].
  */
 function kiemTraCongBo(array $tk): ?array {
-    if ($tk['daCham'] > 0 && $tk['chuaCongBo'] === 0) return [TB_DA_CONG_BO, null];
     if ($tk['daCham'] === 0) return [TB_CHUA_DU_DIEU_KIEN, 'Chưa có bài thi nào có kết quả chấm.'];
     if ($tk['chuaCham'] > 0) return [TB_CHUA_DU_DIEU_KIEN, "Còn {$tk['chuaCham']} bài thi chưa chấm."];
+    if ($tk['chuaCongBo'] === 0) return [TB_DA_CONG_BO, null];
     return null;
 }
 
