@@ -17,6 +17,11 @@ $totalIssued = 0;
 $council = ui_input('hoiDong');
 $state = ui_input('trangThai') ?: 'pending';
 $searchQuery = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';
+$page = max(1, (int) filter_var($_GET['page'] ?? '', FILTER_VALIDATE_INT));
+$perPage = (int) ($_GET['per_page'] ?? 25);
+if (!in_array($perPage, [25, 50, 100], true)) {
+    $perPage = 25;
+}
 
 $regWindow = ['is_open' => false, 'deadline' => '', 'message' => ''];
 $directoryAvailable = false;
@@ -56,8 +61,14 @@ if ($directoryAvailable && $_SERVER['REQUEST_METHOD'] === 'POST') {
             ui_redirect('candidates/cap-so-bao-danh.php', ['hoiDong' => $council, 'trangThai' => 'pending']);
         }
 
-        $ids = $_POST['candidates'] ?? [];
-        if (!is_array($ids)) throw new BusinessException('Danh sách thí sinh không hợp lệ.');
+        $candidatesPayload = $_POST['candidates_payload'] ?? null;
+        if (is_string($candidatesPayload) && $candidatesPayload !== '') {
+            $ids = json_decode($candidatesPayload, true);
+            if (!is_array($ids)) throw new BusinessException('Danh sách thí sinh không hợp lệ.');
+        } else {
+            $ids = $_POST['candidates'] ?? [];
+            if (!is_array($ids)) throw new BusinessException('Danh sách thí sinh không hợp lệ.');
+        }
 
         if ($action === 'issue_scope') {
             // Basic Flow Bước 4, 5, 6: Cấp cho toàn bộ thí sinh trong phạm vi đang chờ cấp
@@ -147,6 +158,38 @@ if ($directoryAvailable && ui_input('export') === '1') {
     }
     fclose($out);
     exit;
+}
+
+// 2.1. Phân trang danh sách thí sinh hiển thị trên bảng (CSV ở trên vẫn xuất toàn bộ danh sách)
+$totalRows = count($rows);
+$totalPages = max(1, (int) ceil($totalRows / $perPage));
+if ($page > $totalPages) {
+    $page = $totalPages;
+}
+$offset = ($page - 1) * $perPage;
+$pageRows = array_slice($rows, $offset, $perPage);
+
+$pageUrl = static function (int $targetPage) use ($council, $state, $searchQuery, $perPage): string {
+    $params = ['trangThai' => $state, 'page' => $targetPage];
+    if ($council !== '') $params['hoiDong'] = $council;
+    if ($searchQuery !== '') $params['q'] = $searchQuery;
+    if ($perPage !== 25) $params['per_page'] = $perPage;
+    return url('candidates/cap-so-bao-danh.php', $params);
+};
+
+$pageNumbers = [];
+$pageWindow = array_unique(array_merge(
+    [1, $totalPages],
+    range(max(1, $page - 2), min($totalPages, $page + 2))
+));
+sort($pageWindow);
+$prevNum = null;
+foreach ($pageWindow as $num) {
+    if ($prevNum !== null && $num - $prevNum > 1) {
+        $pageNumbers[] = null;
+    }
+    $pageNumbers[] = $num;
+    $prevNum = $num;
 }
 
 // 3. Tính toán số liệu tổng thể (Basic Flow Bước 2)
@@ -350,9 +393,19 @@ if (!$directoryAvailable) {
         <input type="search" id="sbdSearchInput" name="q" value="<?= e($searchQuery) ?>" placeholder="Nhập tên, mã thí sinh, SBD, phòng thi...">
       </div>
 
+      <!-- Số dòng mỗi trang -->
+      <div class="field" style="min-width:130px;flex:0 0 150px">
+        <label for="sbdPerPageSelect">Số dòng / trang:</label>
+        <select id="sbdPerPageSelect" name="per_page">
+          <?php foreach ([25, 50, 100] as $size): ?>
+            <option value="<?= $size ?>"<?= $perPage === $size ? ' selected' : '' ?>><?= $size ?> dòng</option>
+          <?php endforeach; ?>
+        </select>
+      </div>
+
       <div class="sbd-filter-actions">
         <button type="submit" class="btn btn-primary">Xem danh sách</button>
-        <?php if ($council !== '' || $state !== 'pending' || $searchQuery !== ''): ?>
+        <?php if ($council !== '' || $state !== 'pending' || $searchQuery !== '' || $perPage !== 25): ?>
           <a href="<?= e(url('candidates/cap-so-bao-danh.php')) ?>" class="btn btn-outline">Đặt lại</a>
         <?php endif; ?>
         <a class="btn btn-outline" href="<?= e(url('candidates/cap-so-bao-danh.php', array_filter(['hoiDong' => $council ?: null, 'trangThai' => $state, 'q' => $searchQuery ?: null, 'export' => '1']))) ?>">
@@ -370,24 +423,24 @@ if (!$directoryAvailable) {
     <input type="hidden" name="confirm" value="1">
     <input type="hidden" name="hoiDong" value="<?= e($council) ?>">
     <input type="hidden" name="trangThai" value="<?= e($state) ?>">
-    <input type="hidden" name="expectedCount" value="<?= count($pendingIds) ?>">
-    <input type="hidden" name="scopeFingerprint" value="<?= e(hash('sha256', json_encode($pendingIds))) ?>">
+    <input type="hidden" name="candidates_payload" id="candidatesPayload" value="">
 
     <section class="sbd-table-card">
       <div class="table-top">
         <div>
-          Hiển thị <strong><?= count($rows) ?></strong> hồ sơ thí sinh
+          Hiển thị <strong><?= $totalRows ? number_format($offset + 1, 0, ',', '.') . '–' . number_format($offset + count($pageRows), 0, ',', '.') : '0' ?></strong>
+          / <strong><?= number_format($totalRows, 0, ',', '.') ?></strong> hồ sơ thí sinh
           <?php if ($state === 'pending'): ?>
             (đang chờ cấp SBD)
           <?php elseif ($state === 'issued'): ?>
             (đã được cấp SBD)
           <?php endif; ?>
-          · Thứ tự sắp xếp tiếng Việt A–B–C.
+          · Trang <strong><?= $page ?>/<?= $totalPages ?></strong> · Thứ tự sắp xếp tiếng Việt A–B–C.
         </div>
         <div class="table-actions">
           <label style="font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer">
             <input type="checkbox" id="selectAllCheckbox" onchange="document.querySelectorAll('.cand-checkbox').forEach(cb => cb.checked = this.checked);">
-            <span>Chọn tất cả</span>
+            <span>Chọn tất cả (trang này)</span>
           </label>
         </div>
       </div>
@@ -409,7 +462,7 @@ if (!$directoryAvailable) {
             </tr>
           </thead>
           <tbody>
-            <?php if (empty($rows)): ?>
+            <?php if (empty($pageRows)): ?>
               <tr>
                 <td colspan="10" style="text-align:center;padding:30px;color:var(--muted)">
                   <?php if ($state === 'pending'): ?>
@@ -420,7 +473,7 @@ if (!$directoryAvailable) {
                 </td>
               </tr>
             <?php else: ?>
-              <?php foreach ($rows as $index => $row): ?>
+              <?php foreach ($pageRows as $index => $row): ?>
                 <?php
                   $hasSBD = !empty($row['soBaoDanh']);
                   $sbdVal = $row['soBaoDanh'] ?? '';
@@ -433,7 +486,7 @@ if (!$directoryAvailable) {
                            class="cand-checkbox"
                            aria-label="Chọn thí sinh <?= e($row['maThiSinh']) ?>">
                   </td>
-                  <td><?= $index + 1 ?></td>
+                  <td><?= $offset + $index + 1 ?></td>
                   <td><span class="code-tag"><?= e($row['maThiSinh']) ?></span></td>
                   <td><?= e($row['maHoSo']) ?></td>
                   <td><strong><?= e($row['hoTen']) ?></strong></td>
@@ -466,6 +519,41 @@ if (!$directoryAvailable) {
           </tbody>
         </table>
       </div>
+
+      <?php if ($totalRows > 0): ?>
+        <nav class="table-bottom directory-pagination" aria-label="Phân trang danh sách thí sinh" style="border-top:1px solid var(--border);background:#fafbfc">
+          <span>
+            Hiển thị <strong><?= number_format($offset + 1, 0, ',', '.') ?>–<?= number_format($offset + count($pageRows), 0, ',', '.') ?></strong>
+            / <strong><?= number_format($totalRows, 0, ',', '.') ?></strong> thí sinh
+            (Trang <?= $page ?>/<?= $totalPages ?>)
+          </span>
+          <?php if ($totalPages > 1): ?>
+            <div class="ui-actions" style="gap:6px">
+              <?php if ($page > 1): ?>
+                <a class="btn btn-outline btn-sm" rel="prev" href="<?= e($pageUrl($page - 1)) ?>">← Trang trước</a>
+              <?php else: ?>
+                <span class="btn btn-outline btn-sm" aria-disabled="true" style="opacity:.45;pointer-events:none">← Trang trước</span>
+              <?php endif; ?>
+
+              <?php foreach ($pageNumbers as $num): ?>
+                <?php if ($num === null): ?>
+                  <span style="padding:0 4px;color:var(--muted)" aria-hidden="true">…</span>
+                <?php elseif ($num === $page): ?>
+                  <span class="btn btn-primary btn-sm" aria-current="page" style="min-width:36px;justify-content:center"><?= $num ?></span>
+                <?php else: ?>
+                  <a class="btn btn-outline btn-sm" href="<?= e($pageUrl($num)) ?>" style="min-width:36px;justify-content:center"><?= $num ?></a>
+                <?php endif; ?>
+              <?php endforeach; ?>
+
+              <?php if ($page < $totalPages): ?>
+                <a class="btn btn-outline btn-sm" rel="next" href="<?= e($pageUrl($page + 1)) ?>">Trang sau →</a>
+              <?php else: ?>
+                <span class="btn btn-outline btn-sm" aria-disabled="true" style="opacity:.45;pointer-events:none">Trang sau →</span>
+              <?php endif; ?>
+            </div>
+          <?php endif; ?>
+        </nav>
+      <?php endif; ?>
     </section>
 
     <!-- ====================================================================
@@ -521,12 +609,21 @@ if (!$directoryAvailable) {
         </a>
       </div>
     </div>
+  </form>
 
-    <!-- ====================================================================
-         BASIC FLOW - BƯỚC 4 & 5: HỘP THOẠI XÁC NHẬN CẤP SỐ BÁO DANH
-         "Bạn có chắc chắn muốn cấp Số báo danh cho [X] thí sinh? Quá trình này có thể mất vài phút."
-         ==================================================================== -->
-    <dialog id="modal-confirm-issue" class="student-dialog sbd-confirm-modal" aria-labelledby="confirm-modal-title">
+  <!-- ====================================================================
+       BASIC FLOW - BƯỚC 4 & 5: HỘP THOẠI XÁC NHẬN CẤP SỐ BÁO DANH
+       Tách form riêng ngoài #sbdMainForm để không gửi kèm hàng nghìn checkbox candidates[]
+       ==================================================================== -->
+  <dialog id="modal-confirm-issue" class="student-dialog sbd-confirm-modal" aria-labelledby="confirm-modal-title">
+    <form id="sbdIssueScopeForm" method="post" action="<?= e(url('candidates/cap-so-bao-danh.php')) ?>">
+      <?= csrf_field() ?>
+      <input type="hidden" name="confirm" value="1">
+      <input type="hidden" name="hoiDong" value="<?= e($council) ?>">
+      <input type="hidden" name="trangThai" value="<?= e($state) ?>">
+      <input type="hidden" name="expectedCount" value="<?= count($pendingIds) ?>">
+      <input type="hidden" name="scopeFingerprint" value="<?= e(hash('sha256', json_encode($pendingIds))) ?>">
+
       <header class="admission-modal-header" style="margin-bottom:14px;padding-bottom:12px">
         <div>
           <span class="section-overline">XÁC NHẬN THAO TÁC CẤP SỐ BÁO DANH</span>
@@ -566,12 +663,20 @@ if (!$directoryAvailable) {
           Đồng ý thực hiện cấp SBD
         </button>
       </footer>
-    </dialog>
+    </form>
+  </dialog>
 
-    <!-- ====================================================================
-         ALTERNATIVE FLOW 7.1: HỘP THOẠI XÁC NHẬN HỦY / THU HỒI TOÀN BỘ SBD (RESET)
-         ==================================================================== -->
-    <dialog id="modal-revoke-all" class="student-dialog sbd-confirm-modal" aria-labelledby="revoke-modal-title">
+  <!-- ====================================================================
+       ALTERNATIVE FLOW 7.1: HỘP THOẠI XÁC NHẬN HỦY / THU HỒI TOÀN BỘ SBD (RESET)
+       Tách form riêng ngoài #sbdMainForm để tránh vượt giới hạn max_input_vars khi chọn nhiều thí sinh
+       ==================================================================== -->
+  <dialog id="modal-revoke-all" class="student-dialog sbd-confirm-modal" aria-labelledby="revoke-modal-title">
+    <form id="sbdRevokeAllForm" method="post" action="<?= e(url('candidates/cap-so-bao-danh.php')) ?>">
+      <?= csrf_field() ?>
+      <input type="hidden" name="confirm" value="1">
+      <input type="hidden" name="hoiDong" value="<?= e($council) ?>">
+      <input type="hidden" name="trangThai" value="<?= e($state) ?>">
+
       <header class="admission-modal-header" style="margin-bottom:14px;padding-bottom:12px">
         <div>
           <span class="section-overline" style="color:#c62828">CẢNH BÁO BẢO MẬT NGHIỆP VỤ</span>
@@ -601,8 +706,32 @@ if (!$directoryAvailable) {
           Xác nhận thu hồi toàn bộ SBD
         </button>
       </footer>
-    </dialog>
-  </form>
+    </form>
+  </dialog>
 </div>
+
+<script>
+(function() {
+  const form = document.getElementById('sbdMainForm');
+  const payload = document.getElementById('candidatesPayload');
+  if (!form || !payload) return;
+
+  form.addEventListener('submit', function() {
+    const checkboxes = form.querySelectorAll('.cand-checkbox');
+    const ids = [];
+    checkboxes.forEach(function(cb) {
+      if (cb.checked) ids.push(cb.value);
+      cb.disabled = true;
+    });
+    payload.value = JSON.stringify(ids);
+  });
+
+  window.addEventListener('pageshow', function() {
+    form.querySelectorAll('.cand-checkbox').forEach(function(cb) {
+      cb.disabled = false;
+    });
+  });
+})();
+</script>
 
 <?php ui_page_end(); ?>

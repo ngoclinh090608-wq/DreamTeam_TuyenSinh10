@@ -503,13 +503,15 @@ require dirname(__DIR__) . '/includes/header.php';
   <!-- Thông báo Flash Messages từ hệ thống -->
   <?php foreach (flash_take() as $flash): ?>
     <div class="ui-notice ui-notice-<?= $flash['type'] === 'success' ? 'success' : 'error' ?>" role="status" style="margin-bottom: 20px;">
-      <?= e($flash['message']) ?>
+      <span class="ui-notice-icon" aria-hidden="true"><?= $flash['type'] === 'success' ? '✓' : '!' ?></span>
+      <div><?= e($flash['message']) ?></div>
     </div>
   <?php endforeach; ?>
 
   <!-- Hộp thông báo lỗi realtime bằng JS -->
   <div id="js-error-alert" class="ui-notice ui-notice-error" role="alert" style="display: none; margin-bottom: 20px;">
-    <strong id="js-error-message"></strong>
+    <span class="ui-notice-icon" aria-hidden="true">!</span>
+    <div><strong id="js-error-message"></strong></div>
   </div>
 
   <!-- Thẻ kiểm tra 3 Tiền điều kiện (Preconditions) -->
@@ -552,7 +554,10 @@ require dirname(__DIR__) . '/includes/header.php';
 
   <?php if (!$canEdit): ?>
     <div class="ui-notice ui-notice-error" role="alert" style="margin-bottom: 20px;">
-      <strong>Lưu ý:</strong> Hiện tại hệ thống đang ở chế độ <strong>Chỉ xem</strong> do chưa thỏa mãn tiền điều kiện (hết thời gian đăng ký hoặc hồ sơ dự thi chưa được duyệt). Bạn không thể thay đổi thông tin nguyện vọng lúc này.
+      <span class="ui-notice-icon" aria-hidden="true">!</span>
+      <div>
+        <strong>Lưu ý:</strong> Hiện tại hệ thống đang ở chế độ <strong>Chỉ xem</strong> do chưa thỏa mãn tiền điều kiện (hết thời gian đăng ký hoặc hồ sơ dự thi chưa được duyệt). Bạn không thể thay đổi thông tin nguyện vọng lúc này.
+      </div>
     </div>
   <?php endif; ?>
 
@@ -754,7 +759,7 @@ document.addEventListener('DOMContentLoaded', function() {
       return;
     }
     errorMessage.textContent = msg;
-    errorAlert.style.display = 'block';
+    errorAlert.style.display = 'flex';
     errorAlert.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
