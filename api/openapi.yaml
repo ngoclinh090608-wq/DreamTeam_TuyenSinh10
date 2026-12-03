@@ -79,7 +79,7 @@ paths:
     post:
       tags: [Exam organization]
       summary: Tạo đủ phòng 30 chỗ tại đúng điểm thi được chọn
-      description: Yêu cầu session của Ban Tuyển sinh hoặc Quản trị và CSRF token lấy từ trang đã đăng nhập.
+      description: Yêu cầu session của Ban Tuyển sinh và CSRF token lấy từ trang đã đăng nhập.
       security:
         - sessionCookie: []
           csrfToken: []

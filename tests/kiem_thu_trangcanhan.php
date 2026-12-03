@@ -24,7 +24,7 @@ echo "PASS student portal shell, account actions and personal dashboard without 
 $dom = new DOMDocument(); libxml_use_internal_errors(true); $dom->loadHTML($html);
 $xpath = new DOMXPath($dom); $tabPaths = [];
 foreach ($xpath->query('//nav[@class="student-portal-nav"]/a') as $tab) $tabPaths[] = $tab->getAttribute('href');
-if ($tabPaths !== [url('admin/'),url('aspirations/'),url('results/'),url('appeals/'),url('enrollment/'),url('admission-info/huong-dan.php')]) throw new RuntimeException('Student navigation must include authenticated student functions');
+if ($tabPaths !== [url('admin/'),url('admission-info/'),url('aspirations/'),url('results/'),url('appeals/'),url('enrollment/'),url('admission-info/huong-dan.php')]) throw new RuntimeException('Student navigation must include authenticated student functions');
 if (str_contains($html, 'class="quick-links"')) throw new RuntimeException('Extra student dashboard menu remains');
 echo "PASS student navigation includes profile, preferences, results, appeals, enrollment and guidance\n";
 

@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Luồng: Chọn kỳ thi, điểm thi -> Kiểm tra điều kiện & sức chứa -> Xem trước phân phòng -> Xác nhận lưu bằng transaction.
  */
 require_once dirname(__DIR__) . '/includes/exam_ui.php';
-$nguoiDung = require_role(['BAN_TUYEN_SINH', 'QUAN_TRI']); // UC07 - Ban Tuyển sinh
+$nguoiDung = require_role(['BAN_TUYEN_SINH']); // UC07 - Ban Tuyển sinh
 
 $maKyThi = ui_input('kyThi');
 $maDiemThi = ui_input('diemThi');

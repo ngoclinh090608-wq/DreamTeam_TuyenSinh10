@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Quản lý danh mục phòng thi, phân phòng thí sinh và phân công nhiệm vụ ra đề.
  */
 require_once dirname(__DIR__) . '/includes/exam_ui.php';
-$nguoiDung = require_role(['BAN_TUYEN_SINH', 'HD_RA_DE', 'HD_COI_THI', 'QUAN_TRI']);
+$nguoiDung = require_role(['BAN_TUYEN_SINH', 'HD_COI_THI']);
 
 $maDiemThi = ui_input('diemThi');
 $dsKyThi = exam_ds_ky_thi();
@@ -39,7 +39,7 @@ exam_tabs('index.php');
 </div>
 
 <div class="ui-cards" style="margin-bottom: 2rem;">
-  <?php if (has_role($nguoiDung, ['BAN_TUYEN_SINH', 'QUAN_TRI'])): ?>
+  <?php if (has_role($nguoiDung, ['BAN_TUYEN_SINH'])): ?>
     <a class="panel" href="<?= e(url('candidates/cap-so-bao-danh.php')) ?>">
       <span class="quick-icon">🔢</span>
       <strong>Cấp số báo danh cho thí sinh</strong>
@@ -57,15 +57,7 @@ exam_tabs('index.php');
     </a>
   <?php endif; ?>
 
-  <?php if (has_role($nguoiDung, ['HD_RA_DE', 'BAN_TUYEN_SINH', 'QUAN_TRI'])): ?>
-    <a class="panel" href="<?= e(url('exam/phan-cong-ra-de.php')) ?>">
-      <span class="quick-icon">📋</span>
-      <strong>Xem phân công ra đề thi</strong>
-      <p>Tra cứu danh sách môn thi, cán bộ phụ trách và nhiệm vụ ra đề thi.</p>
-    </a>
-  <?php endif; ?>
-
-  <?php if (has_role($nguoiDung, ['HD_COI_THI', 'QUAN_TRI'])): ?>
+  <?php if (has_role($nguoiDung, ['HD_COI_THI'])): ?>
     <a class="panel" href="<?= e(url('assignments/')) ?>">
       <span class="quick-icon">⇆</span>
       <strong>Phân công coi thi</strong>
@@ -80,7 +72,7 @@ exam_tabs('index.php');
       <h2>Danh sách phòng thi</h2>
       <p>Tình trạng bố trí phòng thi và thí sinh hiện tại.</p>
     </div>
-    <?php if (has_role($nguoiDung, ['BAN_TUYEN_SINH', 'QUAN_TRI'])): ?>
+    <?php if (has_role($nguoiDung, ['BAN_TUYEN_SINH'])): ?>
       <div class="panel-actions">
         <a class="btn btn-primary btn-sm" href="<?= e(url('exam/tao-phong.php')) ?>">+ Tạo phòng thi mới</a>
         <a class="btn btn-outline btn-sm" href="<?= e(url('exam/phan-phong.php')) ?>">⇶ Phân phòng thi</a>
@@ -114,7 +106,7 @@ exam_tabs('index.php');
             <th>Sức chứa</th>
             <th>Thí sinh đã phân</th>
             <th>Tình trạng</th>
-            <?php if (has_role($nguoiDung, ['BAN_TUYEN_SINH', 'QUAN_TRI'])): ?>
+            <?php if (has_role($nguoiDung, ['BAN_TUYEN_SINH'])): ?>
               <th class="ui-align-right">Thao tác</th>
             <?php endif; ?>
           </tr>
@@ -143,7 +135,7 @@ exam_tabs('index.php');
                   <span class="badge badge-success">Sẵn sàng (còn <?= $sc - $sl ?> chỗ)</span>
                 <?php endif; ?>
               </td>
-              <?php if (has_role($nguoiDung, ['BAN_TUYEN_SINH', 'QUAN_TRI'])): ?>
+              <?php if (has_role($nguoiDung, ['BAN_TUYEN_SINH'])): ?>
                 <td class="ui-align-right">
                   <a class="btn btn-sm btn-outline" href="<?= e(url('exam/phan-phong.php', ['kyThi' => $p['maKyThi'], 'diemThi' => $p['maDiemThi'], 'phong' => $p['maPhong']])) ?>">Thí sinh</a>
                 </td>

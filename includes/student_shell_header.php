@@ -2,6 +2,7 @@
 $studentShellUser = current_user();
 $studentNavigation = [
     ['admin', 'admin/', 'Hồ sơ của tôi', '♙'],
+    ['admission-info', 'admission-info/', 'Thông tin tuyển sinh', '▧'],
     ['aspirations', 'aspirations/', 'Đăng ký nguyện vọng', '✓'],
     ['results', 'results/', 'Điểm thi & kết quả', '⌕'],
     ['appeals', 'appeals/', 'Phúc khảo', '▧'],

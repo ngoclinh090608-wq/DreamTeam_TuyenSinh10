@@ -5,7 +5,7 @@ declare(strict_types=1);
  * Luồng: Chọn kỳ thi, điểm thi -> Hiển thị phòng hiện có -> Nhập mã phòng, tên phòng, sức chứa -> Kiểm tra -> Lưu.
  */
 require_once dirname(__DIR__) . '/includes/exam_ui.php';
-$nguoiDung = require_role(['BAN_TUYEN_SINH', 'QUAN_TRI']); // UC06 - Ban Tuyển sinh
+$nguoiDung = require_role(['BAN_TUYEN_SINH']); // UC06 - Ban Tuyển sinh
 
 $maKyThi = ui_input('kyThi');
 $maDiemThi = ui_input('diemThi');

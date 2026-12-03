@@ -14,16 +14,17 @@ function exam_tabs(string $current): void {
     $u = current_user();
     $tabs = [];
 
-    // Tổng quan: mọi người có quyền module exam
-    $tabs['index.php'] = 'Tổng quan phòng thi';
+    if (!has_role($u, ['HD_RA_DE'])) {
+        $tabs['index.php'] = 'Tổng quan phòng thi';
+    }
 
-    if (has_role($u, ['BAN_TUYEN_SINH', 'QUAN_TRI'])) {
+    if (has_role($u, ['BAN_TUYEN_SINH'])) {
         $tabs['tao-phong.php'] = 'Tạo phòng thi';
         $tabs['phan-phong.php'] = 'Phân phòng thi';
         $tabs['cap-so-bao-danh.php'] = 'Cấp số báo danh';
     }
 
-    if (has_role($u, ['HD_RA_DE', 'BAN_TUYEN_SINH', 'QUAN_TRI'])) {
+    if (has_role($u, ['HD_RA_DE'])) {
         $tabs['phan-cong-ra-de.php'] = 'Phân công ra đề';
     }
 

@@ -142,7 +142,7 @@ try {
 
     if (count($segments) === 3 && $segments[0] === 'exams' && $segments[2] === 'room-preparations') {
         api_method('POST');
-        api_require_roles(['BAN_TUYEN_SINH', 'QUAN_TRI']);
+        api_require_roles(['BAN_TUYEN_SINH']);
         api_require_csrf();
         $examId = api_identifier($segments[1], 'Mã kỳ thi');
         $body = api_body();

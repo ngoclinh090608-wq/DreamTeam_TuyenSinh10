@@ -39,11 +39,13 @@ if ($key === 'schools') {
 
 <?php if($liveStats && $kind === 'dashboard') require __DIR__ . '/school_distribution.php'; ?>
 <?php if($kind === 'dashboard'): ?>
+<?php if ($dashMetrics): ?>
 <div class="metric-grid">
  <?php foreach($dashMetrics as [$value,$label,$hint,$color]): ?>
  <div class="metric-card <?= e($color) ?>"><div class="metric-icon">✳</div><div class="metric-value"><?= e(is_string($value) ? catalog_display_name($value) : $value) ?></div><div class="metric-label"><?= e($label) ?></div><div class="metric-hint"><?= e($hint) ?></div></div>
  <?php endforeach; ?>
 </div>
+<?php endif; ?>
 <?php if($liveStats): ?><div class="dash-panels"><div class="panel"><div class="panel-heading"><div><h2>Nguyện vọng 1 so với chỉ tiêu</h2><p>Số thí sinh đăng ký NV1 / chỉ tiêu từng trường THPT</p></div></div>
  <div class="bars"><?php foreach($liveStats['theoTruong'] as [$tn,$nv1,$ct]): $pc = $ct ? min(100,(int)round($nv1/$ct*100)) : 0; ?><div><span><?= e($tn) ?></span><div><i style="width:<?= $pc ?>%"></i></div><strong><?= (int)$nv1 ?>/<?= (int)$ct ?></strong></div><?php endforeach; ?></div>
  </div><?php else: ?><div class="dash-panels"><?php endif; ?><div class="panel"><div class="panel-heading"><div><h2>Truy cập nhanh</h2><p>Chức năng dành cho tài khoản của bạn</p></div></div>

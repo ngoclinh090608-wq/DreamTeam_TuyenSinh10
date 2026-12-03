@@ -104,10 +104,10 @@ function candidate_number_directory(string $council = '', string $state = 'pendi
 
 /**
  * Thu hồi số báo danh cho các thí sinh được chỉ định.
- * Quyền: BAN_TUYEN_SINH hoặc QUAN_TRI.
+ * Quyền: BAN_TUYEN_SINH.
  */
 function candidate_revoke_numbers(array $actor, array $ids, bool $confirmed): int {
-    if (!in_array($actor['vaiTro'] ?? '', ['BAN_TUYEN_SINH', 'QUAN_TRI'], true)) {
+    if (!in_array($actor['vaiTro'] ?? '', ['BAN_TUYEN_SINH'], true)) {
         throw new BusinessException('Chỉ Ban tuyển sinh hoặc Quản trị được thu hồi số báo danh.');
     }
     if (!$confirmed || !$ids || count($ids) > 10000) {
@@ -145,7 +145,7 @@ function candidate_revoke_numbers(array $actor, array $ids, bool $confirmed): in
  * Hủy / Thu hồi toàn bộ SBD (Alternative Flow 7.1 - Reset).
  */
 function candidate_revoke_all(array $actor, string $council = '', bool $confirmed = false): int {
-    if (!in_array($actor['vaiTro'] ?? '', ['BAN_TUYEN_SINH', 'QUAN_TRI'], true)) {
+    if (!in_array($actor['vaiTro'] ?? '', ['BAN_TUYEN_SINH'], true)) {
         throw new BusinessException('Chỉ Ban tuyển sinh hoặc Quản trị được thu hồi toàn bộ số báo danh.');
     }
     if (!$confirmed) {
@@ -177,7 +177,7 @@ function candidate_revoke_all(array $actor, string $council = '', bool $confirme
  * Đánh số theo thứ tự A-B-C, nối tiếp dải SBD hiện hành.
  */
 function candidate_issue_numbers(array $actor, array $ids, string $exam = ''): array {
-    if (!in_array($actor['vaiTro'] ?? '', ['BAN_TUYEN_SINH', 'QUAN_TRI'], true)) {
+    if (!in_array($actor['vaiTro'] ?? '', ['BAN_TUYEN_SINH'], true)) {
         throw new BusinessException('Chỉ Ban tuyển sinh hoặc Quản trị được cấp số báo danh.');
     }
     if (!$ids || count($ids) > 10000) {
