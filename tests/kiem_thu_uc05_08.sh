@@ -250,7 +250,7 @@ sql "INSERT INTO KyThi (maKyThi, tenKyThi, thoiGianKetThuc, maDot) VALUES ('KT_T
 get "exam/phan-cong-ra-de.php?kyThi=KT_TEST&monThi=TOAN" | kiem UC08 "Kỳ thi ngoài phạm vi bị chặn" "Không đủ quyền truy cập."
 get "exam/phan-cong-ra-de.php?kyThi=KT_TEST&monThi=TOAN" | khong UC08 "Không lộ phân công ngoài phạm vi" "PCRD_T"
 dang_nhap "bantuyensinh"
-get "exam/phan-cong-ra-de.php?kyThi=KT_TEST&monThi=TOAN" | kiem UC08 "Ban Tuyển sinh xem mọi kỳ thi" "PCRD_T"
+dung UC08 "Ban Tuyển sinh không có quyền xem phân công ra đề (HTTP 403)" "$(ma_http 'exam/phan-cong-ra-de.php?kyThi=KT_TEST&monThi=TOAN')" 403
 
 echo "=========================================="
 # kiem/khong chạy trong pipe (subshell) nên đếm lại từ file kết quả
