@@ -28,7 +28,7 @@ const QUYEN_MODULE = [
     'schools'        => ['BAN_TUYEN_SINH'],                          // Quản lý trường THCS, THPT
     'admission-info' => ['HOC_SINH', 'BAN_TUYEN_SINH'],              // UC1 xem thông tin tuyển sinh, giao chỉ tiêu
     'aspirations'    => ['HOC_SINH', 'HD_TUYEN_SINH'],               // UC2 quản lý nguyện vọng
-    'exam'           => ['BAN_TUYEN_SINH', 'HD_RA_DE', 'HD_COI_THI', 'QUAN_TRI'],// UC6, UC7 phòng thi; xem kỳ thi, môn thi
+    'exam'           => ['BAN_TUYEN_SINH', 'HD_RA_DE', 'HD_COI_THI'],// UC6, UC7 phòng thi; xem kỳ thi, môn thi
     'councils'       => ['BAN_TUYEN_SINH'],                          // UC10 quản lý Hội đồng thi
     'staff'          => ['BAN_TUYEN_SINH'],                          // Cán bộ
     'assignments'    => ['HD_COI_THI'],                  // UC11 phân công coi thi, UC8 xem phân công ra đề
@@ -68,11 +68,12 @@ function can(string $permission): bool {
 function dashboard_quick_links(?array $user): array {
     $links = [
         ['aspirations', 'aspirations/', 'Nguyện vọng', 'Xem danh sách nguyện vọng', '✧', null],
-        ['candidates', 'candidates/', 'Thí sinh', 'Tra cứu hồ sơ thí sinh', '♙', null],
-        ['admission-info', 'admission-info/', 'Thông tin tuyển sinh', 'Xem thông tin và chỉ tiêu', '▧', null],
-        ['exam', 'exam/tao-phong.php', 'Tạo phòng thi', 'Quản lý thông tin phòng thi', '▣', ['BAN_TUYEN_SINH', 'QUAN_TRI']],
-        ['exam', 'exam/phan-phong.php', 'Phân phòng thi', 'Sắp xếp thí sinh vào phòng thi', '▣', ['BAN_TUYEN_SINH', 'QUAN_TRI']],
-        ['exam', 'exam/phan-cong-ra-de.php', 'Phân công ra đề', 'Xem nhiệm vụ ra đề thi', '▧', ['HD_RA_DE', 'BAN_TUYEN_SINH', 'QUAN_TRI']],
+        ['candidates', 'candidates/', 'Thí sinh', 'Tra cứu hồ sơ thí sinh', '♙', ['GVCN']],
+        ['admission-info', 'admission-info/', 'Thông tin tuyển sinh', 'Xem thông tin và chỉ tiêu', '▧', ['HOC_SINH']],
+        ['exam', 'exam/tao-phong.php', 'Tạo phòng thi', 'Quản lý thông tin phòng thi', '▣', ['BAN_TUYEN_SINH']],
+        ['exam', 'exam/phan-phong.php', 'Phân phòng thi', 'Sắp xếp thí sinh vào phòng thi', '▣', ['BAN_TUYEN_SINH']],
+        ['exam', 'candidates/cap-so-bao-danh.php', 'Cấp số báo danh', 'Cấp số báo danh cho thí sinh', '▣', ['BAN_TUYEN_SINH']],
+        ['exam', 'exam/phan-cong-ra-de.php', 'Phân công ra đề', 'Xem nhiệm vụ ra đề thi', '▧', ['HD_RA_DE']],
         ['assignments', 'assignments/', 'Phân công coi thi', 'Quản lý nhiệm vụ coi thi', '⇆', null],
         ['papers', 'papers/', 'Lô bài thi và số phách', 'Tra cứu thông tin lô bài thi', '▥', null],
         ['grading', 'grading/nhap-diem.php', 'Nhập điểm thi', 'Tải lô bài và nhập điểm', '✓', null],

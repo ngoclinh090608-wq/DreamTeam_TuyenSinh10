@@ -696,7 +696,7 @@ function huyPhanPhongThiSinh(string $maPhanPhong): void {
  * @return list<string>|null null = không giới hạn
  */
 function layPhamViKyThiRaDe(array $user): ?array {
-    if (has_role($user, ['BAN_TUYEN_SINH', 'QUAN_TRI'])) return null;
+    if (has_role($user, ['BAN_TUYEN_SINH'])) return null;
     $maCanBo = (string)($user['maCanBo'] ?? '');
     if ($maCanBo === '') return [];
     $st = db()->prepare('SELECT DISTINCT h.maKyThi

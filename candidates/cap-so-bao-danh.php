@@ -4,7 +4,7 @@ require_once dirname(__DIR__) . '/includes/ui.php';
 require_once dirname(__DIR__) . '/services/candidate_number_service.php';
 require_once dirname(__DIR__) . '/services/exam_service.php';
 
-$user = require_role(['BAN_TUYEN_SINH', 'QUAN_TRI']);
+$user = require_role(['BAN_TUYEN_SINH']);
 
 $error = null;
 $details = [];

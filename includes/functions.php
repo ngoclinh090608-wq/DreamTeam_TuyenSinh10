@@ -78,7 +78,12 @@ function render_module(string $key): void {
         $live = $admissionNotices !== null;
     }
     elseif ($kindNow === 'table') { $rows = live_rows($key, $studentId); if ($rows !== null) { $module['rows'] = $rows; $live = true; } }
-    elseif ($kindNow === 'dashboard') { $liveStats = live_stats(); $live = $liveStats !== null; }
+    elseif ($kindNow === 'dashboard') {
+        if (has_role($user, ['BAN_TUYEN_SINH'])) {
+            $liveStats = live_stats();
+        }
+        $live = true;
+    }
     if ($isStudent && $key === 'admission-info') $module['desc'] = 'Xem thông tin tuyển sinh và chỉ tiêu đã công bố.';
     $page_title = $module['title']; $layout = 'dashboard'; $active = $key;
     $moduleTemplate = $isStudent && $key === 'admin' ? 'student_dashboard.php'

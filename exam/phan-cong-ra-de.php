@@ -7,7 +7,7 @@ declare(strict_types=1);
  * Chỉ đọc: không thay đổi dữ liệu phân công.
  */
 require_once dirname(__DIR__) . '/includes/exam_ui.php';
-$nguoiDung = require_role(['HD_RA_DE', 'BAN_TUYEN_SINH', 'QUAN_TRI']);
+$nguoiDung = require_role(['HD_RA_DE']);
 
 $maKyThi = ui_input('kyThi');
 $maMonThi = ui_input('monThi');
