@@ -204,6 +204,13 @@ ui_page_start(
                     kết quả
                 </p>
             </div>
+
+            <?php if (has_role($user, ['HD_TUYEN_SINH'])): ?>
+                <a href="<?= e(url('enrollment/update.php')) ?>"
+                class="uc19-btn-primary">
+                    Cập nhật tình trạng
+                </a>
+            <?php endif; ?>
         </div>
 
         <div class="uc19-table-wrapper">
@@ -338,20 +345,12 @@ ui_page_start(
                 <p><strong>Trường THPT</strong>
                     <?= e($chiTiet['tenTruongTHPT'] ?? '—') ?></p>
 
-                <p><strong>Điểm xét tuyển</strong>
-                <?= e(
-                    $chiTiet['diemXetTuyen'] === null
+                <p>
+                    <strong>Điểm xét tuyển</strong>
+                    <?= ($chiTiet['diemXetTuyen'] ?? null) === null
                         ? '—'
-                        : number_format(
-                            (float)$chiTiet['diemXetTuyen'],
-                            2
-                        )
-                ) ?>
-
-                        ? '—'
-                        : number_format(
-                            (float)$chiTiet['diemXetTuyen'], 2
-                        ) ?></p>
+                        : e(number_format((float)$chiTiet['diemXetTuyen'], 2)) ?>
+                </p>
 
                 <p><strong>Kết quả xét tuyển</strong>
                     <?= e($ketQuaChiTiet) ?></p>
