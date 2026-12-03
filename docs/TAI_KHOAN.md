@@ -1,6 +1,6 @@
 # Bảng tài khoản dùng cho môi trường phát triển
 
-Tài liệu riêng cho nhóm, không hiển thị trên trang đăng nhập. Đây là tài khoản của bộ SQL đi kèm dự án, không phải tài khoản vận hành thực tế. Mật khẩu dưới đây là mật khẩu khởi tạo công khai của bộ mô phỏng; database đã đổi mật khẩu phải dùng giá trị hiện tại, không nhập lại dữ liệu để đặt lại mật khẩu.
+Đây là các tài khoản mô phỏng của bộ SQL đi kèm dự án. Trang đăng nhập trên localhost có nút điền nhanh cho các tài khoản này. Nếu đã đổi mật khẩu, hãy dùng mật khẩu hiện tại.
 
 | Tài khoản | Mật khẩu khởi tạo | Vai trò |
 |---|---|---|

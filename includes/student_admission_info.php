@@ -30,7 +30,6 @@ $distinctRegions = [];
 $distinctSchools = [];
 $distinctEducations = [];
 $distinctMethods = [];
-$totalSystemQuota = 0;
 
 if ($hasAnyAdmissionData) {
     foreach ($baseNotices as $n) {
@@ -55,7 +54,6 @@ if ($hasAnyAdmissionData) {
         if (!empty($n['phuongThucTuyenSinh']) && !in_array($n['phuongThucTuyenSinh'], $distinctMethods, true)) {
             $distinctMethods[] = $n['phuongThucTuyenSinh'];
         }
-        $totalSystemQuota += (int)($n['chiTieuTuyenSinh'] ?? 0);
     }
 }
 
@@ -77,45 +75,7 @@ if (is_array($admissionNotices)) {
     <span aria-current="page">Xem thông tin tuyển sinh lớp 10</span>
   </nav>
 
-  <!-- Tiêu đề trang & Thống kê tóm tắt (Basic Flow - Bước 1) -->
-  <header class="admission-header-card">
-    <div class="header-top">
-      <div>
-        <span class="section-overline">CỔNG THÔNG TIN TUYỂN SINH · NĂM HỌC 2026–2027</span>
-        <h1>Xem thông tin tuyển sinh vào lớp 10</h1>
-        <p class="header-desc">
-          Danh mục thông tin tuyển sinh chính thức dành cho học sinh: chỉ tiêu tuyển sinh, danh sách trường THPT, hệ đào tạo, phương thức tuyển sinh và học phí.
-        </p>
-      </div>
-      <div>
-        <span class="admission-header-badge">Đã công bố chính thức</span>
-      </div>
-    </div>
-
-    <!-- 4 chỉ số tổng quan -->
-    <div class="admission-quick-stats">
-      <div class="admission-stat-box">
-        <span class="stat-label">Trường THPT công bố</span>
-        <span class="stat-value" data-admission-count><?= count($distinctSchools) ?> trường</span>
-        <span class="stat-sub">Công lập trên toàn địa bàn</span>
-      </div>
-      <div class="admission-stat-box">
-        <span class="stat-label">Tổng chỉ tiêu tuyển sinh</span>
-        <span class="stat-value" data-admission-total-quota><?= number_format($totalSystemQuota, 0, ',', '.') ?></span>
-        <span class="stat-sub">Học sinh lớp 10 năm học 2026</span>
-      </div>
-      <div class="admission-stat-box">
-        <span class="stat-label">Khu vực tuyển sinh</span>
-        <span class="stat-value"><?= count($distinctRegions) ?> khu vực</span>
-        <span class="stat-sub">Phân tuyến theo quận/huyện</span>
-      </div>
-      <div class="admission-stat-box">
-        <span class="stat-label">Năm học áp dụng</span>
-        <span class="stat-value">2026–2027</span>
-        <span class="stat-sub">Kỳ tuyển sinh lớp 10 chung</span>
-      </div>
-    </div>
-  </header>
+  <div class="page-head"><h1>Thông tin tuyển sinh lớp 10</h1></div>
 
   <?php if (!$hasAnyAdmissionData): ?>
     <!-- ====================================================================
