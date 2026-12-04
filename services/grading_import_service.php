@@ -158,25 +158,94 @@ function grading_xuat_tui_excel(array $papers, bool $bangDiem = false): string {
     foreach ($pending as $bai) {
         if (trim((string)$bai['soPhach']) === '') throw new GradingException('Túi bài có bài chưa đánh phách. Vui lòng hoàn tất đánh phách trước khi tải.');
     }
-    $path = sys_get_temp_dir() . '/tui-bai-' . bin2hex(random_bytes(16)) . '.zip';
-    try {
-        $zip = new PharData($path);
-        $zip['[Content_Types].xml'] = '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>';
-        $zip['_rels/.rels'] = '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>';
-        $zip['xl/workbook.xml'] = '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Túi bài thi" sheetId="1" r:id="rId1"/></sheets></workbook>';
-        $zip['xl/_rels/workbook.xml.rels'] = '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>';
-        $data = [['Phòng thi', 'Số phách', 'Điểm']];
-        foreach ($pending as $bai) $data[] = [$bai['maPhong'], $bai['soPhach'], $bangDiem && $bai['diemThi'] !== null ? grading_fmt_diem($bai['diemThi']) : ''];
-        $xml = '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="3" width="24" customWidth="1"/></cols><sheetData>';
-        foreach ($data as $i => $values) {
-            $n = $i + 1; $xml .= '<row r="' . $n . '">';
-            foreach ($values as $j => $value) {
-                $xml .= '<c r="' . chr(65 + $j) . $n . '" t="inlineStr"><is><t>' . htmlspecialchars((string)$value, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</t></is></c>';
+
+    $path = sys_get_temp_dir() . '/tui-bai-' . bin2hex(random_bytes(16)) . '.xlsx';
+    $xmlHeader = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n";
+
+    $contentTypes = $xmlHeader
+        . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+        . '<Default Extension="xml" ContentType="application/xml"/>'
+        . '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+        . '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+        . '</Types>';
+
+    $rels = $xmlHeader
+        . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+        . '</Relationships>';
+
+    $workbook = $xmlHeader
+        . '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+        . '<sheets><sheet name="Tui bai thi" sheetId="1" r:id="rId1"/></sheets>'
+        . '</workbook>';
+
+    $workbookRels = $xmlHeader
+        . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+        . '</Relationships>';
+
+    $data = [['Phòng thi', 'Số phách', 'Điểm']];
+    foreach ($pending as $bai) {
+        $data[] = [
+            $bai['maPhong'],
+            $bai['soPhach'],
+            $bangDiem && $bai['diemThi'] !== null ? grading_fmt_diem($bai['diemThi']) : ''
+        ];
+    }
+
+    $sheetXml = $xmlHeader
+        . '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+        . '<cols><col min="1" max="3" width="24" customWidth="1"/></cols>'
+        . '<sheetData>';
+
+    foreach ($data as $i => $values) {
+        $n = $i + 1;
+        $sheetXml .= '<row r="' . $n . '">';
+        foreach ($values as $j => $value) {
+            $cellRef = chr(65 + $j) . $n;
+            $valStr = (string)$value;
+            if ($i > 0 && $j === 2 && $valStr !== '' && is_numeric($valStr)) {
+                $sheetXml .= '<c r="' . $cellRef . '"><v>' . $valStr . '</v></c>';
+            } else {
+                $escaped = htmlspecialchars($valStr, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+                $sheetXml .= '<c r="' . $cellRef . '" t="inlineStr"><is><t xml:space="preserve">' . $escaped . '</t></is></c>';
             }
-            $xml .= '</row>';
         }
-        $zip['xl/worksheets/sheet1.xml'] = $xml . '</sheetData></worksheet>';
-        unset($zip);
+        $sheetXml .= '</row>';
+    }
+    $sheetXml .= '</sheetData></worksheet>';
+
+    if (class_exists('ZipArchive')) {
+        $zip = new ZipArchive();
+        if ($zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+            throw new GradingException('Không thể khởi tạo file Excel.');
+        }
+        $zip->addFromString('[Content_Types].xml', $contentTypes);
+        $zip->addFromString('_rels/.rels', $rels);
+        $zip->addFromString('xl/workbook.xml', $workbook);
+        $zip->addFromString('xl/_rels/workbook.xml.rels', $workbookRels);
+        $zip->addFromString('xl/worksheets/sheet1.xml', $sheetXml);
+        $zip->close();
         return $path;
-    } catch (Throwable $e) { unset($zip); @unlink($path); throw $e; }
+    }
+
+    // Fallback nếu môi trường thiếu ext-zip: ép định dạng Phar::ZIP
+    $zipPath = sys_get_temp_dir() . '/tui-bai-' . bin2hex(random_bytes(16)) . '.zip';
+    try {
+        $phar = new PharData($zipPath, 0, null, Phar::ZIP);
+        $phar['[Content_Types].xml'] = $contentTypes;
+        $phar['_rels/.rels'] = $rels;
+        $phar['xl/workbook.xml'] = $workbook;
+        $phar['xl/_rels/workbook.xml.rels'] = $workbookRels;
+        $phar['xl/worksheets/sheet1.xml'] = $sheetXml;
+        unset($phar);
+        rename($zipPath, $path);
+        return $path;
+    } catch (Throwable $e) {
+        unset($phar);
+        @unlink($zipPath);
+        @unlink($path);
+        throw $e;
+    }
 }
