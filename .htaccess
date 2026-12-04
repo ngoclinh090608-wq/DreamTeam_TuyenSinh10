@@ -16,10 +16,12 @@ Options -Indexes -MultiViews
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    # 3. Tự động ép dùng HTTPS khi chạy trên Alwaysdata (bỏ qua trên localhost/XAMPP)
+    # 3. Tự động ép dùng HTTPS khi chạy trên Alwaysdata (hỗ trợ Reverse Proxy, bỏ qua localhost)
     RewriteCond %{HTTP_HOST} !^localhost [NC]
     RewriteCond %{HTTP_HOST} !^127\.0\.0\.1 [NC]
     RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+    RewriteCond %{ENV:HTTPS} !=on
     RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
     # 4. Chặn truy cập trực tiếp vào các thư mục nội bộ & tệp hệ thống
