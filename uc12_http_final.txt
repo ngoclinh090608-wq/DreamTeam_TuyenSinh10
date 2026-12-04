@@ -1,0 +1,193 @@
+﻿
+KẾT QUẢ KIỂM THỬ: đăng nhập / phân quyền + UC09–UC15 (http://127.0.0.1:18944)
+DN     LỖI  Chưa đăng nhập → chuyển tới trang đăng nhập
+DN     LỖI  Chưa đăng nhập → không vào được UC10
+DN     ĐẠT  Trang đăng nhập mở được
+DN     ĐẠT  Bỏ trống
+DN     ĐẠT  Sai mật khẩu
+DN     ĐẠT  Tài khoản không tồn tại
+DN     ĐẠT  CSRF sai bị chặn
+DN     ĐẠT  Sai 5 lần → khóa tạm
+DN     ĐẠT  Đang khóa tạm: đúng mật khẩu vẫn chặn
+DN     ĐẠT  Tài khoản bị khóa
+DN     ĐẠT  Đăng nhập đúng → quay lại trang đang mở (next)
+DN     ĐẠT  Thanh trên hiện tên người đăng nhập
+DN     ĐẠT  Dashboard Hội đồng chấm thi dùng số liệu nghiệp vụ
+DN     ĐẠT  Dashboard Hội đồng chấm thi không hiện thống kê tuyển sinh
+DN     ĐẠT  Sidebar ẩn mục không có quyền (papers)
+DN     ĐẠT  Không có quyền → HTTP 403
+DN     ĐẠT  Không có quyền → câu thông báo
+DN     ĐẠT  POST khi không có quyền không sửa được dữ liệu
+DN     ĐẠT  Chặn chuyển hướng ra trang ngoài
+DMK    ĐẠT  Sai mật khẩu hiện tại
+DMK    ĐẠT  Mật khẩu mới quá ngắn
+DMK    ĐẠT  Nhập lại không khớp
+DMK    LỖI  Đổi thành công
+DMK    ĐẠT  Mật khẩu cũ không dùng được nữa
+DMK    ĐẠT  Đăng nhập bằng mật khẩu mới
+DX     LỖI  Đăng xuất → về trang đăng nhập
+DX     LỖI  Sau khi đăng xuất không vào được trang
+QUYEN  ĐẠT  catphach vào /papers/
+QUYEN  ĐẠT  catphach vào /councils/
+QUYEN  ĐẠT  catphach vào /assignments/
+QUYEN  ĐẠT  catphach vào /grading/
+QUYEN  ĐẠT  catphach vào /publication/diem-thi.php
+QUYEN  ĐẠT  bantuyensinh vào /papers/
+QUYEN  ĐẠT  bantuyensinh vào /councils/
+QUYEN  ĐẠT  bantuyensinh vào /assignments/
+QUYEN  ĐẠT  bantuyensinh vào /grading/
+QUYEN  ĐẠT  bantuyensinh vào /publication/diem-thi.php
+QUYEN  ĐẠT  bantuyensinh vào /publication/tuyen-sinh.php
+QUYEN  ĐẠT  hdcoithi vào /papers/
+QUYEN  ĐẠT  hdcoithi vào /councils/
+QUYEN  ĐẠT  hdcoithi vào /assignments/
+QUYEN  ĐẠT  hdcoithi vào /grading/
+QUYEN  ĐẠT  hdcoithi vào /publication/diem-thi.php
+QUYEN  ĐẠT  hdchamthi vào /papers/
+QUYEN  ĐẠT  hdchamthi vào /councils/
+QUYEN  ĐẠT  hdchamthi vào /assignments/
+QUYEN  ĐẠT  hdchamthi vào /grading/lich-su.php
+QUYEN  ĐẠT  hdchamthi vào /grading/cap-nhat.php
+QUYEN  ĐẠT  hdchamthi vào /grading/thong-ke.php
+QUYEN  ĐẠT  hdchamthi vào /publication/diem-thi.php
+QUYEN  ĐẠT  hdtuyensinh vào /publication/
+QUYEN  ĐẠT  hdtuyensinh vào /publication/diem-thi.php
+QUYEN  ĐẠT  hdtuyensinh vào /publication/tuyen-sinh.php
+QUYEN  ĐẠT  hdtuyensinh vào /grading/
+QUYEN  ĐẠT  quantri vào /admin/
+QUYEN  ĐẠT  quantri vào /papers/
+QUYEN  ĐẠT  quantri vào /councils/
+QUYEN  ĐẠT  quantri vào /grading/
+QUYEN  ĐẠT  quantri vào /publication/
+QUYEN  ĐẠT  SBD0001 vào /admin/
+QUYEN  ĐẠT  SBD0001 vào /aspirations/
+QUYEN  ĐẠT  SBD0001 vào /grading/
+QUYEN  ĐẠT  SBD0001 vào /councils/
+UC09   ĐẠT  Không nhập điều kiện
+UC09   ĐẠT  Mã lô sai định dạng
+UC09   ĐẠT  Phòng không thuộc điểm thi
+UC09   ĐẠT  Không tìm thấy
+UC09   ĐẠT  Lọc theo môn Toán
+UC09   ĐẠT  Tìm theo một phần mã lô
+UC09   ĐẠT  Xem chi tiết lô
+UC09   ĐẠT  Lô không tồn tại
+UC10   ĐẠT  Danh sách hội đồng
+UC10   ĐẠT  Xem chi tiết HD02
+UC10   ĐẠT  Mã không tồn tại
+UC10   ĐẠT  Sửa: tên trống
+UC10   ĐẠT  Sửa: trùng tên HD03
+UC10   ĐẠT  Sửa: loại + kỳ thi sai
+UC10   ĐẠT  CSRF sai bị chặn
+UC10   ĐẠT  Sửa hợp lệ
+UC10   ĐẠT  DB đã lưu thông tin mới
+UC10   ĐẠT  Hủy bỏ
+UC10   ĐẠT  Thêm hội đồng
+UC10   ĐẠT  Xóa HD02 (còn cán bộ) bị chặn
+UC10   ĐẠT  Xóa HD06
+UC10   ĐẠT  Lỗi CSDL khi lưu (10.1)
+UC11   ĐẠT  Bước 1: danh sách điểm thi
+UC11   ĐẠT  Bước 3: phòng theo điểm thi
+UC11   ĐẠT  Không hiện phòng điểm thi khác
+UC11   ĐẠT  Phòng không thuộc điểm thi
+UC11   ĐẠT  Bước 8: danh sách cán bộ
+UC11   ĐẠT  Không chọn cán bộ
+UC11   ĐẠT  Trùng phân công cùng phòng
+UC11   ĐẠT  Trùng lịch phòng khác
+UC11   ĐẠT  Trùng vai trò Giám thị 1
+UC11   ĐẠT  Cán bộ không thuộc HĐ coi thi
+UC11   ĐẠT  Hủy phân công → cảnh báo thiếu
+UC11   ĐẠT  Chưa chọn vai trò
+UC11   ĐẠT  Chưa đủ 2 giám thị
+UC11   ĐẠT  Bước 10: hộp xác nhận
+UC11   ĐẠT  Hủy bỏ
+UC11   ĐẠT  CSRF sai bị chặn
+UC11   ĐẠT  Lưu thành công
+UC11   ĐẠT  DB có đủ 2 giám thị
+UC11   ĐẠT  Lỗi CSDL khi lưu (12.1)
+UC11   ĐẠT  Transaction hoàn tác cả dòng 1
+UC12   ĐẠT  Thiếu điều kiện (4.1)
+UC12   ĐẠT  Thiếu môn thi (4.1)
+UC12   ĐẠT  Không tìm thấy (5.1)
+UC12   ĐẠT  Bước 7: hiện kết quả (mã phách chữ thường)
+UC12   ĐẠT  Bước 10: có lịch sử
+UC12   ĐẠT  Chưa có lịch sử (9.1)
+UC12   ĐẠT  Lỗi CSDL (9.2)
+UC13   ĐẠT  Mã phách trống (4.1)
+UC13   ĐẠT  Mã phách sai định dạng (4.1)
+UC13   ĐẠT  Không tìm thấy bài (5.1)
+UC13   ĐẠT  Bài chưa có kết quả (6.1)
+UC13   ĐẠT  Điểm > 10 (9.1)
+UC13   ĐẠT  Điểm âm (9.1)
+UC13   ĐẠT  Sai bước nhảy 0.25 (9.1)
+UC13   ĐẠT  Trùng điểm hiện tại (9.1)
+UC13   ĐẠT  Lý do trống (9.2)
+UC13   ĐẠT  Bước 10: xác nhận (dấu phẩy 8,75)
+UC13   ĐẠT  Hủy bỏ (10.1)
+UC13   ĐẠT  CSRF sai bị chặn
+UC13   ĐẠT  Chặn lưu khi điểm đã xem không còn khớp
+UC13   ĐẠT  Xác nhận cũ không sửa điểm hoặc ghi lịch sử
+UC13   LỖI  Lưu thành công (13)
+UC13   ĐẠT  DB: điểm 8.75 + thêm 1 lịch sử
+UC13   ĐẠT  Lịch sử ghi tên người đăng nhập
+UC13   ĐẠT  Lỗi cập nhật điểm (11.1)
+UC13   ĐẠT  Lỗi ghi lịch sử (12.1)
+UC13   ĐẠT  Điểm cũ giữ nguyên sau lỗi
+UC14   ĐẠT  Thiếu môn thi (4.1)
+UC14   ĐẠT  Thiếu kỳ thi (4.1)
+UC14   ĐẠT  Chưa có dữ liệu (5.1)
+UC14   ĐẠT  Toán: 15 bài đã chấm, còn 3
+UC14   ĐẠT  Điểm TB khớp CSDL
+UC14   ĐẠT  Lỗi CSDL (5.2)
+UC15   ĐẠT  Thiếu môn thi
+UC15   ĐẠT  Bước 4: danh sách + nút Công bố
+UC15   ĐẠT  Đã công bố (6.1)
+UC15   ĐẠT  Điểm đã chấm đều công bố, vẫn còn bài chưa chấm
+UC15   ĐẠT  Chưa đủ điều kiện (6.2)
+UC15   ĐẠT  Bước 6: hộp xác nhận
+UC15   ĐẠT  Hủy bỏ (7.1)
+UC15   ĐẠT  CSRF sai bị chặn
+UC15   ĐẠT  Lỗi CSDL (8.1)
+UC15   ĐẠT  Trạng thái giữ nguyên sau lỗi
+UC15   LỖI  Công bố thành công (9)
+UC15   ĐẠT  Bấm công bố lần 2 bị chặn
+UC15   ĐẠT  DB: 18 bài NN đã công bố, điểm không đổi
+CHUNG  ĐẠT  Trang / (-)
+CHUNG  ĐẠT  Trang /auth/login.php (-)
+CHUNG  ĐẠT  Trang /results/ (SBD0001)
+CHUNG  ĐẠT  Trang /admin/ (quantri)
+CHUNG  ĐẠT  Trang /papers/ (catphach)
+CHUNG  ĐẠT  Trang /councils/ (bantuyensinh)
+CHUNG  ĐẠT  Trang /assignments/ (hdcoithi)
+CHUNG  ĐẠT  Trang /grading/ (hdchamthi)
+CHUNG  ĐẠT  Trang /grading/lich-su.php (hdchamthi)
+CHUNG  ĐẠT  Trang /grading/cap-nhat.php (hdchamthi)
+CHUNG  ĐẠT  Trang /grading/thong-ke.php (hdchamthi)
+CHUNG  ĐẠT  Trang /publication/ (bantuyensinh)
+CHUNG  ĐẠT  Trang /publication/diem-thi.php (bantuyensinh)
+CHUNG  ĐẠT  Trang /publication/tuyen-sinh.php (hdtuyensinh)
+CHUNG  ĐẠT  Trang /auth/doi-mat-khau.php (gvcn)
+CHUNG  ĐẠT  Chặn truy cập services/
+CHUNG  ĐẠT  Chặn tải database/install.sql
+
+  DN      19 ca, 2 lỗi
+  DMK      6 ca, 1 lỗi
+  DX       2 ca, 2 lỗi
+  QUYEN   36 ca, 0 lỗi
+  UC09     8 ca, 0 lỗi
+  UC10    14 ca, 0 lỗi
+  UC11    20 ca, 0 lỗi
+  UC12     7 ca, 0 lỗi
+  UC13    20 ca, 1 lỗi
+  UC14     6 ca, 0 lỗi
+  UC15    13 ca, 1 lỗi
+  CHUNG   17 ca, 0 lỗi
+TỔNG: 168 ca — ĐẠT 161, LỖI 7
+
+Chi tiết ca lỗi:
+  - DN | Chưa đăng nhập → chuyển tới trang đăng nhập | mong đợi: 1 | LỖI: thực tế: 0
+  - DN | Chưa đăng nhập → không vào được UC10 | mong đợi: 1 | LỖI: thực tế: 0
+  - DMK | Đổi thành công | mong đợi: Đổi mật khẩu thành công. | LỖI: CỔNG THÔNG TIN TUYỂN SINH VÀO LỚP 10|2026 – 2027|
+  - DX | Đăng xuất → về trang đăng nhập | mong đợi: Bạn đã đăng xuất. | LỖI: CỔNG THÔNG TIN TUYỂN SINH VÀO LỚP 10|2026 – 2027|
+  - DX | Sau khi đăng xuất không vào được trang | mong đợi: 1 | LỖI: thực tế: 0
+  - UC13 | Lưu thành công (13) | mong đợi: Cập nhật kết quả chấm thi thành công. | LỖI: CỔNG THÔNG TIN TUYỂN SINH VÀO LỚP 10|2026 – 2027|
+  - UC15 | Công bố thành công (9) | mong đợi: Công bố điểm thi thành công. | LỖI: CỔNG THÔNG TIN TUYỂN SINH VÀO LỚP 10|2026 – 2027|
