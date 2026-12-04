@@ -4,7 +4,14 @@ declare(strict_types=1);
 
 function app_session_start(): void {
     if (session_status() === PHP_SESSION_ACTIVE) return;
-    session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'path' => '/']);
+    $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+        || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    session_set_cookie_params([
+        'httponly' => true,
+        'samesite' => 'Lax',
+        'secure' => $isHttps,
+        'path' => '/',
+    ]);
     session_start();
 }
 

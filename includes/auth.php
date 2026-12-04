@@ -68,7 +68,7 @@ function require_auth(): array {
     $user = current_user();
     if ($user === null) {
         $next = $_SERVER['REQUEST_METHOD'] === 'GET' ? ($_SERVER['REQUEST_URI'] ?? '') : '';
-        header('Location: ' . url('auth/login.php') . ($next !== '' ? '?next=' . rawurlencode($next) : ''), true, 302);
+        header('Location: ' . url('dang-nhap') . ($next !== '' ? '?next=' . rawurlencode($next) : ''), true, 302);
         exit;
     }
     return $user;

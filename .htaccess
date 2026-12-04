@@ -1,12 +1,49 @@
-Options -Indexes
-<IfModule mod_rewrite.c>
-    RewriteEngine On
-    # Never expose internal PHP, SQL, tests, and documents over HTTP.
-    RewriteRule ^(config|includes|services|database|storage|tests|docs)(/|$) - [F,L,NC]
-    RewriteRule ^(\.env.*|\.git.*|README\.md|router\.php|composer\.(json|lock))$ - [F,L,NC]
-    # REST API front controller (works when the project is hosted in an XAMPP subdirectory).
-    RewriteRule ^api/v1(?:/.*)?$ api/index.php [QSA,L,NC]
-</IfModule>
-<FilesMatch "^(\.env.*|\.git.*|.*\.sql|.*\.log)$">
+Options -Indexes -MultiViews
+
+# 1. Bảo vệ tệp nhạy cảm ở cấp độ Apache
+<FilesMatch "^(\.env.*|\.git.*|.*\.sql|.*\.log|.*\.bak|.*\.pem|.*\.ini|composer\.(json|lock)|router\.php|README\.md)$">
     Require all denied
 </FilesMatch>
+
+# 2. Bổ sung Security Headers chống nhúng iframe, XSS và dò kiểu MIME
+<IfModule mod_headers.c>
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # 3. Tự động ép dùng HTTPS khi chạy trên Alwaysdata (bỏ qua trên localhost/XAMPP)
+    RewriteCond %{HTTP_HOST} !^localhost [NC]
+    RewriteCond %{HTTP_HOST} !^127\.0\.0\.1 [NC]
+    RewriteCond %{HTTPS} !=on
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    # 4. Chặn truy cập trực tiếp vào các thư mục nội bộ & tệp hệ thống
+    RewriteRule ^(config|includes|services|database|storage|tests|docs)(/|$) - [F,L,NC]
+    RewriteRule ^(\.env.*|\.git.*|README\.md|router\.php|composer\.(json|lock))$ - [F,L,NC]
+
+    # 5. Giữ nguyên bộ định tuyến REST API (tương thích cả thư mục con trên XAMPP)
+    RewriteRule ^api/v1(?:/.*)?$ api/index.php [QSA,L,NC]
+
+    # 6. Chặn lộ đường dẫn thật có đuôi .php (trừ api/index.php nếu gọi nội bộ)
+    # Lưu ý: Trả về 404 như không tồn tại khi người dùng cố gõ trực tiếp .php trên thanh địa chỉ
+    RewriteCond %{THE_REQUEST} \s/+[^\s?]*\.php[\s?] [NC]
+    RewriteCond %{REQUEST_URI} !/api/index\.php$ [NC]
+    RewriteRule ^ - [R=404,L]
+
+    # 7. Bí danh đường dẫn (URL Alias) che giấu cấu trúc thư mục thật
+    # Thêm các đường dẫn khác của dự án theo mẫu bên dưới:
+    RewriteRule ^dang-nhap/?$ auth/login.php [QSA,L,NC]
+    RewriteRule ^dang-xuat/?$ auth/logout.php [QSA,L,NC]
+    RewriteRule ^cham-diem/?$ grading/nhap-diem.php [QSA,L,NC]
+
+    # 8. Tự động khớp mọi đường dẫn không đuôi .php sang tệp .php tương ứng
+    # Ví dụ: /grading/nhap-diem -> grading/nhap-diem.php
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME}\.php -f
+    RewriteRule ^(.+?)/?$ $1.php [QSA,L]
+</IfModule>

@@ -3,7 +3,9 @@ declare(strict_types=1);
 require_once __DIR__ . '/functions.php';
 require_once dirname(__DIR__) . '/services/live_data.php';
 
-// Safe fallback variable initialization
+$admissionPath = $admissionPath ?? 'admission-info/';
+$onHome = $admissionPath === '#schools';
+
 $admissionSearch = $admissionSearch ?? (is_string($_GET['q'] ?? null) ? mb_substr(trim($_GET['q']), 0, 120) : '');
 $filterRegion = $filterRegion ?? (is_string($_GET['khu_vuc'] ?? null) ? trim($_GET['khu_vuc']) : 'all');
 $filterSchool = $filterSchool ?? (is_string($_GET['truong'] ?? null) ? trim($_GET['truong']) : 'all');
@@ -68,16 +70,19 @@ if (is_array($admissionNotices)) {
 ?>
 
 <div class="admission-portal-wrapper" data-admission-container data-active-region="<?= e($filterRegion) ?>">
-  <!-- Breadcrumb Navigation -->
+  <?php if (!$onHome): ?>
   <nav class="public-breadcrumb" aria-label="Đường dẫn">
     <a href="<?= e(url()) ?>">Trang chủ</a>
     <span aria-hidden="true">/</span>
     <span aria-current="page">Xem thông tin tuyển sinh lớp 10</span>
   </nav>
 
-  <div class="page-head"><h1>Thông tin tuyển sinh lớp 10</h1></div>
+  <?php endif; ?>
+  <div class="page-head"><?php if ($onHome): ?><h2 id="school-title">Thông tin tuyển sinh lớp 10</h2><?php else: ?><h1>Thông tin tuyển sinh lớp 10</h1><?php endif; ?></div>
 
-  <?php if (!$hasAnyAdmissionData): ?>
+  <?php if ($baseNotices === null): ?>
+    <p role="status">Tạm thời không tải được thông tin tuyển sinh. Vui lòng thử lại sau.</p>
+  <?php elseif (!$hasAnyAdmissionData): ?>
     <!-- ====================================================================
          EXCEPTION FLOW 2.1: Chưa có thông tin tuyển sinh / Chưa tới kỳ công bố
          1. Thông báo “Chưa có thông tin tuyển sinh”.
@@ -107,7 +112,7 @@ if (is_array($admissionNotices)) {
          2. Hệ thống lọc và hiển thị danh sách các kết quả khớp với từ khóa
          ==================================================================== -->
     <section class="admission-search-bar" aria-label="Tìm kiếm thông tin tuyển sinh nhanh">
-      <form method="get" action="<?= e(url('admission-info/')) ?>">
+      <form method="get" action="<?= e(url($admissionPath)) ?>">
         <?php if ($filterRegion !== 'all'): ?><input type="hidden" name="khu_vuc" value="<?= e($filterRegion) ?>"><?php endif; ?>
         <?php if ($filterEducation !== 'all'): ?><input type="hidden" name="he_dao_tao" value="<?= e($filterEducation) ?>"><?php endif; ?>
         <?php if ($filterMethod !== 'all'): ?><input type="hidden" name="phuong_thuc" value="<?= e($filterMethod) ?>"><?php endif; ?>
@@ -130,7 +135,7 @@ if (is_array($admissionNotices)) {
           </div>
           <button type="submit" class="btn btn-primary">Tìm kiếm</button>
           <?php if ($admissionSearch !== '' || $filterRegion !== 'all' || $filterSchool !== 'all'): ?>
-            <a href="<?= e(url('admission-info/')) ?>" class="btn btn-outline">Xem tất cả</a>
+            <a href="<?= e(url($admissionPath)) ?>" class="btn btn-outline">Xem tất cả</a>
           <?php endif; ?>
         </div>
       </form>
@@ -143,7 +148,7 @@ if (is_array($admissionNotices)) {
     <section class="admission-filter-section" aria-label="Bộ lọc thông tin trường THPT và khu vực">
       <!-- Tabs chọn Khu vực -->
       <div class="admission-region-tabs" role="tablist" aria-label="Lọc theo khu vực tuyển sinh">
-        <a href="<?= e(url('admission-info/', array_filter(['q' => $admissionSearch ?: null, 'view' => $viewMode !== 'grid' ? $viewMode : null]))) ?>"
+        <a href="<?= e(url($admissionPath, array_filter(['q' => $admissionSearch ?: null, 'view' => $viewMode !== 'grid' ? $viewMode : null]))) ?>"
            class="region-chip<?= $filterRegion === 'all' ? ' active' : '' ?>"
            data-region-filter-btn="all"
            role="tab"
@@ -153,7 +158,7 @@ if (is_array($admissionNotices)) {
         <?php foreach ($distinctRegions as $rCode => $rInfo): ?>
           <?php
             $rActive = ($filterRegion === $rCode || $filterRegion === $rInfo['name']);
-            $rUrl = url('admission-info/', array_filter([
+            $rUrl = url($admissionPath, array_filter([
                 'khu_vuc' => $rCode,
                 'q' => $admissionSearch ?: null,
                 'view' => $viewMode !== 'grid' ? $viewMode : null,
@@ -174,11 +179,11 @@ if (is_array($admissionNotices)) {
         <div class="admission-filter-group">
           <label for="school-select">Chọn trường THPT:</label>
           <select id="school-select" data-school-select-filter onchange="location = this.value;">
-            <option value="<?= e(url('admission-info/', array_filter(['khu_vuc' => $filterRegion !== 'all' ? $filterRegion : null, 'q' => $admissionSearch ?: null, 'view' => $viewMode !== 'grid' ? $viewMode : null]))) ?>">-- Tất cả trường THPT --</option>
+            <option value="<?= e(url($admissionPath, array_filter(['khu_vuc' => $filterRegion !== 'all' ? $filterRegion : null, 'q' => $admissionSearch ?: null, 'view' => $viewMode !== 'grid' ? $viewMode : null]))) ?>">-- Tất cả trường THPT --</option>
             <?php foreach ($distinctSchools as $sCode => $sInfo): ?>
               <?php
                 $sSelected = ($filterSchool === $sCode);
-                $sUrl = url('admission-info/', array_filter([
+                $sUrl = url($admissionPath, array_filter([
                     'truong' => $sCode,
                     'khu_vuc' => $filterRegion !== 'all' ? $filterRegion : null,
                     'q' => $admissionSearch ?: null,
@@ -194,12 +199,12 @@ if (is_array($admissionNotices)) {
 
         <div class="admission-view-mode" aria-label="Chế độ hiển thị danh mục">
           <span style="font-size:13px;color:var(--muted);margin-right:6px">Chế độ xem:</span>
-          <a href="<?= e(url('admission-info/', array_filter(['q' => $admissionSearch ?: null, 'khu_vuc' => $filterRegion !== 'all' ? $filterRegion : null, 'truong' => $filterSchool !== 'all' ? $filterSchool : null]))) ?>"
+          <a href="<?= e(url($admissionPath, array_filter(['q' => $admissionSearch ?: null, 'khu_vuc' => $filterRegion !== 'all' ? $filterRegion : null, 'truong' => $filterSchool !== 'all' ? $filterSchool : null]))) ?>"
              class="<?= $viewMode === 'grid' ? 'is-active' : '' ?>"
              title="Hiển thị dạng thẻ (Card View)" aria-label="Xem dạng thẻ">
             ▦
           </a>
-          <a href="<?= e(url('admission-info/', array_filter(['view' => 'table', 'q' => $admissionSearch ?: null, 'khu_vuc' => $filterRegion !== 'all' ? $filterRegion : null, 'truong' => $filterSchool !== 'all' ? $filterSchool : null]))) ?>"
+          <a href="<?= e(url($admissionPath, array_filter(['view' => 'table', 'q' => $admissionSearch ?: null, 'khu_vuc' => $filterRegion !== 'all' ? $filterRegion : null, 'truong' => $filterSchool !== 'all' ? $filterSchool : null]))) ?>"
              class="<?= $viewMode === 'table' ? 'is-active' : '' ?>"
              title="Hiển thị dạng bảng (Table View)" aria-label="Xem dạng bảng">
             ▥
@@ -246,7 +251,7 @@ if (is_array($admissionNotices)) {
           </div>
           <div class="exception-actions">
             <button type="button" class="btn btn-primary" data-reset-search-btn>Nhập lại từ khóa</button>
-            <a class="btn btn-outline" href="<?= e(url('admission-info/')) ?>">Xem tất cả thông tin tuyển sinh</a>
+            <a class="btn btn-outline" href="<?= e(url($admissionPath)) ?>">Xem tất cả thông tin tuyển sinh</a>
           </div>
         </div>
       </section>
@@ -270,7 +275,7 @@ if (is_array($admissionNotices)) {
         </div>
         <div class="exception-actions">
           <button type="button" class="btn btn-primary" data-reset-search-btn>Nhập lại từ khóa</button>
-          <a class="btn btn-outline" href="<?= e(url('admission-info/')) ?>">Xem tất cả thông tin tuyển sinh</a>
+          <a class="btn btn-outline" href="<?= e(url($admissionPath)) ?>">Xem tất cả thông tin tuyển sinh</a>
         </div>
       </div>
     </section>

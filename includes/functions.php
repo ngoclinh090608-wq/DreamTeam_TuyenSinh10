@@ -37,6 +37,12 @@ function base_path(): string {
 function url(string $path = '', array $query = []): string {
     $prefix = rtrim(base_path(), '/');
     $clean = ltrim($path, '/');
+
+    // Tự động cắt bỏ đuôi .php (kể cả khi có ?query hoặc #anchor phía sau)
+    if (!str_starts_with($clean, 'api/')) {
+        $clean = preg_replace('/\.php($|\?|#)/', '$1', $clean) ?? $clean;
+    }
+
     $target = $prefix . '/' . $clean;
     if (!$query) return $target;
     $parts = explode('#', $target, 2);
