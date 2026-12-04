@@ -5,6 +5,48 @@ require_once dirname(__DIR__) . '/services/admission_service.php';
 $actor = require_module('admission');
 $examId = ui_input('exam'); $error = ''; $plan = null; $schools = []; $exams = []; $history = []; $registrations = [];
 $options = ['weights'=>['TOAN'=>1,'VAN'=>1,'NN'=>1], 'allocation'=>[], 'ties'=>[], 'bonuses'=>[]];
+
+function uc17_bonus_upload_rows(array $file): string {
+    $uploadError = $file['error'] ?? UPLOAD_ERR_NO_FILE;
+    if ($uploadError === UPLOAD_ERR_NO_FILE) return '';
+    $fileName = (string)($file['name'] ?? '');
+    $tempName = (string)($file['tmp_name'] ?? '');
+    $extension = strtolower(pathinfo($fileName, PATHINFO_EXTENSION));
+    if ($uploadError !== UPLOAD_ERR_OK || !in_array($extension, ['csv', 'tsv'], true)
+        || (int)($file['size'] ?? 0) <= 0 || (int)($file['size'] ?? 0) > 2 * 1024 * 1024
+        || !is_uploaded_file($tempName)) {
+        throw new BusinessException('Vui lòng chọn file .csv hoặc .tsv hợp lệ, dung lượng tối đa 2 MB.');
+    }
+    $handle = fopen($tempName, 'rb');
+    if ($handle === false) throw new BusinessException('Không thể đọc file điểm cộng đã tải lên.');
+    try {
+        $firstLine = '';
+        while (($line = fgets($handle)) !== false) if (trim($line) !== '') { $firstLine = $line; break; }
+        if ($firstLine === '') throw new BusinessException('File điểm cộng không có dữ liệu.');
+        $delimiters = $extension === 'tsv' ? ["\t"] : [',', ';', "\t"];
+        $delimiter = $delimiters[0];
+        foreach ($delimiters as $candidate) if (substr_count($firstLine, $candidate) > substr_count($firstLine, $delimiter)) $delimiter = $candidate;
+        rewind($handle);
+        $rows = []; $firstDataRow = true; $rowNumber = 0;
+        while (($cells = fgetcsv($handle, 0, $delimiter)) !== false) {
+            $rowNumber++;
+            $cells[0] = preg_replace('/^\xEF\xBB\xBF/', '', (string)($cells[0] ?? '')) ?? '';
+            $cells = array_map(static fn($cell) => trim((string)$cell), $cells);
+            if (!array_filter($cells, static fn($cell) => $cell !== '')) continue;
+            if ($firstDataRow) {
+                $header = strtolower(preg_replace('/[\s_-]+/u', '', $cells[0]) ?? '');
+                if (in_array($header, ['mathisinh', 'mãthísinh', 'candidateid'], true)) { $firstDataRow = false; continue; }
+                $firstDataRow = false;
+            }
+            if (count($cells) !== 3) throw new BusinessException('File điểm cộng: dòng ' . $rowNumber . ' phải có đúng 3 cột.');
+            $rows[] = implode(', ', $cells);
+            if (count($rows) > 10000) throw new BusinessException('File điểm cộng vượt quá 10.000 thí sinh.');
+        }
+        if (!$rows) throw new BusinessException('File điểm cộng không có dòng thí sinh nào.');
+        return implode("\n", $rows);
+    } finally { fclose($handle); }
+}
+
 try {
     $exams = db()->query('SELECT k.*,d.namTuyenSinh,d.tenDot FROM KyThi k JOIN DotTuyenSinh d ON d.maDot=k.maDot ORDER BY d.namTuyenSinh DESC,k.maKyThi')->fetchAll();
     if ($examId === '' && $exams) $examId = $exams[0]['maKyThi'];
@@ -38,9 +80,11 @@ try {
             'ties'=>is_array($_POST['ties'] ?? null) ? $_POST['ties'] : [], 'bonuses'=>[],
             'closed'=>ui_input('closed') === '1','appealsEnded'=>ui_input('appealsEnded') === '1'];
         $bonusText = ui_input('bonuses');
+        $uploadedBonusText = uc17_bonus_upload_rows($_FILES['bonus_file'] ?? []);
+        if ($uploadedBonusText !== '') $bonusText = trim($bonusText . "\n" . $uploadedBonusText);
         foreach (preg_split('/\R/u', $bonusText) as $line) {
             if (trim($line) === '') continue;
-            $cells = array_map('trim', explode(',', $line));
+            $cells = array_map('trim', preg_split('/[\t,]/', $line));
             if (count($cells) !== 3 || $cells[0] === '' || isset($options['bonuses'][$cells[0]])) throw new BusinessException('Mỗi dòng điểm cộng phải là: mã thí sinh, điểm ưu tiên, điểm khuyến khích; không lặp mã.');
             $options['bonuses'][$cells[0]] = ['priority'=>$cells[1], 'encouragement'=>$cells[2]];
         }
@@ -56,22 +100,22 @@ ui_flashes();
 if ($error !== '') ui_notice('error',$error);
 ?>
 <section class="panel" style="padding:20px;margin-bottom:20px">
-<form method="get" action="<?= e(url('admission/')) ?>">
-<label for="exam-select">Kỳ thi</label><select id="exam-select" name="exam" required><?php foreach ($exams as $exam): ?><option value="<?= e($exam['maKyThi']) ?>"<?= $examId === $exam['maKyThi'] ? ' selected' : '' ?>><?= e($exam['tenKyThi']) ?></option><?php endforeach; ?></select>
-<button class="btn btn-outline" type="submit">Tải chỉ tiêu</button></form>
-</section>
-<section class="panel" style="padding:20px;margin-bottom:20px">
-<h2>Cấu hình xét tuyển</h2>
-<p>Điểm xét tuyển = Toán × hệ số + Ngữ văn × hệ số + Ngoại ngữ × hệ số + điểm ưu tiên + điểm khuyến khích. Điểm sau phúc khảo được dùng nếu đã có kết quả. Nhập hệ số theo quy chế nhóm áp dụng.</p>
-<p>Xét lần lượt NV1 → NV2 → NV3. Mỗi học sinh chỉ trúng tuyển một nguyện vọng. Chỉ tiêu từng NV độc lập, không tự chuyển chỉ tiêu thừa sang NV sau. Hiện hỗ trợ thi tuyển hệ thường; nguyện vọng chuyên cần quy định và chỉ tiêu riêng.</p>
-<form method="post" action="<?= e(url('admission/')) ?>">
+<form method="get" action="<?= e(url('admission/')) ?>" class="admission-exam-filter">
+<label for="exam-select">Kỳ thi</label><select id="exam-select" name="exam" onchange="this.form.requestSubmit()" required><?php foreach ($exams as $exam): ?><option value="<?= e($exam['maKyThi']) ?>"<?= $examId === $exam['maKyThi'] ? ' selected' : '' ?>><?= e($exam['tenKyThi']) ?></option><?php endforeach; ?></select>
+<noscript><button type="submit">Xem chỉ tiêu</button></noscript>
+</form>
+<form method="post" action="<?= e(url('admission/')) ?>" enctype="multipart/form-data">
 <?= csrf_field() ?><input type="hidden" name="exam" value="<?= e($examId) ?>"><input type="hidden" name="action" value="preview">
-<div class="field-row"><?php foreach (['TOAN'=>'Toán','VAN'=>'Ngữ văn','NN'=>'Ngoại ngữ'] as $id=>$label): ?><div class="field"><label for="weight-<?= e($id) ?>">Hệ số <?= e($label) ?></label><input id="weight-<?= e($id) ?>" type="number" min="0.01" max="10" step="0.01" name="weights[<?= e($id) ?>]" value="<?= e((string)($options['weights'][$id] ?? 1)) ?>" required></div><?php endforeach; ?></div>
 <div class="table-scroll"><table class="data-table"><thead><tr><th>Trường</th><th>Tổng chỉ tiêu</th><?php foreach ([1,2,3] as $nv): ?><th>Chỉ tiêu NV<?= $nv ?></th><th>Bằng điểm NV<?= $nv ?></th><?php endforeach; ?></tr></thead><tbody>
 <?php foreach ($schools as $school): $id=$school['maTruongTHPT']; ?><tr><td><?= e($school['tenTruongTHPT']) ?><br><small>Đăng ký NV1/NV2/NV3: <?= (int)($registrations[$id][1] ?? 0) ?>/<?= (int)($registrations[$id][2] ?? 0) ?>/<?= (int)($registrations[$id][3] ?? 0) ?></small></td><td><?= (int)$school['chiTieuTuyenSinh'] ?></td><?php foreach ([1,2,3] as $nv): ?><td><input aria-label="<?= e($id . ' chỉ tiêu NV' . $nv) ?>" type="number" min="0" step="1" style="width:85px" name="allocation[<?= e($id) ?>][<?= $nv ?>]" value="<?= e((string)($options['allocation'][$id][$nv] ?? 0)) ?>" required></td><td><select aria-label="<?= e($id . ' bằng điểm NV' . $nv) ?>" name="ties[<?= e($id) ?>][<?= $nv ?>]"><?php foreach ([''=>'Chưa chọn','all'=>'A: Nhận tất cả bằng điểm','higher'=>'B: Nâng điểm chuẩn'] as $value=>$label): ?><option value="<?= e($value) ?>"<?= ($options['ties'][$id][$nv] ?? '') === $value ? ' selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?></select></td><?php endforeach; ?></tr><?php endforeach; ?>
 </tbody></table></div>
 <p>Phương án A có thể vượt chỉ tiêu; phương án B chỉ nhận nhóm điểm cao hơn, chấp nhận tuyển thiếu. Khi chưa chọn, danh sách chỉ là tạm tính và không thể lưu.</p>
-<div class="field"><label for="bonuses">Điểm ưu tiên/khuyến khích đã được xác minh (tùy chọn)</label><textarea id="bonuses" name="bonuses" rows="4" placeholder="TS001, 1.5, 0.5"><?= e($bonusText ?? '') ?></textarea><p>Định dạng mỗi dòng: mã thí sinh, điểm ưu tiên, điểm khuyến khích. Không khai báo nghĩa là 0; số thập phân dùng dấu chấm. Các giá trị và người xác nhận được lưu vết khi xét tuyển.</p></div>
+<h2>Cấu hình xét tuyển</h2>
+<p>Điểm xét tuyển = Toán × hệ số + Ngữ văn × hệ số + Ngoại ngữ × hệ số + điểm ưu tiên + điểm khuyến khích. Điểm sau phúc khảo được dùng nếu đã có kết quả. Nhập hệ số theo quy chế nhóm áp dụng.</p>
+<p>Xét lần lượt NV1 → NV2 → NV3. Mỗi học sinh chỉ trúng tuyển một nguyện vọng. Chỉ tiêu từng NV độc lập, không tự chuyển chỉ tiêu thừa sang NV sau. Hiện hỗ trợ thi tuyển hệ thường; nguyện vọng chuyên cần quy định và chỉ tiêu riêng.</p>
+<div class="field-row"><?php foreach (['TOAN'=>'Toán','VAN'=>'Ngữ văn','NN'=>'Ngoại ngữ'] as $id=>$label): ?><div class="field"><label for="weight-<?= e($id) ?>">Hệ số <?= e($label) ?></label><input id="weight-<?= e($id) ?>" type="number" min="0.01" max="10" step="0.01" name="weights[<?= e($id) ?>]" value="<?= e((string)($options['weights'][$id] ?? 1)) ?>" required></div><?php endforeach; ?></div>
+<div class="field"><label for="bonuses">Điểm ưu tiên/khuyến khích đã được xác minh (tùy chọn)</label><textarea id="bonuses" name="bonuses" rows="4" placeholder="TS001, 1.5, 0.5"><?= e($bonusText ?? '') ?></textarea><p>Dán 3 cột từ bảng tính hoặc nhập mỗi dòng: mã thí sinh, điểm ưu tiên, điểm khuyến khích; chấp nhận dấu tab hoặc dấu phẩy. Không khai báo nghĩa là 0; số thập phân dùng dấu chấm. Các giá trị và người xác nhận được lưu vết khi xét tuyển.</p></div>
+<div class="field"><label for="bonus-file">Hoặc tải file CSV/TSV (tối đa 2 MB)</label><input id="bonus-file" name="bonus_file" type="file" accept=".csv,.tsv,text/csv,text/tab-separated-values"><p>File gồm 3 cột: mã thí sinh, điểm ưu tiên, điểm khuyến khích; có thể có hàng tiêu đề.</p></div>
 <p><label><input type="checkbox" name="closed" value="1"<?= !empty($options['closed']) ? ' checked' : '' ?> required> Tôi xác nhận dữ liệu điểm chính thức đã chốt.</label></p>
 <p><label><input type="checkbox" name="appealsEnded" value="1"<?= !empty($options['appealsEnded']) ? ' checked' : '' ?> required> Tôi xác nhận giai đoạn phúc khảo đã kết thúc.</label></p>
 <p>Hệ thống kiểm tra thời hạn phúc khảo 7 ngày từ ngày sau công bố điểm và yêu cầu phúc khảo còn chờ xử lý. Nếu dữ liệu đổi sau xem trước, cần tính lại trước khi lưu.</p>

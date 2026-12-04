@@ -591,6 +591,10 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--secondary);
 .admission-filter-group { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
 .admission-filter-group label { font-size: 13px; font-weight: 600; color: var(--muted); }
 .admission-filter-group select { padding: 8px 14px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; background: #fff; color: var(--ink); }
+.admission-exam-filter { display: flex; align-items: center; gap: 12px; max-width: 640px; margin: 0 0 16px; }
+.admission-exam-filter label { flex: 0 0 auto; color: var(--ink); font-size: 14px; font-weight: 600; }
+.admission-exam-filter select { width: min(100%, 420px); min-width: 0; min-height: 42px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 5px; background: #fff; color: var(--ink); font: inherit; }
+.admission-exam-filter select:focus { border-color: var(--primary); outline: 2px solid rgb(63 124 165 / 14%); }
 .admission-view-mode { display: flex; align-items: center; gap: 4px; }
 .admission-view-mode button, .admission-view-mode a { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 6px; border: 1px solid var(--border); background: #fff; color: var(--muted); font-size: 16px; cursor: pointer; text-decoration: none; }
 .admission-view-mode button.is-active, .admission-view-mode a.is-active { background: var(--soft-blue); color: var(--primary-dark); border-color: var(--secondary); font-weight: 700; }
@@ -1275,6 +1279,11 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--secondary);
 .uc20-btn-secondary:hover,
 .uc20-btn-outline:hover {
     background: #E8F3FB;
+}
+
+@media (max-width: 520px) {
+    .admission-exam-filter { align-items: stretch; flex-direction: column; gap: 6px; }
+    .admission-exam-filter select { width: 100%; }
 }
 
 .uc20-table-wrap {
