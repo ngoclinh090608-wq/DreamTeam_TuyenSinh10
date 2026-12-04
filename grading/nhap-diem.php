@@ -30,6 +30,9 @@ try {
         $bangDiem = ui_input('loaiFile') === 'bang_diem';
         $file = grading_xuat_tui_excel($dsBai, $bangDiem);
         try {
+            while (ob_get_level() > 0) {
+                ob_end_clean();
+            }
             header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
             header('Content-Disposition: attachment; filename="' . ($bangDiem ? 'bang-diem-' : 'tui-bai-') . preg_replace('/[^A-Za-z0-9_-]/', '_', $maTui) . '.xlsx"');
             header('Cache-Control: private, no-store');
@@ -62,7 +65,7 @@ try {
             $n = grading_luu_import($pending['rows'], $maKyThi, $maMonThi, $maPhong, $maTui,
                 (string)($nguoiDung['hoTen'] ?? $nguoiDung['tenDangNhap']));
             flash_set('success', "Đã nhập điểm thành công cho {$n} bài thi từ Excel.");
-            ui_redirect('grading/nhap-diem.php', ['kyThi' => $maKyThi, 'monThi' => $maMonThi, 'phongThi' => $maPhong, 'tuiBai' => $maTui]);
+            ui_redirect('grading/nhap-diem', ['kyThi' => $maKyThi, 'monThi' => $maMonThi, 'phongThi' => $maPhong, 'tuiBai' => $maTui]);
         } else {
             throw new GradingException('Chỉ nhập điểm bằng file Excel của túi bài thi.');
         }
@@ -78,7 +81,7 @@ $soChuaNhap = count(array_filter($dsBai, 'baiThiCanNhapDiem'));
 $scope = ['kyThi' => $maKyThi, 'monThi' => $maMonThi, 'phongThi' => $maPhong, 'tuiBai' => $maTui];
 ui_page_start('grading', 'Nhập điểm thi', 'Chấm thi · Import Excel theo túi bài',
     'Lọc kỳ thi, môn thi, phòng thi → tải túi bài → điền điểm trong Excel → import lại để kiểm tra và lưu.');
-grading_tabs('grading', 'nhap-diem.php');
+grading_tabs('grading', 'nhap-diem');
 ui_flashes();
 if ($loi) ui_notice('error', $loi, $chiTietLoi);
 ?>
@@ -101,7 +104,7 @@ if ($loi) ui_notice('error', $loi, $chiTietLoi);
     <?php foreach ($dsTui as $tui): ?>
       <tr><td><?= e($tui['maLoBaiThi']) ?></td><td><?= e(catalog_display_name($tui['tenPhong']) . ' (' . $tui['maPhong'] . ')') ?></td>
       <td><?= (int)$tui['soBai'] ?></td><td><?= (int)$tui['chuaNhap'] ?></td>
-      <td><a class="btn btn-outline" href="<?= e(url('grading/nhap-diem.php', array_merge($scope, ['tuiBai' => $tui['maLoBaiThi'], 'taiNgay' => '1'])) . ((int)$tui['chuaNhap'] > 0 ? '#nhap-excel' : '#chi-tiet-tui')) ?>"><?= (int)$tui['chuaNhap'] > 0 ? 'Chọn túi bài' : 'Tải danh sách điểm' ?></a></td></tr>
+      <td><a class="btn btn-outline" href="<?= e(url('grading/nhap-diem', array_merge($scope, ['tuiBai' => $tui['maLoBaiThi'], 'taiNgay' => '1'])) . ((int)$tui['chuaNhap'] > 0 ? '#nhap-excel' : '#chi-tiet-tui')) ?>"><?= (int)$tui['chuaNhap'] > 0 ? 'Chọn túi bài' : 'Tải danh sách điểm' ?></a></td></tr>
     <?php endforeach; ?>
   </tbody></table></div>
   <?php endif; ?>
@@ -110,7 +113,7 @@ if ($loi) ui_notice('error', $loi, $chiTietLoi);
 <?php
 $downloadQuery = $scope + ['download' => '1'];
 if (!$soChuaNhap) $downloadQuery['loaiFile'] = 'bang_diem';
-$downloadUrl = url('grading/nhap-diem.php', $downloadQuery);
+$downloadUrl = url('grading/nhap-diem', $downloadQuery);
 ?>
 <?php if (!$isPost && ui_input('taiNgay') === '1'): ?>
   <iframe hidden title="Tải Excel của túi đã chọn" src="<?= e($downloadUrl) ?>"></iframe>
@@ -151,7 +154,7 @@ $downloadUrl = url('grading/nhap-diem.php', $downloadQuery);
         <input type="hidden" name="action" value="luu_excel">
         <input type="hidden" name="importToken" value="<?= e($importToken) ?>">
         <div class="ui-actions"><button class="btn btn-primary" type="submit">Xác nhận lưu <?= count($importPreview) ?> điểm</button>
-          <a class="btn btn-outline" href="<?= e(url('grading/nhap-diem.php', $scope)) ?>">Hủy</a></div>
+          <a class="btn btn-outline" href="<?= e(url('grading/nhap-diem', $scope)) ?>">Hủy</a></div>
       </form>
     <?php else: ?><p role="alert">File có lỗi. Chưa lưu điểm nào; hãy sửa các dòng lỗi và import lại.</p><?php endif; ?>
   <?php endif; ?>
