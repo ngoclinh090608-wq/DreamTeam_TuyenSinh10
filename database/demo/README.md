@@ -23,8 +23,6 @@ Bốn migration lịch sử cho hồ sơ, điền hồ sơ giả lập, đổi n
 
 Hai migration bổ sung lớp chuyên và UC17 cũng đã được gộp trong snapshot, nên không còn lưu ở thư mục migrations. Nếu máy cũ còn thiếu cấu trúc, sao lưu rồi đối chiếu schema; migration cũ vẫn lấy được từ lịch sử Git, không nhập chồng snapshot để cập nhật.
 
-Ảnh học sinh ở `storage/student-photos/`, không nằm trong SQL; sao lưu ảnh cùng database.
-
 ## Kiểm tra
 
 Sau khi nhập snapshot mới, áp dụng [migration thời điểm công bố điểm](../migrations/20261110_publication_timestamp.sql) vào database demo đã chọn. Sau đó kiểm tra liên kết túi bài theo hướng dẫn dưới đây.

@@ -9,7 +9,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         flash_set('error', 'Yêu cầu không hợp lệ. Vui lòng tải lại trang và thử lại.');
     } else {
         try {
-            student_profile_save($account, $_POST, isset($_FILES['anhHoSo']) && is_array($_FILES['anhHoSo']) ? $_FILES['anhHoSo'] : null);
+            student_profile_save($account, $_POST);
             flash_set('success', 'Đã lưu thông tin hồ sơ bổ sung.');
         } catch (BusinessException $e) {
             flash_set('error', $e->getMessage());

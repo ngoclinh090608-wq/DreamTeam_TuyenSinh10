@@ -24,7 +24,7 @@ function student_profile_text(array $input,string $key,int $max): string {
 function student_profile_phone(string $value): void {
     if($value!=='' && !preg_match('/^\+?[0-9]{9,15}$/D',$value))throw new BusinessException('Số điện thoại cần có từ 9 đến 15 chữ số.');
 }
-function student_profile_save(array $account,array $input,?array $photo=null): void {
+function student_profile_save(array $account,array $input): void {
     if(($account['vaiTro'] ?? '')!=='HOC_SINH' || empty($account['maThiSinh']))throw new BusinessException('Tài khoản không được phép cập nhật hồ sơ học sinh.');
     if(array_key_exists('soDinhDanh',$input))throw new BusinessException('Số định danh/CCCD do nhà trường quản lý và học sinh không được phép chỉnh sửa.');
     if(!student_profile_ready())throw new BusinessException('Chưa có cấu trúc lưu hồ sơ bổ sung. Vui lòng liên hệ quản trị hệ thống.');
@@ -47,26 +47,14 @@ function student_profile_save(array $account,array $input,?array $photo=null): v
         if(!in_array($study,['','Tốt','Khá','Đạt','Chưa đạt','Giỏi','Trung bình','Yếu','Kém'],true) || !in_array($conduct,['','Tốt','Khá','Đạt','Chưa đạt','Trung bình','Yếu'],true))throw new BusinessException('Xếp loại học tập/rèn luyện không hợp lệ.');
         $years[]=[$owner,$grade,$average===''?null:$average,$study,$conduct];
     }
-    $newPhoto=null;$oldPhoto=null;
-    if($photo && ($photo['error'] ?? UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE){
-        if(($photo['error'] ?? -1)!==UPLOAD_ERR_OK || ($photo['size'] ?? 0)>2*1024*1024 || !is_uploaded_file($photo['tmp_name'] ?? ''))throw new BusinessException('Ảnh hồ sơ không hợp lệ hoặc lớn hơn 2 MB.');
-        $info=@getimagesize($photo['tmp_name']);$formats=['image/jpeg'=>'jpg','image/png'=>'png','image/webp'=>'webp'];
-        if(!$info || !isset($formats[$info['mime']]) || $info[0]>6000 || $info[1]>6000)throw new BusinessException('Chỉ nhận ảnh JPG, PNG hoặc WebP tối đa 6000×6000.');
-        $newPhoto=bin2hex(random_bytes(16)).'.'.$formats[$info['mime']];
-        $dir=dirname(__DIR__).'/storage/student-photos';
-        if(!is_dir($dir) && !mkdir($dir,0700,true))throw new RuntimeException('Cannot create photo storage');
-        if(!move_uploaded_file($photo['tmp_name'],$dir.'/'.$newPhoto))throw new RuntimeException('Cannot save student photo');
-    }
     $pdo=db();$pdo->beginTransaction();
     try {
         $st=$pdo->prepare("SELECT maThiSinh FROM TaiKhoan WHERE maTaiKhoan=? AND maThiSinh=? AND vaiTro='HOC_SINH' AND trangThai='Hoạt động' FOR UPDATE");$st->execute([$account['maTaiKhoan'],$owner]);
         if(!$st->fetchColumn())throw new BusinessException('Tài khoản không có quyền ghi hồ sơ này.');
-        $st=$pdo->prepare('SELECT anhHoSo FROM HoSoBoSung WHERE maThiSinh=? FOR UPDATE');$st->execute([$owner]);$oldPhoto=$st->fetchColumn() ?: null;
-        $columns=array_keys($fields);$columns[]='anhHoSo';$args=array_values($values);$args[]=$newPhoto ?? $oldPhoto;
+        $columns=array_keys($fields);$args=array_values($values);
         $st=$pdo->prepare('INSERT INTO HoSoBoSung (maThiSinh,'.implode(',',$columns).') VALUES ('.implode(',',array_fill(0,count($columns)+1,'?')).') ON DUPLICATE KEY UPDATE '.implode(',',array_map(fn($c)=>"$c=VALUES($c)",$columns)));$st->execute(array_merge([$owner],$args));
         $st=$pdo->prepare('INSERT INTO GiaDinhThiSinh (maThiSinh,quanHe,hoTen,namSinh,dienThoai) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE hoTen=VALUES(hoTen),namSinh=VALUES(namSinh),dienThoai=VALUES(dienThoai)');foreach($families as $row)$st->execute($row);
         $st=$pdo->prepare('INSERT INTO HocTapTHCS (maThiSinh,lop,diemTrungBinh,hocLuc,hanhKiem) VALUES (?,?,?,?,?) ON DUPLICATE KEY UPDATE diemTrungBinh=VALUES(diemTrungBinh),hocLuc=VALUES(hocLuc),hanhKiem=VALUES(hanhKiem)');foreach($years as $row)$st->execute($row);
         $pdo->commit();
-    }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();if($newPhoto)@unlink(dirname(__DIR__).'/storage/student-photos/'.$newPhoto);throw $e;}
-    if($newPhoto && $oldPhoto && preg_match('/^[a-f0-9]{32}\.(jpg|png|webp)$/D',$oldPhoto))@unlink(dirname(__DIR__).'/storage/student-photos/'.$oldPhoto);
+    }catch(Throwable $e){if($pdo->inTransaction())$pdo->rollBack();throw $e;}
 }

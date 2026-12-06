@@ -18,7 +18,7 @@ Dự án chạy bằng **PHP 8.2 và MariaDB 10.4** trong XAMPP. Bộ dữ liệ
 
 Sau khi đăng nhập, học sinh có thể cập nhật thông tin liên hệ, ảnh hồ sơ, thông tin gia đình và học bạ. Điểm, kết quả tuyển sinh và tình trạng nhập học chỉ hiển thị cho tài khoản gắn với hồ sơ tương ứng. Công bố điểm lưu thời điểm để xác định hạn phúc khảo theo giờ Việt Nam.
 
-**Phạm vi hiện tại:** Xét tuyển tự động hỗ trợ hệ thường. Danh sách xét tuyển phải được phê duyệt trước khi công bố. Website hiện có bước công bố danh sách đã duyệt, còn thao tác phê duyệt trên giao diện chưa được triển khai. Xem [hướng dẫn xét tuyển](docs/UC17_XET_TUYEN.md) và [tài liệu phân công 22 chức năng](docs/HUONG_DAN_NHOM.md#1-phân-công).
+**Phạm vi hiện tại:** Xét tuyển tự động hỗ trợ hệ thường. Danh sách xét tuyển phải được phê duyệt trước khi công bố. Ban Tuyển sinh phê duyệt danh sách trên trang Duyệt kết quả tuyển sinh, sau đó Hội đồng tuyển sinh công bố; hệ thống lưu người và thời điểm thực hiện từng bước. Xem [hướng dẫn xét tuyển](docs/UC17_XET_TUYEN.md) và [tài liệu phân công 22 chức năng](docs/HUONG_DAN_NHOM.md#1-phân-công).
 
 ## Cài đặt trên XAMPP
 
