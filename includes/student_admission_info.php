@@ -139,7 +139,7 @@ $schoolIcon = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true
     <section class="adm-search" aria-label="Tìm trường tuyển sinh">
       <div class="adm-search-head">
         <span class="adm-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2Zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z"/></svg></span>
-        <?php if ($onHome): ?><h2 id="school-title">Tìm trường tuyển sinh</h2><?php else: ?><h1>Tìm trường tuyển sinh</h1><?php endif; ?>
+        <h1<?= $onHome ? ' id="school-title"' : '' ?>>Tìm trường tuyển sinh</h1>
         <button type="button" class="adm-filter-toggle" aria-expanded="<?= $hasAdvancedFilter ? 'true' : 'false' ?>" aria-controls="adm-advanced" data-adm-filter-toggle>
           <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M3 4h18l-7 8.5V19l-4 2v-8.5L3 4Z"/></svg> Lọc nâng cao
         </button>
