@@ -14,7 +14,7 @@ git pull --ff-only origin duy
 
 Snapshot demo hiện hành đã có bảng UC17 và cột lớp chuyên, nên không cần nhập migration khi đã dùng snapshot này. Các migration đã gộp vào snapshot được bỏ khỏi Git. Máy còn thiếu cấu trúc: sao lưu, đối chiếu schema và lấy migration phù hợp từ lịch sử Git nếu cần; không import lại full SQL vào dữ liệu đang dùng.
 
-Mở `http://localhost/DreamTeam_TuyenSinh10/admission/`. Đăng nhập `hdtuyensinh` với mật khẩu hiện tại; mật khẩu khởi tạo của bộ demo là `dreamteam2026`.
+Mở `http://localhost/DreamTeam_TuyenSinh10/admission/`. Đăng nhập `hdtuyensinh` với mật khẩu hiện tại; mật khẩu khởi tạo của bộ demo là `12345678`.
 
 ## Thao tác
 

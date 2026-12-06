@@ -32156,17 +32156,17 @@ CREATE TABLE `TaiKhoan` (
 --
 
 INSERT INTO `TaiKhoan` (`maTaiKhoan`, `tenDangNhap`, `matKhau`, `hoTen`, `vaiTro`, `maCanBo`, `maThiSinh`, `trangThai`, `soLanSai`, `khoaDen`, `lanDangNhapCuoi`, `ngayTao`) VALUES
-('TK01', 'quantri', '$2y$10$m.1I1MF8uLV9orbw6fwRhOJ81f58KqrKIIF/xpGklJ2loInjp9hpy', 'Quản trị viên hệ thống', 'QUAN_TRI', NULL, NULL, 'Hoạt động', 0, NULL, NULL, '2026-10-31 15:28:18'),
-('TK02', 'bantuyensinh', '$2y$10$m.1I1MF8uLV9orbw6fwRhOJ81f58KqrKIIF/xpGklJ2loInjp9hpy', 'Cán bộ Ban Tuyển sinh Sở', 'BAN_TUYEN_SINH', NULL, NULL, 'Hoạt động', 0, NULL, NULL, '2026-10-31 15:28:18'),
-('TK03', 'hdtuyensinh', '$2y$10$m.1I1MF8uLV9orbw6fwRhOJ81f58KqrKIIF/xpGklJ2loInjp9hpy', 'Ngô Bích Ngọc', 'HD_TUYEN_SINH', 'CB12', NULL, 'Hoạt động', 0, NULL, '2026-11-02 00:52:19', '2026-10-31 15:28:18'),
-('TK04', 'hdcoithi', '$2y$10$m.1I1MF8uLV9orbw6fwRhOJ81f58KqrKIIF/xpGklJ2loInjp9hpy', 'Phạm Quốc Khang', 'HD_COI_THI', 'CB03', NULL, 'Hoạt động', 0, NULL, '2026-10-31 18:49:52', '2026-10-31 15:28:18'),
-('TK05', 'hdchamthi', '$2y$10$m.1I1MF8uLV9orbw6fwRhOJ81f58KqrKIIF/xpGklJ2loInjp9hpy', 'Phan Thùy Dương', 'HD_CHAM_THI', 'CB10', NULL, 'Hoạt động', 0, NULL, '2026-11-01 16:39:16', '2026-10-31 15:28:18'),
-('TK06', 'catphach', '$2y$10$m.1I1MF8uLV9orbw6fwRhOJ81f58KqrKIIF/xpGklJ2loInjp9hpy', 'Cán bộ Bộ phận cắt phách', 'CAT_PHACH', NULL, NULL, 'Hoạt động', 0, NULL, '2026-11-01 17:03:48', '2026-10-31 15:28:18'),
-('TK07', 'hdphuckhao', '$2y$10$m.1I1MF8uLV9orbw6fwRhOJ81f58KqrKIIF/xpGklJ2loInjp9hpy', 'Đỗ Anh Khoa', 'HD_PHUC_KHAO', 'CB11', NULL, 'Hoạt động', 0, NULL, NULL, '2026-10-31 15:28:18'),
-('TK08', 'hdrade', '$2y$10$m.1I1MF8uLV9orbw6fwRhOJ81f58KqrKIIF/xpGklJ2loInjp9hpy', 'Lê Minh Tuấn', 'HD_RA_DE', 'CB01', NULL, 'Hoạt động', 0, NULL, '2026-10-31 16:22:25', '2026-10-31 15:28:18'),
-('TK09', 'gvcn', '$2y$10$m.1I1MF8uLV9orbw6fwRhOJ81f58KqrKIIF/xpGklJ2loInjp9hpy', 'Giáo viên chủ nhiệm lớp 9', 'GVCN', NULL, NULL, 'Hoạt động', 0, NULL, NULL, '2026-10-31 15:28:18'),
-('TK10', 'SBD600001', '$2y$10$m.1I1MF8uLV9orbw6fwRhOJ81f58KqrKIIF/xpGklJ2loInjp9hpy', 'Lý Tường Mai', 'HOC_SINH', NULL, 'TSD000001', 'Hoạt động', 0, NULL, '2026-11-01 23:35:53', '2026-10-31 15:28:18'),
-('TK11', 'SBD600002', '$2y$10$m.1I1MF8uLV9orbw6fwRhOJ81f58KqrKIIF/xpGklJ2loInjp9hpy', 'Phạm Thanh Thư', 'HOC_SINH', NULL, 'TSD000002', 'Hoạt động', 0, NULL, '2026-11-01 17:15:01', '2026-10-31 15:28:18');
+('TK01', 'quantri', '$2y$10$1y7bc9PuqMkhU9mRfTxnvud2b.r3r7wQaUDMpZ2H7xj98z33UgL7S', 'Quản trị viên hệ thống', 'QUAN_TRI', NULL, NULL, 'Hoạt động', 0, NULL, NULL, '2026-10-31 15:28:18'),
+('TK02', 'bantuyensinh', '$2y$10$1y7bc9PuqMkhU9mRfTxnvud2b.r3r7wQaUDMpZ2H7xj98z33UgL7S', 'Cán bộ Ban Tuyển sinh Sở', 'BAN_TUYEN_SINH', NULL, NULL, 'Hoạt động', 0, NULL, NULL, '2026-10-31 15:28:18'),
+('TK03', 'hdtuyensinh', '$2y$10$1y7bc9PuqMkhU9mRfTxnvud2b.r3r7wQaUDMpZ2H7xj98z33UgL7S', 'Ngô Bích Ngọc', 'HD_TUYEN_SINH', 'CB12', NULL, 'Hoạt động', 0, NULL, '2026-11-02 00:52:19', '2026-10-31 15:28:18'),
+('TK04', 'hdcoithi', '$2y$10$1y7bc9PuqMkhU9mRfTxnvud2b.r3r7wQaUDMpZ2H7xj98z33UgL7S', 'Phạm Quốc Khang', 'HD_COI_THI', 'CB03', NULL, 'Hoạt động', 0, NULL, '2026-10-31 18:49:52', '2026-10-31 15:28:18'),
+('TK05', 'hdchamthi', '$2y$10$1y7bc9PuqMkhU9mRfTxnvud2b.r3r7wQaUDMpZ2H7xj98z33UgL7S', 'Phan Thùy Dương', 'HD_CHAM_THI', 'CB10', NULL, 'Hoạt động', 0, NULL, '2026-11-01 16:39:16', '2026-10-31 15:28:18'),
+('TK06', 'catphach', '$2y$10$1y7bc9PuqMkhU9mRfTxnvud2b.r3r7wQaUDMpZ2H7xj98z33UgL7S', 'Cán bộ Bộ phận cắt phách', 'CAT_PHACH', NULL, NULL, 'Hoạt động', 0, NULL, '2026-11-01 17:03:48', '2026-10-31 15:28:18'),
+('TK07', 'hdphuckhao', '$2y$10$1y7bc9PuqMkhU9mRfTxnvud2b.r3r7wQaUDMpZ2H7xj98z33UgL7S', 'Đỗ Anh Khoa', 'HD_PHUC_KHAO', 'CB11', NULL, 'Hoạt động', 0, NULL, NULL, '2026-10-31 15:28:18'),
+('TK08', 'hdrade', '$2y$10$1y7bc9PuqMkhU9mRfTxnvud2b.r3r7wQaUDMpZ2H7xj98z33UgL7S', 'Lê Minh Tuấn', 'HD_RA_DE', 'CB01', NULL, 'Hoạt động', 0, NULL, '2026-10-31 16:22:25', '2026-10-31 15:28:18'),
+('TK09', 'gvcn', '$2y$10$1y7bc9PuqMkhU9mRfTxnvud2b.r3r7wQaUDMpZ2H7xj98z33UgL7S', 'Giáo viên chủ nhiệm lớp 9', 'GVCN', NULL, NULL, 'Hoạt động', 0, NULL, NULL, '2026-10-31 15:28:18'),
+('TK10', 'SBD600001', '$2y$10$1y7bc9PuqMkhU9mRfTxnvud2b.r3r7wQaUDMpZ2H7xj98z33UgL7S', 'Lý Tường Mai', 'HOC_SINH', NULL, 'TSD000001', 'Hoạt động', 0, NULL, '2026-11-01 23:35:53', '2026-10-31 15:28:18'),
+('TK11', 'SBD600002', '$2y$10$1y7bc9PuqMkhU9mRfTxnvud2b.r3r7wQaUDMpZ2H7xj98z33UgL7S', 'Phạm Thanh Thư', 'HOC_SINH', NULL, 'TSD000002', 'Hoạt động', 0, NULL, '2026-11-01 17:15:01', '2026-10-31 15:28:18');
 
 -- --------------------------------------------------------
 
