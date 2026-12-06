@@ -496,6 +496,58 @@ ui_page_start(
 
     </section>
 
+    <!-- =====================================
+         BIỂU ĐỒ THỐNG KÊ
+    ===================================== -->
+    <?php if ($daThongKe && !$coLoiHeThong && !empty($ketQua)):
+        $haiChuoi = in_array($loai, ['thcs', 'thpt', 'nguyenvong'], true);
+        $chuoi = $haiChuoi
+            ? [['key' => 'soHoSo', 'ten' => 'Hồ sơ đăng ký', 'lop' => 's1'], ['key' => 'soTrungTuyen', 'ten' => 'Trúng tuyển', 'lop' => 's2']]
+            : [['key' => 'soHoSo', 'ten' => 'Số thí sinh', 'lop' => 's1']];
+        $giaTriMax = 1;
+        foreach ($ketQua as $item) {
+            foreach ($chuoi as $c) $giaTriMax = max($giaTriMax, (int)$item[$c['key']]);
+        }
+    ?>
+    <section class="uc21-card uc21-chart-card" aria-labelledby="uc21ChartTitle">
+        <div class="uc21-chart-head">
+            <h2 id="uc21ChartTitle">
+                Biểu đồ <?= $haiChuoi ? 'hồ sơ đăng ký và trúng tuyển' : 'số thí sinh' ?> —
+                <?= e(mb_strtolower(mb_substr($loaiThongKe[$loai], 0, 1)) . mb_substr($loaiThongKe[$loai], 1)) ?>
+            </h2>
+            <?php if ($haiChuoi): ?>
+                <ul class="uc21-chart-legend">
+                    <?php foreach ($chuoi as $c): ?>
+                        <li><span class="uc21-swatch <?= $c['lop'] ?>" aria-hidden="true"></span><?= e($c['ten']) ?></li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php endif; ?>
+        </div>
+        <div class="uc21-chart" role="img" aria-label="Biểu đồ thanh ngang, số liệu chi tiết ở bảng bên dưới">
+            <?php foreach ($ketQua as $item): ?>
+                <div class="uc21-chart-row">
+                    <div class="uc21-chart-label"><?= e($item['tenNhom']) ?></div>
+                    <div class="uc21-chart-bars">
+                        <?php foreach ($chuoi as $c):
+                            $v = (int)$item[$c['key']];
+                            $rong = $v > 0 ? max(0.5, $v * 85 / $giaTriMax) : 0;
+                            $soHienThi = number_format($v, 0, ',', '.');
+                        ?>
+                            <div class="uc21-chart-bar-line" title="<?= e($item['tenNhom'] . ' · ' . $c['ten'] . ': ' . $soHienThi) ?>">
+                                <span class="uc21-chart-bar <?= $c['lop'] ?>" style="width: <?= number_format($rong, 2, '.', '') ?>%"></span>
+                                <span class="uc21-chart-value"><?= $soHienThi ?></span>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            <?php endforeach; ?>
+        </div>
+        <?php if ($haiChuoi): ?>
+            <p class="uc21-chart-note">Tỷ lệ trúng tuyển của từng nhóm xem ở bảng chi tiết bên dưới.</p>
+        <?php endif; ?>
+    </section>
+    <?php endif; ?>
+
     <!-- ====================================
          BẢNG KẾT QUẢ CHI TIẾT
     ===================================== -->

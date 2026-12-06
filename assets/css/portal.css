@@ -1880,3 +1880,29 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--secondary);
 .score-lookup form > .btn {
   width: 100%;
 }
+
+/* UC21 – biểu đồ thanh ngang (chuỗi 1 xanh, chuỗi 2 cam; đã kiểm tra phân biệt cho người mù màu) */
+.uc21-page .uc21-chart-card { margin-bottom: 22px; }
+.uc21-chart-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 10px 24px; margin-bottom: 18px; }
+.uc21-chart-head h2 { margin: 0; font-size: 18px; color: #191919; }
+.uc21-chart-legend { display: flex; gap: 18px; list-style: none; margin: 0; padding: 0; color: #444; font-size: 14px; }
+.uc21-chart-legend li { display: flex; align-items: center; gap: 7px; }
+.uc21-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
+.uc21-swatch.s1, .uc21-chart-bar.s1 { background: #257de0; }
+.uc21-swatch.s2, .uc21-chart-bar.s2 { background: #f47230; }
+.uc21-chart { display: grid; gap: 14px; }
+.uc21-chart-row { display: grid; grid-template-columns: minmax(130px, 220px) 1fr; align-items: center; gap: 14px; }
+.uc21-chart-label { color: #191919; font-size: 14px; font-weight: 600; text-align: right; }
+.uc21-chart-bars { display: grid; gap: 2px; border-left: 1px solid #c9d3dd; padding: 2px 0; }
+.uc21-chart-bar-line { display: flex; align-items: center; gap: 8px; min-height: 16px; border-radius: 4px; }
+.uc21-chart-bar-line:hover { background: #f2f6fa; }
+.uc21-chart-bar { display: block; height: 14px; border-radius: 0 4px 4px 0; flex: 0 0 auto; }
+.uc21-chart-value { color: #444; font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.uc21-chart-note { margin: 14px 0 0; color: #666; font-size: 13px; }
+@media (max-width: 640px) {
+  .uc21-chart-row { grid-template-columns: 1fr; gap: 6px; }
+  .uc21-chart-label { text-align: left; }
+}
+@media print {
+  .uc21-chart-bar, .uc21-swatch { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
