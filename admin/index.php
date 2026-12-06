@@ -28,12 +28,19 @@ if (has_role($account, ['QUAN_TRI'])) {
     require_once dirname(__DIR__) . '/config/database.php';
     $activity = ($_GET['muc'] ?? '') === 'hoat-dong';
     $rows = [];
+    $adminStats = null;
     $loadError = false;
     try {
         $sql = $activity
             ? 'SELECT tenDangNhap, hoTen, lanDangNhapCuoi FROM TaiKhoan WHERE lanDangNhapCuoi IS NOT NULL ORDER BY lanDangNhapCuoi DESC, tenDangNhap'
             : 'SELECT tenDangNhap, hoTen, vaiTro, trangThai FROM TaiKhoan ORDER BY vaiTro, tenDangNhap';
         $rows = db()->query($sql)->fetchAll();
+        $adminStats = db()->query("SELECT COUNT(*) tong,
+            SUM(trangThai = 'Hoạt động' AND (khoaDen IS NULL OR khoaDen <= NOW())) hoatDong,
+            SUM(trangThai <> 'Hoạt động' OR khoaDen > NOW()) biKhoa,
+            SUM(lanDangNhapCuoi >= NOW() - INTERVAL 7 DAY) dangNhap7,
+            COUNT(DISTINCT vaiTro) vaiTro, SUM(vaiTro = 'HOC_SINH') hocSinh
+            FROM TaiKhoan")->fetch();
     } catch (PDOException $exception) {
         error_log('admin account list: ' . $exception->getMessage());
         $loadError = true;
@@ -43,7 +50,19 @@ if (has_role($account, ['QUAN_TRI'])) {
     $active = 'admin';
     require dirname(__DIR__) . '/includes/header.php';
     ?>
-    <div class="page-head"><h1>Quản trị hệ thống</h1></div>
+    <div class="page-head"><div><div class="eyebrow"><span></span>Tổng quan quản trị</div><h1>Quản trị hệ thống</h1><p>Quản lý tài khoản người dùng và theo dõi hoạt động đăng nhập của hệ thống.</p></div></div>
+    <?php if ($adminStats): ?>
+    <div class="metric-grid">
+        <?php foreach ([
+            [$adminStats['tong'], 'Tài khoản', number_format((int)$adminStats['hocSinh'], 0, ',', '.') . ' tài khoản học sinh', 'sky'],
+            [$adminStats['hoatDong'], 'Đang hoạt động', 'Có thể đăng nhập', 'mint'],
+            [$adminStats['biKhoa'], 'Bị khóa / tạm khóa', 'Ngừng hoạt động hoặc sai mật khẩu nhiều lần', 'orange'],
+            [$adminStats['dangNhap7'], 'Đăng nhập 7 ngày qua', (int)$adminStats['vaiTro'] . ' vai trò trong hệ thống', 'purple'],
+        ] as [$value, $label, $hint, $color]): ?>
+        <div class="metric-card <?= e($color) ?>"><div class="metric-value"><?= e(number_format((int)$value, 0, ',', '.')) ?></div><div class="metric-label"><?= e($label) ?></div><div class="metric-hint"><?= e($hint) ?></div></div>
+        <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
     <nav class="ui-tabs" aria-label="Chức năng quản trị">
         <a href="<?= e(url('admin/')) ?>"<?= $activity ? '' : ' class="is-active" aria-current="page"' ?>>Quản lý tài khoản người dùng</a>
         <a href="<?= e(url('admin/?muc=hoat-dong')) ?>"<?= $activity ? ' class="is-active" aria-current="page"' : '' ?>>Theo dõi hoạt động hệ thống</a>

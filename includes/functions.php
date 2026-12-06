@@ -60,7 +60,7 @@ function render_module(string $key): void {
     $module = $modules[$key];
     $isStudent = has_role($user, ['HOC_SINH']);
     $studentId = $isStudent ? (string)($user['maThiSinh'] ?? '') : null;
-    $studentDashboard = null; $gradingDashboard = null; $admissionNotices = null;
+    $studentDashboard = null; $gradingDashboard = null; $roleDashboard = null; $admissionNotices = null;
     $admissionSearch = is_string($_GET['q'] ?? null) ? mb_substr(trim($_GET['q']), 0, 120) : '';
     require_once dirname(__DIR__) . '/services/live_data.php';
     $module['rows'] = []; // Never retain illustrative rows after a database failure.
@@ -79,6 +79,16 @@ function render_module(string $key): void {
         $module['eyebrow'] = 'Tổng quan Hội đồng chấm thi';
         $module['desc'] = 'Theo dõi tiến độ chấm, trạng thái công bố và các lần điều chỉnh điểm.';
     }
+    elseif ($key === 'admin' && in_array((string)($user['vaiTro'] ?? ''), ['BAN_TUYEN_SINH', 'HD_TUYEN_SINH', 'HD_COI_THI', 'HD_RA_DE', 'CAT_PHACH', 'HD_PHUC_KHAO', 'GVCN'], true)) {
+        require_once dirname(__DIR__) . '/services/role_dashboard_service.php';
+        $roleDashboard = role_dashboard($user);
+        $live = $roleDashboard !== null;
+        if ($roleDashboard) {
+            $module['title'] = $roleDashboard['title'];
+            $module['eyebrow'] = $roleDashboard['eyebrow'];
+            $module['desc'] = $roleDashboard['desc'];
+        }
+    }
     elseif ($isStudent && $key === 'admission-info') {
         $admissionNotices = live_student_admission_info($admissionSearch);
         $live = $admissionNotices !== null;
@@ -94,7 +104,8 @@ function render_module(string $key): void {
     $page_title = $module['title']; $layout = 'dashboard'; $active = $key;
     $moduleTemplate = $isStudent && $key === 'admin' ? 'student_dashboard.php'
         : ($key === 'admin' && has_role($user, ['HD_CHAM_THI']) ? 'grading_dashboard.php'
-        : ($isStudent && $key === 'admission-info' ? 'student_admission_info.php' : 'module_page.php'));
+        : ($key === 'admin' && $roleDashboard !== null ? 'role_dashboard.php'
+        : ($isStudent && $key === 'admission-info' ? 'student_admission_info.php' : 'module_page.php')));
     require __DIR__ . '/header.php';
     require __DIR__ . '/' . $moduleTemplate;
     require __DIR__ . '/footer.php';
