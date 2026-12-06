@@ -33967,11 +33967,11 @@ CREATE TABLE `ThongTinTuyenSinh` (
 --
 
 INSERT INTO `ThongTinTuyenSinh` (`maThongTin`, `chiTieuTuyenSinh`, `heDaoTao`, `phuongThucTuyenSinh`, `hocPhi`, `noiDungChiTiet`, `trangThaiCongBo`, `maTruongTHPT`, `maDot`) VALUES
-('TT_THPT_1', 320, 'Công lập', 'Thi tuyển', 0.00, 'Chỉ tiêu mô phỏng cho demo.', 'Đã công bố', 'THPT_1', 'DOT2026'),
-('TT_THPT_2', 335, 'Công lập', 'Thi tuyển', 0.00, 'Chỉ tiêu mô phỏng cho demo.', 'Đã công bố', 'THPT_2', 'DOT2026'),
-('TT_THPT_3', 350, 'Công lập', 'Thi tuyển', 0.00, 'Chỉ tiêu mô phỏng cho demo.', 'Đã công bố', 'THPT_3', 'DOT2026'),
-('TT_THPT_4', 365, 'Công lập', 'Thi tuyển', 0.00, 'Chỉ tiêu mô phỏng cho demo.', 'Đã công bố', 'THPT_4', 'DOT2026'),
-('TT_THPT_5', 380, 'Công lập', 'Thi tuyển', 0.00, 'Chỉ tiêu mô phỏng cho demo.', 'Đã công bố', 'THPT_5', 'DOT2026');
+('TT_THPT_1', 320, 'Công lập', 'Thi tuyển', 0.00, 'Tuyển sinh lớp 10 hệ công lập, thi tuyển 3 môn Ngữ văn, Toán, Ngoại ngữ. Xét tuyển theo điểm từ cao xuống thấp đến khi đủ chỉ tiêu; học phí theo quy định đối với trường THPT công lập.', 'Đã công bố', 'THPT_1', 'DOT2026'),
+('TT_THPT_2', 335, 'Công lập', 'Thi tuyển', 0.00, 'Tuyển sinh lớp 10 hệ công lập, thi tuyển 3 môn Ngữ văn, Toán, Ngoại ngữ. Xét tuyển theo điểm từ cao xuống thấp đến khi đủ chỉ tiêu; học phí theo quy định đối với trường THPT công lập.', 'Đã công bố', 'THPT_2', 'DOT2026'),
+('TT_THPT_3', 350, 'Công lập', 'Thi tuyển', 0.00, 'Tuyển sinh lớp 10 hệ công lập, thi tuyển 3 môn Ngữ văn, Toán, Ngoại ngữ. Xét tuyển theo điểm từ cao xuống thấp đến khi đủ chỉ tiêu; học phí theo quy định đối với trường THPT công lập.', 'Đã công bố', 'THPT_3', 'DOT2026'),
+('TT_THPT_4', 365, 'Công lập', 'Thi tuyển', 0.00, 'Tuyển sinh lớp 10 hệ công lập, thi tuyển 3 môn Ngữ văn, Toán, Ngoại ngữ. Xét tuyển theo điểm từ cao xuống thấp đến khi đủ chỉ tiêu; học phí theo quy định đối với trường THPT công lập.', 'Đã công bố', 'THPT_4', 'DOT2026'),
+('TT_THPT_5', 380, 'Công lập', 'Thi tuyển', 0.00, 'Tuyển sinh lớp 10 hệ công lập, thi tuyển 3 môn Ngữ văn, Toán, Ngoại ngữ. Xét tuyển theo điểm từ cao xuống thấp đến khi đủ chỉ tiêu; học phí theo quy định đối với trường THPT công lập.', 'Đã công bố', 'THPT_5', 'DOT2026');
 
 -- --------------------------------------------------------
 

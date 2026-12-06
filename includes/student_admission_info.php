@@ -67,188 +67,135 @@ if (is_array($admissionNotices)) {
         $visibleQuota += (int)($row['chiTieuTuyenSinh'] ?? 0);
     }
 }
-?>
 
-<div class="admission-portal-wrapper" data-admission-container data-active-region="<?= e($filterRegion) ?>">
+// Gộp thông tin tuyển sinh theo trường: mỗi thẻ là một trường, bên trong là các đợt tuyển sinh
+$schoolGroups = [];
+foreach (($admissionNotices ?? []) as $row) {
+    $code = (string)($row['maTruongTHPT'] ?? '');
+    $schoolGroups[$code] ??= ['info' => $row, 'notices' => [], 'quota' => 0];
+    $schoolGroups[$code]['notices'][] = $row;
+    $schoolGroups[$code]['quota'] += (int)($row['chiTieuTuyenSinh'] ?? 0);
+}
+$allSchoolGroups = [];
+foreach (($baseNotices ?? []) as $row) {
+    $code = (string)($row['maTruongTHPT'] ?? '');
+    $allSchoolGroups[$code] ??= ['info' => $row, 'notices' => [], 'quota' => 0];
+    $allSchoolGroups[$code]['notices'][] = $row;
+    $allSchoolGroups[$code]['quota'] += (int)($row['chiTieuTuyenSinh'] ?? 0);
+}
+$visibleCount = count($schoolGroups);
+
+// Trạng thái đợt tuyển sinh theo thời gian đăng ký nguyện vọng của năm tuyển sinh
+$admissionWindows = [];
+try {
+    if (function_exists('live_available') && live_available()) {
+        foreach (db()->query('SELECT namTuyenSinh, MIN(thoiGianBatDau) bd, MAX(thoiGianKetThuc) kt FROM QuyDinhNguyenVong GROUP BY namTuyenSinh') as $w) {
+            $admissionWindows[(int)$w['namTuyenSinh']] = [$w['bd'], $w['kt']];
+        }
+    }
+} catch (Throwable $e) {
+    error_log('admission windows: ' . $e->getMessage());
+}
+$admissionRoundState = static function (array $notice) use ($admissionWindows): array {
+    $w = $admissionWindows[(int)($notice['namTuyenSinh'] ?? 0)] ?? null;
+    if (!$w) return ['open', 'Đang công bố', null];
+    $now = time(); $bd = strtotime((string)$w[0]); $kt = strtotime((string)$w[1]);
+    $range = date('j/n/Y', $bd) . ' - ' . date('j/n/Y', $kt);
+    if ($now < $bd) return ['soon', 'Sắp mở', $range];
+    if ($now > $kt) return ['closed', 'Đã kết thúc', $range];
+    return ['open', 'Đang mở', $range];
+};
+$admissionFeeText = static fn(float $fee): string => $fee > 0 ? number_format($fee, 0, ',', '.') . ' đồng' : 'Theo quy định công lập';
+$hasAdvancedFilter = $filterRegion !== 'all' || $filterEducation !== 'all' || $filterMethod !== 'all';
+$schoolIcon = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 3 1 9l11 6 9-4.9V17h2V9L12 3Zm-7 9.2v4L12 20l7-3.8v-4L12 16l-7-3.8Z"/></svg>';
+?>
+<div class="admission-portal-wrapper adm" data-admission-container data-active-region="<?= e($filterRegion) ?>">
   <?php if (!$onHome): ?>
   <nav class="public-breadcrumb" aria-label="Đường dẫn">
     <a href="<?= e(url()) ?>">Trang chủ</a>
     <span aria-hidden="true">/</span>
     <span aria-current="page">Xem thông tin tuyển sinh lớp 10</span>
   </nav>
-
   <?php endif; ?>
-  <div class="page-head"><?php if ($onHome): ?><h2 id="school-title">Thông tin tuyển sinh lớp 10</h2><?php else: ?><h1>Thông tin tuyển sinh lớp 10</h1><?php endif; ?></div>
 
   <?php if ($baseNotices === null): ?>
     <p role="status">Tạm thời không tải được thông tin tuyển sinh. Vui lòng thử lại sau.</p>
   <?php elseif (!$hasAnyAdmissionData): ?>
-    <!-- ====================================================================
-         EXCEPTION FLOW 2.1: Chưa có thông tin tuyển sinh / Chưa tới kỳ công bố
-         1. Thông báo “Chưa có thông tin tuyển sinh”.
-         2. Kết thúc Use Case.
-         ==================================================================== -->
+    <!-- EXCEPTION FLOW 2.1: Chưa có thông tin tuyển sinh -->
     <section class="admission-exception-panel admission-exception-empty" role="alert" aria-labelledby="empty-admission-title">
       <div class="exception-icon" aria-hidden="true">📢</div>
       <div class="exception-content">
         <h2 id="empty-admission-title">Chưa có thông tin tuyển sinh</h2>
-        <p>
-          Hiện tại hệ thống chưa tới kỳ công bố thông tin tuyển sinh vào lớp 10 cho năm học này hoặc thông tin chưa được công bố chính thức.
-        </p>
-        <p class="exception-hint">
-          Thông tin chi tiết về chỉ tiêu tuyển sinh từng trường THPT, phương thức tuyển sinh và mức học phí sẽ được Ban Tuyển sinh công bố theo đúng kế hoạch của Sở Giáo dục và Đào tạo. Học sinh và phụ huynh vui lòng theo dõi các thông báo tiếp theo.
-        </p>
+        <p>Hiện tại hệ thống chưa tới kỳ công bố thông tin tuyển sinh vào lớp 10 cho năm học này hoặc thông tin chưa được công bố chính thức.</p>
         <div class="exception-actions">
           <a class="btn btn-primary" href="<?= e(url()) ?>">← Quay lại Trang chủ</a>
-          <a class="btn btn-outline" href="<?= e(url('admission-info/huong-dan.php')) ?>">Xem quy trình & hướng dẫn</a>
+          <a class="btn btn-outline" href="<?= e(url('admission-info/huong-dan.php')) ?>">Xem quy trình &amp; hướng dẫn</a>
         </div>
       </div>
     </section>
   <?php else: ?>
 
-    <!-- ====================================================================
-         ALTERNATIVE FLOW 3.1: Tìm kiếm thông tin nhanh
-         1. Nhập từ khóa cần tìm vào thanh tìm kiếm (tên trường, mã trường, quận/huyện)
-         2. Hệ thống lọc và hiển thị danh sách các kết quả khớp với từ khóa
-         ==================================================================== -->
-    <section class="admission-search-bar" aria-label="Tìm kiếm thông tin tuyển sinh nhanh">
-      <form method="get" action="<?= e(url($admissionPath)) ?>">
+    <!-- ALTERNATIVE FLOW 3.1: Tìm kiếm nhanh + lọc nâng cao -->
+    <section class="adm-search" aria-label="Tìm trường tuyển sinh">
+      <div class="adm-search-head">
+        <span class="adm-search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2Zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z"/></svg></span>
+        <?php if ($onHome): ?><h2 id="school-title">Tìm trường tuyển sinh</h2><?php else: ?><h1>Tìm trường tuyển sinh</h1><?php endif; ?>
+        <button type="button" class="adm-filter-toggle" aria-expanded="<?= $hasAdvancedFilter ? 'true' : 'false' ?>" aria-controls="adm-advanced" data-adm-filter-toggle>
+          <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M3 4h18l-7 8.5V19l-4 2v-8.5L3 4Z"/></svg> Lọc nâng cao
+        </button>
+      </div>
+      <form method="get" action="<?= e(url($admissionPath)) ?>" class="adm-search-form">
         <?php if ($filterRegion !== 'all'): ?><input type="hidden" name="khu_vuc" value="<?= e($filterRegion) ?>"><?php endif; ?>
         <?php if ($filterEducation !== 'all'): ?><input type="hidden" name="he_dao_tao" value="<?= e($filterEducation) ?>"><?php endif; ?>
         <?php if ($filterMethod !== 'all'): ?><input type="hidden" name="phuong_thuc" value="<?= e($filterMethod) ?>"><?php endif; ?>
-        <?php if ($viewMode !== 'grid'): ?><input type="hidden" name="view" value="<?= e($viewMode) ?>"><?php endif; ?>
-
-        <div class="search-row">
-          <div class="search-input-wrap">
-            <span class="search-icon" aria-hidden="true">⌕</span>
-            <input type="search"
-                   id="admission-search-input"
-                   name="q"
-                   value="<?= e($admissionSearch) ?>"
-                   placeholder="Tìm kiếm nhanh: nhập tên trường, mã trường (vd: THPT_1), quận/huyện (vd: Quận 1, Gò Vấp)..."
-                   aria-label="Tìm kiếm thông tin tuyển sinh nhanh"
-                   data-admission-live-search
-                   autocomplete="off">
-            <?php if ($admissionSearch !== ''): ?>
-              <button type="button" class="clear-search-btn" data-reset-search-btn aria-label="Xóa từ khóa">×</button>
-            <?php endif; ?>
-          </div>
-          <button type="submit" class="btn btn-primary">Tìm kiếm</button>
-          <?php if ($admissionSearch !== '' || $filterRegion !== 'all' || $filterSchool !== 'all'): ?>
-            <a href="<?= e(url($admissionPath)) ?>" class="btn btn-outline">Xem tất cả</a>
-          <?php endif; ?>
-        </div>
+        <label class="adm-search-input">
+          <span class="visually-hidden">Nhập tên trường cần tìm</span>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2Zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z"/></svg>
+          <input type="search" id="admission-search-input" name="q" value="<?= e($admissionSearch) ?>"
+                 placeholder="Nhập tên trường, mã trường hoặc quận/huyện cần tìm..." data-admission-live-search autocomplete="off">
+        </label>
       </form>
-    </section>
-
-    <!-- ====================================================================
-         BASIC FLOW - BƯỚC 3: Chọn loại thông tin trường THPT hoặc khu vực cần xem
-         Thanh Tabs lọc theo Khu vực & Dropdowns lọc chi tiết
-         ==================================================================== -->
-    <section class="admission-filter-section" aria-label="Bộ lọc thông tin trường THPT và khu vực">
-      <!-- Tabs chọn Khu vực -->
-      <div class="admission-region-tabs" role="tablist" aria-label="Lọc theo khu vực tuyển sinh">
-        <a href="<?= e(url($admissionPath, array_filter(['q' => $admissionSearch ?: null, 'view' => $viewMode !== 'grid' ? $viewMode : null]))) ?>"
-           class="region-chip<?= $filterRegion === 'all' ? ' active' : '' ?>"
-           data-region-filter-btn="all"
-           role="tab"
-           aria-pressed="<?= $filterRegion === 'all' ? 'true' : 'false' ?>">
-          Tất cả khu vực (<?= count($distinctSchools) ?> trường)
-        </a>
-        <?php foreach ($distinctRegions as $rCode => $rInfo): ?>
-          <?php
-            $rActive = ($filterRegion === $rCode || $filterRegion === $rInfo['name']);
-            $rUrl = url($admissionPath, array_filter([
-                'khu_vuc' => $rCode,
-                'q' => $admissionSearch ?: null,
-                'view' => $viewMode !== 'grid' ? $viewMode : null,
-            ]));
-          ?>
-          <a href="<?= e($rUrl) ?>"
-             class="region-chip<?= $rActive ? ' active' : '' ?>"
-             data-region-filter-btn="<?= e($rCode) ?>"
-             role="tab"
-             aria-pressed="<?= $rActive ? 'true' : 'false' ?>">
-            <?= e($rInfo['name']) ?> (<?= e($rInfo['districts']) ?>)
-          </a>
-        <?php endforeach; ?>
-      </div>
-
-      <!-- Dropdown lọc chi tiết & Chuyển đổi chế độ xem Grid/Table -->
-      <div class="admission-filter-row">
-        <div class="admission-filter-group">
-          <label for="school-select">Chọn trường THPT:</label>
-          <select id="school-select" data-school-select-filter onchange="location = this.value;">
-            <option value="<?= e(url($admissionPath, array_filter(['khu_vuc' => $filterRegion !== 'all' ? $filterRegion : null, 'q' => $admissionSearch ?: null, 'view' => $viewMode !== 'grid' ? $viewMode : null]))) ?>">-- Tất cả trường THPT --</option>
-            <?php foreach ($distinctSchools as $sCode => $sInfo): ?>
-              <?php
-                $sSelected = ($filterSchool === $sCode);
-                $sUrl = url($admissionPath, array_filter([
-                    'truong' => $sCode,
-                    'khu_vuc' => $filterRegion !== 'all' ? $filterRegion : null,
-                    'q' => $admissionSearch ?: null,
-                    'view' => $viewMode !== 'grid' ? $viewMode : null,
-                ]));
-              ?>
-              <option value="<?= e($sUrl) ?>"<?= $sSelected ? ' selected' : '' ?>>
-                <?= e($sInfo['name']) ?> (<?= e($sCode) ?>)
-              </option>
-            <?php endforeach; ?>
-          </select>
+      <div class="adm-advanced" id="adm-advanced"<?= $hasAdvancedFilter ? '' : ' hidden' ?>>
+        <div class="adm-advanced-group" role="group" aria-label="Lọc theo khu vực tuyển sinh">
+          <span class="adm-advanced-label">Khu vực</span>
+          <a href="<?= e(url($admissionPath, array_filter(['q' => $admissionSearch ?: null]))) ?>" class="region-chip<?= $filterRegion === 'all' ? ' active' : '' ?>" data-region-filter-btn="all" aria-pressed="<?= $filterRegion === 'all' ? 'true' : 'false' ?>">Tất cả</a>
+          <?php foreach ($distinctRegions as $rCode => $rInfo): $rActive = ($filterRegion === $rCode || $filterRegion === $rInfo['name']); ?>
+            <a href="<?= e(url($admissionPath, array_filter(['khu_vuc' => $rCode, 'q' => $admissionSearch ?: null]))) ?>" class="region-chip<?= $rActive ? ' active' : '' ?>" data-region-filter-btn="<?= e($rCode) ?>" aria-pressed="<?= $rActive ? 'true' : 'false' ?>" title="<?= e($rInfo['districts']) ?>"><?= e($rInfo['name']) ?></a>
+          <?php endforeach; ?>
         </div>
-
-        <div class="admission-view-mode" aria-label="Chế độ hiển thị danh mục">
-          <span style="font-size:13px;color:var(--muted);margin-right:6px">Chế độ xem:</span>
-          <a href="<?= e(url($admissionPath, array_filter(['q' => $admissionSearch ?: null, 'khu_vuc' => $filterRegion !== 'all' ? $filterRegion : null, 'truong' => $filterSchool !== 'all' ? $filterSchool : null]))) ?>"
-             class="<?= $viewMode === 'grid' ? 'is-active' : '' ?>"
-             title="Hiển thị dạng thẻ (Card View)" aria-label="Xem dạng thẻ">
-            ▦
-          </a>
-          <a href="<?= e(url($admissionPath, array_filter(['view' => 'table', 'q' => $admissionSearch ?: null, 'khu_vuc' => $filterRegion !== 'all' ? $filterRegion : null, 'truong' => $filterSchool !== 'all' ? $filterSchool : null]))) ?>"
-             class="<?= $viewMode === 'table' ? 'is-active' : '' ?>"
-             title="Hiển thị dạng bảng (Table View)" aria-label="Xem dạng bảng">
-            ▥
-          </a>
-        </div>
+        <form method="get" action="<?= e(url($admissionPath)) ?>" class="adm-advanced-group">
+          <?php if ($admissionSearch !== ''): ?><input type="hidden" name="q" value="<?= e($admissionSearch) ?>"><?php endif; ?>
+          <?php if ($filterRegion !== 'all'): ?><input type="hidden" name="khu_vuc" value="<?= e($filterRegion) ?>"><?php endif; ?>
+          <label>Hệ đào tạo
+            <select name="he_dao_tao" onchange="this.form.submit()">
+              <option value="all">Tất cả</option>
+              <?php foreach ($distinctEducations as $v): ?><option<?= $filterEducation === $v ? ' selected' : '' ?>><?= e($v) ?></option><?php endforeach; ?>
+            </select>
+          </label>
+          <label>Phương thức tuyển sinh
+            <select name="phuong_thuc" onchange="this.form.submit()">
+              <option value="all">Tất cả</option>
+              <?php foreach ($distinctMethods as $v): ?><option<?= $filterMethod === $v ? ' selected' : '' ?>><?= e($v) ?></option><?php endforeach; ?>
+            </select>
+          </label>
+          <noscript><button class="btn btn-primary btn-sm">Lọc</button></noscript>
+          <?php if ($hasAdvancedFilter || $admissionSearch !== ''): ?><a class="adm-reset-link" href="<?= e(url($admissionPath)) ?>">Xóa bộ lọc</a><?php endif; ?>
+        </form>
       </div>
     </section>
 
-    <!-- Kết quả tóm tắt -->
-    <div class="admission-results-summary">
-      <span>
-        Hiển thị <strong data-admission-count><?= $visibleCount ?> trường THPT</strong>
-        với tổng chỉ tiêu <strong data-admission-total-quota><?= number_format($visibleQuota, 0, ',', '.') ?></strong> học sinh.
-      </span>
-      <?php if ($admissionSearch !== ''): ?>
-        <span>Từ khóa tìm kiếm: <strong>«<?= e($admissionSearch) ?>»</strong></span>
-      <?php endif; ?>
+    <div class="adm-summary">
+      <span>Tìm thấy <strong class="adm-count" data-admission-count data-count-format="number"><?= $visibleCount ?></strong> trường</span>
+      <span class="adm-summary-quota">Tổng chỉ tiêu <strong data-admission-total-quota><?= number_format($visibleQuota, 0, ',', '.') ?></strong> học sinh</span>
     </div>
 
-    <!-- ====================================================================
-         EXCEPTION FLOW 3.1: Không tìm thấy kết quả
-         1. Từ khóa học sinh nhập không khớp với bất kỳ trường THPT hoặc danh mục nào
-         2. Hệ thống thông báo "Không tìm thấy thông tin phù hợp với từ khóa"
-         3. Quay lại bước 3.1 để Học sinh nhập lại từ khóa
-         ==================================================================== -->
+    <!-- EXCEPTION FLOW 3.1: Không tìm thấy kết quả -->
     <?php if ($visibleCount === 0): ?>
       <section class="admission-exception-panel admission-exception-notfound" role="alert" aria-labelledby="notfound-title">
         <div class="exception-icon" aria-hidden="true">🔍</div>
         <div class="exception-content">
           <h2 id="notfound-title">Không tìm thấy thông tin phù hợp với từ khóa</h2>
-          <p>
-            Không tìm thấy thông tin trường THPT hoặc danh mục nào phù hợp với từ khóa
-            <strong>«<?= e($admissionSearch) ?>»</strong><?= $filterRegion !== 'all' ? ' trong khu vực đã chọn' : '' ?>.
-          </p>
-          <div class="notfound-suggestions">
-            <strong>Gợi ý tra cứu nhanh cho học sinh:</strong>
-            <ul>
-              <li>Kiểm tra lại chính tả của từ khóa vừa nhập.</li>
-              <li>Thử tìm kiếm với tên trường phổ thông ngắn gọn (ví dụ: <em>Sao Mai</em>, <em>Bình Minh</em>, <em>Hòa An</em>, <em>Ánh Dương</em>, <em>Trần Quốc Khải</em>).</li>
-              <li>Tìm theo mã trường (ví dụ: <em>THPT_1</em>, <em>THPT_2</em>, <em>THPT_3</em>...).</li>
-              <li>Tìm theo quận/huyện (ví dụ: <em>Quận 1</em>, <em>Quận 3</em>, <em>Quận 5</em>, <em>Gò Vấp</em>...).</li>
-              <li>Chọn xem theo từng <strong>Khu vực</strong> ở thanh tab phía trên.</li>
-            </ul>
-          </div>
+          <p>Không tìm thấy trường THPT nào phù hợp với từ khóa <strong>«<?= e($admissionSearch) ?>»</strong><?= $hasAdvancedFilter ? ' và bộ lọc đã chọn' : '' ?>. Hãy kiểm tra chính tả hoặc thử tên trường ngắn gọn, mã trường (THPT_1) hay quận/huyện.</p>
           <div class="exception-actions">
             <button type="button" class="btn btn-primary" data-reset-search-btn>Nhập lại từ khóa</button>
             <a class="btn btn-outline" href="<?= e(url($admissionPath)) ?>">Xem tất cả thông tin tuyển sinh</a>
@@ -256,254 +203,106 @@ if (is_array($admissionNotices)) {
         </div>
       </section>
     <?php endif; ?>
-
-    <!-- Hộp thông báo lỗi không tìm thấy khi live filter bằng JavaScript -->
     <section id="admission-notfound-client" class="admission-exception-panel admission-exception-notfound" role="alert" hidden>
       <div class="exception-icon" aria-hidden="true">🔍</div>
       <div class="exception-content">
         <h2>Không tìm thấy thông tin phù hợp với từ khóa</h2>
-        <p>
-          Không tìm thấy thông tin phù hợp với từ khóa <strong data-search-keyword-display></strong>.
-        </p>
-        <div class="notfound-suggestions">
-          <strong>Gợi ý tra cứu:</strong>
-          <ul>
-            <li>Kiểm tra lại chính tả từ khóa.</li>
-            <li>Thử tìm theo tên trường (vd: Sao Mai, Bình Minh) hoặc mã trường (vd: THPT_1).</li>
-            <li>Nhấn "Nhập lại từ khóa" bên dưới để xóa và thử tìm từ khóa khác.</li>
-          </ul>
-        </div>
+        <p>Không tìm thấy trường THPT nào phù hợp với từ khóa <strong data-search-keyword-display></strong>.</p>
         <div class="exception-actions">
           <button type="button" class="btn btn-primary" data-reset-search-btn>Nhập lại từ khóa</button>
-          <a class="btn btn-outline" href="<?= e(url($admissionPath)) ?>">Xem tất cả thông tin tuyển sinh</a>
         </div>
       </div>
     </section>
 
-    <!-- ====================================================================
-         BASIC FLOW - BƯỚC 2: Hiển thị danh mục thông tin tuyển sinh
-         (chỉ tiêu, trường THPT, hệ đào tạo, phương thức tuyển sinh, học phí)
-         ==================================================================== -->
-    <?php if ($visibleCount > 0 && $viewMode === 'grid'): ?>
-      <!-- Chế độ xem dạng Thẻ (Grid View) -->
-      <section class="admission-grid" data-admission-grid aria-label="Danh mục thông tin tuyển sinh dạng thẻ">
-        <?php foreach ($admissionNotices as $notice): ?>
-          <?php
-            $schoolCode = $notice['maTruongTHPT'] ?? '';
-            $schoolName = $notice['tenTruongTHPT'] ?? '';
-            $regionCode = $notice['maKhuVuc'] ?? '';
-            $regionName = $notice['tenKhuVuc'] ?? '';
-            $districts = $notice['quanHuyen'] ?? '';
-            $quota = (int)($notice['chiTieuTuyenSinh'] ?? 0);
-            $education = $notice['heDaoTao'] ?? 'Công lập';
-            $method = $notice['phuongThucTuyenSinh'] ?? 'Thi tuyển';
-            $fee = (float)($notice['hocPhi'] ?? 0);
-            $dialogId = 'admission-modal-' . preg_replace('/[^a-zA-Z0-9_-]/', '', $schoolCode);
-          ?>
-          <article class="admission-card"
-                   data-admission-item
-                   data-school="<?= e($schoolCode) ?>"
-                   data-region="<?= e($regionCode) ?>"
-                   data-quota="<?= $quota ?>">
-            <div class="admission-card-head">
-              <span class="card-code-tag"><?= e($schoolCode) ?></span>
-              <span class="card-region-tag"><?= e($regionName) ?></span>
-            </div>
-
-            <h2><?= e(school_display_name($schoolName)) ?></h2>
-            <p class="card-district">
-              <span aria-hidden="true">📍</span> <?= e($districts) ?>
-            </p>
-
-            <!-- Chỉ tiêu tuyển sinh nổi bật -->
-            <div class="admission-card-quota">
-              <span class="quota-num"><?= $quota ?></span>
-              <span class="quota-label">Chỉ tiêu tuyển sinh lớp 10</span>
-            </div>
-
-            <!-- Danh mục thông số chính theo đặc tả -->
-            <dl class="admission-card-specs">
-              <div class="admission-spec-item">
-                <dt>Hệ đào tạo</dt>
-                <dd><?= e($education) ?></dd>
+    <!-- BASIC FLOW bước 2–3: danh mục trường THPT dạng thẻ -->
+    <?php if ($visibleCount > 0): ?>
+      <section class="adm-grid" data-admission-grid aria-label="Danh sách trường tuyển sinh">
+        <?php foreach ($schoolGroups as $schoolCode => $g):
+          $info = $g['info'];
+          $dialogId = 'admission-modal-' . preg_replace('/[^a-zA-Z0-9_-]/', '', (string)$schoolCode);
+          $rounds = count($g['notices']);
+          $openRounds = count(array_filter($g['notices'], fn($n) => $admissionRoundState($n)[0] === 'open'));
+        ?>
+          <article class="adm-card" data-admission-item data-school="<?= e($schoolCode) ?>" data-region="<?= e($info['maKhuVuc'] ?? '') ?>" data-quota="<?= (int)$g['quota'] ?>">
+            <div class="adm-card-top">
+              <span class="adm-card-icon" aria-hidden="true"><?= $schoolIcon ?></span>
+              <div class="adm-card-title">
+                <div class="adm-card-badges">
+                  <span class="adm-type">THPT</span>
+                  <span class="adm-rounds<?= $openRounds ? ' is-open' : '' ?>"><?= $openRounds ? $openRounds . ' đợt mở' : $rounds . ' đợt tuyển sinh' ?></span>
+                </div>
+                <h2>
+                  <button type="button" class="adm-card-link" data-student-dialog-open="<?= e($dialogId) ?>" aria-haspopup="dialog" aria-controls="<?= e($dialogId) ?>"><?= e(school_display_name($info['tenTruongTHPT'] ?? '')) ?></button>
+                </h2>
               </div>
-              <div class="admission-spec-item">
-                <dt>Phương thức tuyển sinh</dt>
-                <dd><?= e($method) ?></dd>
-              </div>
-              <div class="admission-spec-item">
-                <dt>Học phí theo thông tin công bố</dt>
-                <dd><?= $fee > 0 ? e(number_format($fee, 0, ',', '.')) . ' đồng' : 'Theo quy định công lập' ?></dd>
-              </div>
-              <div class="admission-spec-item">
-                <dt>Đợt tuyển sinh</dt>
-                <dd><?= e($notice['tenDot'] ?? 'Tuyển sinh 10') ?></dd>
-              </div>
-            </dl>
-
-            <!-- Xem trước nội dung -->
-            <div class="admission-card-preview">
-              <p><?= e(mb_strimwidth(strip_tags((string)($notice['noiDungChiTiet'] ?? '')), 0, 140, '…')) ?></p>
             </div>
-
-            <!-- Basic Flow Bước 3, 4: Chọn xem chi tiết -->
-            <div class="admission-card-footer">
-              <button type="button"
-                      class="btn btn-outline"
-                      data-student-dialog-open="<?= e($dialogId) ?>"
-                      aria-haspopup="dialog"
-                      aria-controls="<?= e($dialogId) ?>">
-                Xem chi tiết thông tin tuyển sinh →
-              </button>
-            </div>
+            <p class="adm-card-addr"><span class="adm-dot" aria-hidden="true"></span><?= e(trim(($info['tenKhuVuc'] ?? '') . ' · ' . ($info['quanHuyen'] ?? ''), ' ·')) ?></p>
+            <div class="adm-card-more"><div>
+              <dl class="adm-card-facts">
+                <div><dt>Hệ đào tạo</dt><dd><?= e($info['heDaoTao'] ?? 'Công lập') ?></dd></div>
+                <div class="is-accent"><dt>Tổng chỉ tiêu</dt><dd><?= number_format((int)$g['quota'], 0, ',', '.') ?></dd></div>
+              </dl>
+              <div class="adm-card-foot">
+                <span><?= e($schoolCode) ?></span>
+                <span class="adm-card-cta" aria-hidden="true">Xem đợt tuyển sinh →</span>
+              </div>
+            </div></div>
           </article>
         <?php endforeach; ?>
       </section>
     <?php endif; ?>
 
-    <?php if ($visibleCount > 0 && $viewMode === 'table'): ?>
-      <!-- Chế độ xem dạng Bảng (Table View) -->
-      <section class="admission-table-container table-scroll" data-admission-table-wrap aria-label="Bảng danh mục thông tin tuyển sinh">
-        <table class="admission-table">
-          <thead>
-            <tr>
-              <th scope="col">Mã trường</th>
-              <th scope="col">Tên trường THPT</th>
-              <th scope="col">Khu vực / Địa bàn</th>
-              <th scope="col">Chỉ tiêu</th>
-              <th scope="col">Hệ đào tạo</th>
-              <th scope="col">Phương thức tuyển sinh</th>
-              <th scope="col">Học phí</th>
-              <th scope="col" style="text-align:center">Nội dung chi tiết</th>
-            </tr>
-          </thead>
-          <tbody>
-            <?php foreach ($admissionNotices as $notice): ?>
-              <?php
-                $schoolCode = $notice['maTruongTHPT'] ?? '';
-                $schoolName = $notice['tenTruongTHPT'] ?? '';
-                $regionCode = $notice['maKhuVuc'] ?? '';
-                $regionName = $notice['tenKhuVuc'] ?? '';
-                $districts = $notice['quanHuyen'] ?? '';
-                $quota = (int)($notice['chiTieuTuyenSinh'] ?? 0);
-                $education = $notice['heDaoTao'] ?? 'Công lập';
-                $method = $notice['phuongThucTuyenSinh'] ?? 'Thi tuyển';
-                $fee = (float)($notice['hocPhi'] ?? 0);
-                $dialogId = 'admission-modal-' . preg_replace('/[^a-zA-Z0-9_-]/', '', $schoolCode);
-              ?>
-              <tr data-admission-item
-                  data-school="<?= e($schoolCode) ?>"
-                  data-region="<?= e($regionCode) ?>"
-                  data-quota="<?= $quota ?>">
-                <td><span class="code-tag"><?= e($schoolCode) ?></span></td>
-                <th scope="row"><strong><?= e(school_display_name($schoolName)) ?></strong></th>
-                <td><?= e($regionName) ?><br><small style="color:var(--muted)"><?= e($districts) ?></small></td>
-                <td><span class="quota-highlight"><?= $quota ?></span> <small>học sinh</small></td>
-                <td><?= e($education) ?></td>
-                <td><?= e($method) ?></td>
-                <td><?= $fee > 0 ? e(number_format($fee, 0, ',', '.')) . ' đ' : 'Theo quy định' ?></td>
-                <td style="text-align:center">
-                  <button type="button"
-                          class="btn btn-soft btn-sm"
-                          data-student-dialog-open="<?= e($dialogId) ?>"
-                          aria-label="Xem chi tiết tuyển sinh <?= e($schoolName) ?>">
-                    Xem chi tiết
-                  </button>
-                </td>
-              </tr>
-            <?php endforeach; ?>
-          </tbody>
-        </table>
-      </section>
-    <?php endif; ?>
-
-    <!-- ====================================================================
-         BASIC FLOW - BƯỚC 4 & 5: Truy xuất và hiển thị nội dung chi tiết
-         Hộp thoại Modal chi tiết cho từng trường THPT đã chọn
-         ==================================================================== -->
-    <?php foreach ($baseNotices as $notice): ?>
-      <?php
-        $schoolCode = $notice['maTruongTHPT'] ?? '';
-        $schoolName = $notice['tenTruongTHPT'] ?? '';
-        $regionName = $notice['tenKhuVuc'] ?? '';
-        $districts = $notice['quanHuyen'] ?? '';
-        $quota = (int)($notice['chiTieuTuyenSinh'] ?? 0);
-        $education = $notice['heDaoTao'] ?? 'Công lập';
-        $method = $notice['phuongThucTuyenSinh'] ?? 'Thi tuyển';
-        $fee = (float)($notice['hocPhi'] ?? 0);
-        $dialogId = 'admission-modal-' . preg_replace('/[^a-zA-Z0-9_-]/', '', $schoolCode);
-      ?>
-      <dialog id="<?= e($dialogId) ?>" class="student-dialog student-admission-modal" aria-labelledby="<?= e($dialogId) ?>-title">
-        <header class="admission-modal-header">
+    <!-- BASIC FLOW bước 4–5: hộp thoại chi tiết trường và danh sách đợt tuyển sinh -->
+    <?php foreach ($allSchoolGroups as $schoolCode => $g):
+      $info = $g['info'];
+      $dialogId = 'admission-modal-' . preg_replace('/[^a-zA-Z0-9_-]/', '', (string)$schoolCode);
+    ?>
+      <dialog id="<?= e($dialogId) ?>" class="student-dialog adm-modal" aria-labelledby="<?= e($dialogId) ?>-title">
+        <header class="adm-modal-head">
+          <span class="adm-card-icon is-lg" aria-hidden="true"><?= $schoolIcon ?></span>
           <div>
-            <span class="section-overline">THÔNG TIN TUYỂN SINH CHI TIẾT</span>
-            <h2 id="<?= e($dialogId) ?>-title"><?= e(school_display_name($schoolName)) ?></h2>
-            <div class="admission-modal-meta">
-              <span class="meta-pill">Mã trường: <?= e($schoolCode) ?></span>
-              <span class="meta-pill"><?= e($regionName) ?> · <?= e($districts) ?></span>
-              <span class="meta-tag">Đã công bố chính thức</span>
-            </div>
+            <span class="adm-type">THPT</span>
+            <h2 id="<?= e($dialogId) ?>-title"><?= e(school_display_name($info['tenTruongTHPT'] ?? '')) ?></h2>
           </div>
-          <button type="button"
-                  data-student-dialog-close
-                  aria-label="Đóng thông tin chi tiết <?= e($schoolName) ?>"
-                  class="dialog-close-btn"
-                  autofocus>×</button>
+          <button type="button" class="adm-modal-close" data-student-dialog-close aria-label="Đóng thông tin chi tiết <?= e($info['tenTruongTHPT'] ?? '') ?>" autofocus>×</button>
         </header>
+        <p class="adm-modal-addr"><?= e(trim(($info['tenKhuVuc'] ?? '') . ' · ' . ($info['quanHuyen'] ?? ''), ' ·')) ?></p>
+        <dl class="adm-modal-facts">
+          <div><dt>Mã trường</dt><dd><?= e($schoolCode) ?></dd></div>
+          <div><dt>Khu vực tuyển sinh</dt><dd><?= e($info['tenKhuVuc'] ?? '') ?></dd></div>
+          <div><dt>Tổng chỉ tiêu</dt><dd><?= number_format((int)$g['quota'], 0, ',', '.') ?> học sinh</dd></div>
+        </dl>
 
-        <!-- 4 chỉ số chính -->
-        <div class="admission-modal-stat-grid">
-          <div class="admission-modal-stat-box">
-            <div class="box-label">Chỉ tiêu tuyển sinh</div>
-            <div class="box-value"><?= $quota ?></div>
-            <div class="box-unit">học sinh lớp 10</div>
-          </div>
-          <div class="admission-modal-stat-box">
-            <div class="box-label">Hệ đào tạo</div>
-            <div class="box-value" style="font-size:16px"><?= e($education) ?></div>
-            <div class="box-unit">theo khung chuẩn</div>
-          </div>
-          <div class="admission-modal-stat-box">
-            <div class="box-label">Phương thức</div>
-            <div class="box-value" style="font-size:16px"><?= e($method) ?></div>
-            <div class="box-unit">3 môn thi tuyển</div>
-          </div>
-          <div class="admission-modal-stat-box">
-            <div class="box-label">Học phí</div>
-            <div class="box-value" style="font-size:16px"><?= $fee > 0 ? e(number_format($fee, 0, ',', '.')) . ' đ' : 'Quy định NN' ?></div>
-            <div class="box-unit">áp dụng công lập</div>
-          </div>
+        <div class="adm-rounds-head">
+          <h3><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M7 2h2v2h6V2h2v2h3v18H4V4h3V2Zm11 8H6v10h12V10Z"/></svg> Danh sách đợt tuyển sinh</h3>
+          <span class="adm-rounds-count"><?= count($g['notices']) ?> đợt</span>
         </div>
+        <?php foreach ($g['notices'] as $n): [$stKey, $stText, $stRange] = $admissionRoundState($n); ?>
+          <article class="adm-round is-<?= e($stKey) ?>">
+            <div class="adm-round-top">
+              <h4><?= e($n['tenDot'] ?? 'Tuyển sinh lớp 10') ?> <span class="adm-type">Lớp 10</span></h4>
+              <span class="adm-round-state"><?= e($stText) ?></span>
+            </div>
+            <ul class="adm-round-meta">
+              <?php if ($stRange): ?><li title="Thời gian đăng ký nguyện vọng">📅 <?= e($stRange) ?></li><?php endif; ?>
+              <li>📝 <?= e($n['phuongThucTuyenSinh'] ?? 'Thi tuyển') ?></li>
+              <li class="adm-round-quota">👥 <strong><?= (int)($n['chiTieuTuyenSinh'] ?? 0) ?></strong> HS</li>
+            </ul>
+            <dl class="adm-round-specs">
+              <div><dt>Hệ đào tạo</dt><dd><?= e($n['heDaoTao'] ?? 'Công lập') ?></dd></div>
+              <div><dt>Phương thức tuyển sinh</dt><dd><?= e($n['phuongThucTuyenSinh'] ?? 'Thi tuyển') ?></dd></div>
+              <div><dt>Học phí theo thông tin công bố</dt><dd><?= e($admissionFeeText((float)($n['hocPhi'] ?? 0))) ?></dd></div>
+            </dl>
+            <details class="adm-round-detail"<?= count($g['notices']) === 1 ? ' open' : '' ?>>
+              <summary>Nội dung tuyển sinh chi tiết</summary>
+              <div><?= nl2br(e((string)($n['noiDungChiTiet'] ?? 'Chưa có nội dung chi tiết.'))) ?></div>
+            </details>
+          </article>
+        <?php endforeach; ?>
 
-        <!-- Khối nội dung chi tiết tuyển sinh -->
-        <section class="admission-modal-section">
-          <h3><span aria-hidden="true">📄</span> Kế hoạch & Nội dung tuyển sinh chi tiết</h3>
-          <div class="detail-content">
-            <?= nl2br(e((string)($notice['noiDungChiTiet'] ?? 'Chưa có nội dung văn bản chi tiết kèm theo.'))) ?>
-          </div>
-        </section>
-
-        <!-- Thông tin quy chế tuyển sinh tham khảo -->
-        <section class="admission-modal-section">
-          <h3><span aria-hidden="true">ℹ</span> Hướng dẫn đăng ký nguyện vọng</h3>
-          <p style="font-size:14px;color:var(--muted);margin:0 0 10px;line-height:1.6">
-            Học sinh được đăng ký tối đa 3 nguyện vọng vào các trường THPT công lập theo thứ tự ưu tiên (NV1, NV2, NV3). Các nguyện vọng được xét độc lập theo điểm xét tuyển và chỉ tiêu tuyển sinh đã công bố của từng trường.
-          </p>
-        </section>
-
-        <!-- Nút hành động tương tác -->
-        <footer class="admission-modal-footer">
-          <button type="button" class="btn btn-outline" data-student-print>
-            <span aria-hidden="true">🖨</span> In thông tin này
-          </button>
-          <div style="display:flex;gap:10px">
-            <a href="<?= e(url('aspirations/')) ?>" class="btn btn-primary">
-              Đăng ký nguyện vọng →
-            </a>
-            <button type="button" class="btn btn-soft" data-student-dialog-close>
-              Đóng lại
-            </button>
-          </div>
+        <footer class="adm-modal-foot">
+          <button type="button" class="btn btn-outline" data-student-print>🖨 In thông tin</button>
+          <a href="<?= e(url('aspirations/')) ?>" class="btn btn-primary">Đăng ký nguyện vọng →</a>
         </footer>
       </dialog>
     <?php endforeach; ?>

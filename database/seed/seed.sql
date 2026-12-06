@@ -24,11 +24,11 @@ INSERT INTO DotTuyenSinh (maDot, tenDot, namTuyenSinh) VALUES
   ('DOT2026', 'Tuyển sinh lớp 10 năm học 2026-2027', 2026);
 
 INSERT INTO ThongTinTuyenSinh (maThongTin, chiTieuTuyenSinh, heDaoTao, phuongThucTuyenSinh, hocPhi, noiDungChiTiet, trangThaiCongBo, maTruongTHPT, maDot) VALUES
-  ('TT_THPT_1', 2, 'Công lập', 'Thi tuyển', 0, 'Chỉ tiêu mô phỏng cho demo.', 'Đã công bố', 'THPT_1', 'DOT2026'),
-  ('TT_THPT_2', 3, 'Công lập', 'Thi tuyển', 0, 'Chỉ tiêu mô phỏng cho demo.', 'Đã công bố', 'THPT_2', 'DOT2026'),
-  ('TT_THPT_3', 3, 'Công lập', 'Thi tuyển', 0, 'Chỉ tiêu mô phỏng cho demo.', 'Đã công bố', 'THPT_3', 'DOT2026'),
-  ('TT_THPT_4', 4, 'Công lập', 'Thi tuyển', 0, 'Chỉ tiêu mô phỏng cho demo.', 'Đã công bố', 'THPT_4', 'DOT2026'),
-  ('TT_THPT_5', 3, 'Công lập', 'Thi tuyển', 0, 'Chỉ tiêu mô phỏng cho demo.', 'Đã công bố', 'THPT_5', 'DOT2026');
+  ('TT_THPT_1', 2, 'Công lập', 'Thi tuyển', 0, 'Tuyển sinh lớp 10 hệ công lập, thi tuyển 3 môn Ngữ văn, Toán, Ngoại ngữ. Xét tuyển theo điểm từ cao xuống thấp đến khi đủ chỉ tiêu; học phí theo quy định đối với trường THPT công lập.', 'Đã công bố', 'THPT_1', 'DOT2026'),
+  ('TT_THPT_2', 3, 'Công lập', 'Thi tuyển', 0, 'Tuyển sinh lớp 10 hệ công lập, thi tuyển 3 môn Ngữ văn, Toán, Ngoại ngữ. Xét tuyển theo điểm từ cao xuống thấp đến khi đủ chỉ tiêu; học phí theo quy định đối với trường THPT công lập.', 'Đã công bố', 'THPT_2', 'DOT2026'),
+  ('TT_THPT_3', 3, 'Công lập', 'Thi tuyển', 0, 'Tuyển sinh lớp 10 hệ công lập, thi tuyển 3 môn Ngữ văn, Toán, Ngoại ngữ. Xét tuyển theo điểm từ cao xuống thấp đến khi đủ chỉ tiêu; học phí theo quy định đối với trường THPT công lập.', 'Đã công bố', 'THPT_3', 'DOT2026'),
+  ('TT_THPT_4', 4, 'Công lập', 'Thi tuyển', 0, 'Tuyển sinh lớp 10 hệ công lập, thi tuyển 3 môn Ngữ văn, Toán, Ngoại ngữ. Xét tuyển theo điểm từ cao xuống thấp đến khi đủ chỉ tiêu; học phí theo quy định đối với trường THPT công lập.', 'Đã công bố', 'THPT_4', 'DOT2026'),
+  ('TT_THPT_5', 3, 'Công lập', 'Thi tuyển', 0, 'Tuyển sinh lớp 10 hệ công lập, thi tuyển 3 môn Ngữ văn, Toán, Ngoại ngữ. Xét tuyển theo điểm từ cao xuống thấp đến khi đủ chỉ tiêu; học phí theo quy định đối với trường THPT công lập.', 'Đã công bố', 'THPT_5', 'DOT2026');
 
 INSERT INTO KyThi (maKyThi, tenKyThi, thoiGianKetThuc, maDot) VALUES
   ('KT2026', 'Kỳ thi tuyển sinh lớp 10 năm 2026', '2026-06-12 12:00:00', 'DOT2026');

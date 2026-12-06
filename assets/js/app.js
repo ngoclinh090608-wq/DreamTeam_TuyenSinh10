@@ -159,7 +159,7 @@
       });
 
       const countEl = $('[data-admission-count]', admissionContainer);
-      if (countEl) countEl.textContent = `${visibleCount} trường THPT`;
+      if (countEl) countEl.textContent = countEl.dataset.countFormat === 'number' ? String(visibleCount) : `${visibleCount} trường THPT`;
 
       const quotaEl = $('[data-admission-total-quota]', admissionContainer);
       if (quotaEl) quotaEl.textContent = totalQuota.toLocaleString('vi-VN');
@@ -178,6 +178,18 @@
     }
 
     admissionSearchInput?.addEventListener('input', runAdmissionFilter);
+    const admFilterToggle = $('[data-adm-filter-toggle]', admissionContainer);
+    admFilterToggle?.addEventListener('click', () => {
+      const panel = document.getElementById(admFilterToggle.getAttribute('aria-controls'));
+      if (!panel) return;
+      panel.hidden = !panel.hidden;
+      admFilterToggle.setAttribute('aria-expanded', String(!panel.hidden));
+    });
+    $$('[data-admission-item]', admissionContainer).forEach(card => {
+      const opener = card.querySelector('[data-student-dialog-open]');
+      if (!opener || card.tagName !== 'ARTICLE') return;
+      card.addEventListener('click', ev => { if (!ev.target.closest('button,a')) opener.click(); });
+    });
 
     $$('[data-region-filter-btn]').forEach(btn => {
       btn.addEventListener('click', (ev) => {
