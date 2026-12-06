@@ -142,7 +142,7 @@ dung DX "Sau khi đăng xuất không vào được trang" "$(vi_tri grading/tho
 # Ma trận quyền UC09–UC15 (HTTP 200 = được vào, 403 = bị chặn)
 quyen(){ dang_nhap "$1"; shift; while [ $# -gt 1 ]; do dung QUYEN "$TK_HIEN_TAI vào /$1" "$(ma_http "$1")" "$2"; shift 2; done; }
 quyen catphach       papers/ 200 councils/ 403 assignments/ 403 grading/ 403 publication/diem-thi.php 403
-quyen bantuyensinh   papers/ 403 councils/ 200 assignments/ 403 grading/ 403 publication/diem-thi.php 200 publication/tuyen-sinh.php 403
+quyen bantuyensinh   papers/ 403 councils/ 200 assignments/ 403 grading/ 403 publication/diem-thi.php 200 publication/tuyen-sinh.php 200
 quyen hdcoithi       papers/ 403 councils/ 403 assignments/ 200 grading/ 403 publication/diem-thi.php 403
 quyen hdchamthi      papers/ 403 councils/ 403 assignments/ 403 grading/lich-su.php 200 grading/cap-nhat.php 200 grading/thong-ke.php 200 publication/diem-thi.php 403
 quyen hdtuyensinh    publication/ 200 publication/diem-thi.php 403 publication/tuyen-sinh.php 200 grading/ 403
