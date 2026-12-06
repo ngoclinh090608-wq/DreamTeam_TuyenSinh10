@@ -4,7 +4,7 @@
 
 <div class="metric-grid">
  <?php foreach ([
-   [$g['tongBai'],'Tổng số bài thi','Tất cả bài trong kỳ','sky'],
+   [$g['tongBai'],'Tổng số bài thi',(!empty($g['namTuyenSinh']) ? 'Kỳ thi năm ' . (int)$g['namTuyenSinh'] : 'Tất cả bài trong kỳ'),'sky'],
    [$g['daCham'],'Bài đã chấm','Đã có kết quả hợp lệ','mint'],
    [$g['chuaCham'],'Bài chưa chấm','Cần tiếp tục xử lý','orange'],
    [$g['daCongBo'],'Điểm đã công bố',$g['lichSu'].' lần chỉnh sửa','purple'],
@@ -14,7 +14,7 @@
 </div>
 
 <div class="dash-panels grading-dashboard-panels">
- <section class="panel"><div class="panel-heading"><div><h2>Tiến độ chấm theo môn</h2><p>Số bài đã chấm trên tổng số bài của từng kỳ thi và môn thi</p></div></div>
+ <section class="panel"><div class="panel-heading"><div><h2>Tiến độ chấm theo môn</h2><p>Số bài đã chấm trên tổng số bài của từng môn<?= !empty($g['namTuyenSinh']) ? ' · kỳ thi năm ' . (int)$g['namTuyenSinh'] : '' ?></p></div></div>
   <div class="bars"><?php foreach ($g['theoMon'] as $row): $total=(int)$row['tongBai']; $done=(int)$row['daCham']; $pc=$total?(int)round($done/$total*100):0; ?>
    <div><span><strong><?= e($row['tenMonThi']) ?></strong><small><?= e(catalog_display_name($row['tenKyThi'])) ?> · TB <?= $row['diemTrungBinh'] === null ? '—' : e(number_format((float)$row['diemTrungBinh'],2)) ?></small></span><div><i style="width:<?= $pc ?>%"></i></div><strong><?= $done ?>/<?= $total ?></strong></div>
   <?php endforeach; ?><?php if (!$g['theoMon']): ?><p class="muted">Chưa có bài thi để thống kê.</p><?php endif; ?></div>

@@ -112,30 +112,40 @@ function live_stats(): ?array {
 function live_grading_dashboard(): ?array {
     if (!live_available()) return null;
     try {
-        $summary = db()->query("SELECT COUNT(b.maBaiThi) AS tongBai,
+        // Chỉ thống kê kỳ thi của năm tuyển sinh hiện hành (năm mới nhất có kỳ thi), không cộng dồn năm cũ.
+        $nam = live_val('SELECT MAX(d.namTuyenSinh) FROM KyThi kt JOIN DotTuyenSinh d ON d.maDot=kt.maDot');
+        $kyThi = 'SELECT kt.maKyThi FROM KyThi kt JOIN DotTuyenSinh d ON d.maDot=kt.maDot WHERE d.namTuyenSinh=?';
+        $q = static function (string $sql, array $params = []) { $st = db()->prepare($sql); $st->execute($params); return $st; };
+        $summary = $q("SELECT COUNT(b.maBaiThi) AS tongBai,
             SUM(k.maKetQuaChamThi IS NOT NULL AND b.trangThaiCham='Đã chấm') AS daCham,
             SUM(k.maKetQuaChamThi IS NULL OR b.trangThaiCham<>'Đã chấm') AS chuaCham,
             SUM(k.trangThaiCongBo='Đã công bố') AS daCongBo
-            FROM BaiThi b LEFT JOIN KetQuaChamThi k ON k.maBaiThi=b.maBaiThi")->fetch() ?: [];
-        $bySubject = db()->query("SELECT kt.tenKyThi,m.tenMonThi,COUNT(b.maBaiThi) AS tongBai,
+            FROM BaiThi b LEFT JOIN KetQuaChamThi k ON k.maBaiThi=b.maBaiThi
+            WHERE b.maKyThi IN ($kyThi)", [$nam])->fetch() ?: [];
+        $bySubject = $q("SELECT kt.tenKyThi,m.tenMonThi,COUNT(b.maBaiThi) AS tongBai,
             SUM(k.maKetQuaChamThi IS NOT NULL AND b.trangThaiCham='Đã chấm') AS daCham,
             SUM(k.maKetQuaChamThi IS NULL OR b.trangThaiCham<>'Đã chấm') AS chuaCham,
             SUM(k.trangThaiCongBo='Đã công bố') AS daCongBo,
             AVG(k.diemThi) AS diemTrungBinh
             FROM BaiThi b JOIN KyThi kt ON kt.maKyThi=b.maKyThi JOIN MonThi m ON m.maMonThi=b.maMonThi
             LEFT JOIN KetQuaChamThi k ON k.maBaiThi=b.maBaiThi
-            GROUP BY kt.maKyThi,kt.tenKyThi,m.maMonThi,m.tenMonThi ORDER BY kt.maKyThi,m.maMonThi")->fetchAll();
-        $recent = db()->query("SELECT b.soPhach,m.tenMonThi,l.diemTruocChinhSua,l.diemSauChinhSua,
+            WHERE b.maKyThi IN ($kyThi)
+            GROUP BY kt.maKyThi,kt.tenKyThi,m.maMonThi,m.tenMonThi ORDER BY kt.maKyThi,m.maMonThi", [$nam])->fetchAll();
+        $recent = $q("SELECT b.soPhach,m.tenMonThi,l.diemTruocChinhSua,l.diemSauChinhSua,
             l.nguoiThucHien,l.thoiGianChinhSua
             FROM LichSuChinhSuaDiem l JOIN KetQuaChamThi k ON k.maKetQuaChamThi=l.maKetQuaChamThi
             JOIN BaiThi b ON b.maBaiThi=k.maBaiThi JOIN MonThi m ON m.maMonThi=b.maMonThi
-            ORDER BY l.thoiGianChinhSua DESC,l.maLichSu DESC LIMIT 6")->fetchAll();
+            WHERE b.maKyThi IN ($kyThi)
+            ORDER BY l.thoiGianChinhSua DESC,l.maLichSu DESC LIMIT 6", [$nam])->fetchAll();
+        $lichSu = (int)$q("SELECT COUNT(*) FROM LichSuChinhSuaDiem l JOIN KetQuaChamThi k ON k.maKetQuaChamThi=l.maKetQuaChamThi
+            JOIN BaiThi b ON b.maBaiThi=k.maBaiThi WHERE b.maKyThi IN ($kyThi)", [$nam])->fetchColumn();
         return [
+            'namTuyenSinh'=>$nam ? (int)$nam : null,
             'tongBai'=>(int)($summary['tongBai'] ?? 0),
             'daCham'=>(int)($summary['daCham'] ?? 0),
             'chuaCham'=>(int)($summary['chuaCham'] ?? 0),
             'daCongBo'=>(int)($summary['daCongBo'] ?? 0),
-            'lichSu'=>live_val('SELECT COUNT(*) FROM LichSuChinhSuaDiem'),
+            'lichSu'=>$lichSu,
             'theoMon'=>$bySubject,
             'ganDay'=>$recent,
         ];
