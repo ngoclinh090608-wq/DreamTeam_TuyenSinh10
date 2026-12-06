@@ -17,19 +17,13 @@ Bản demo có 11 tài khoản, 380 bài chưa chấm, 1.750 hồ sơ bổ sung,
 
 ## Cập nhật và các file còn giữ
 
-Snapshot hiện tại lấy từ file `tuyensinh10.sql` người dùng cung cấp ngày 02/11/2026. Đã có đủ bảng hồ sơ, dữ liệu hồ sơ bổ sung, người nhập điểm demo, điểm thi/phòng thi theo NV1, cột `lopChuyen` và bảng `XetTuyenLanChay`. Máy cài mới chỉ nhập snapshot này, không cần chạy thêm migration.
+Snapshot hiện tại lấy từ file `tuyensinh10.sql` người dùng cung cấp ngày 02/11/2026. Đã có đủ bảng hồ sơ, dữ liệu hồ sơ bổ sung, người nhập điểm demo, điểm thi/phòng thi theo NV1, cột `lopChuyen`, bảng `XetTuyenLanChay`, cột thời điểm công bố điểm, cột lưu người/thời điểm phê duyệt và công bố danh sách tuyển sinh, cùng toàn bộ view, hàm và thủ tục trong `database/`. Liên kết bài thi với túi bài đã được đối chiếu theo phòng thi và môn thi. Máy cài mới chỉ nhập snapshot này, không cần chạy thêm file nào.
 
-Bốn migration lịch sử cho hồ sơ, điền hồ sơ giả lập, đổi nhãn người nhập điểm và phân lại điểm thi đã được loại khỏi Git vì nội dung đã nằm trong snapshot. Không nhập lại snapshot trên database đang có dữ liệu để cập nhật các phần này; máy cũ cần sao lưu và kiểm tra cấu trúc/dữ liệu trước khi cập nhật có phạm vi.
-
-Hai migration bổ sung lớp chuyên và UC17 cũng đã được gộp trong snapshot, nên không còn lưu ở thư mục migrations. Nếu máy cũ còn thiếu cấu trúc, sao lưu rồi đối chiếu schema; migration cũ vẫn lấy được từ lịch sử Git, không nhập chồng snapshot để cập nhật.
+Không nhập lại snapshot trên database đang có dữ liệu; máy cũ cần sao lưu và kiểm tra cấu trúc/dữ liệu trước khi cập nhật có phạm vi.
 
 ## Kiểm tra
 
-Sau khi nhập snapshot mới, áp dụng [migration thời điểm công bố điểm](../migrations/20261110_publication_timestamp.sql) vào database demo đã chọn. Sau đó kiểm tra liên kết túi bài theo hướng dẫn dưới đây.
-
-`php database/demo/verify.php` kiểm tra chỉ đọc database demo theo host/user/password cấu hình, báo số liệu và liên kết dữ liệu. Không chạy test ghi dữ liệu trên demo đang dùng.
-
-Nếu kiểm tra báo túi bài lệch phòng hoặc môn, chạy `php database/demo/reconcile-paper-bags.php` để xem số liên kết cần sửa. Chạy lại với `--apply` để cập nhật liên kết trên database demo. Lệnh ghi bản sao lưu liên kết cũ vào `storage/` trước khi thay đổi và giữ nguyên mã bài, mã phách, điểm và lịch sử chấm.
+`php database/demo/verify.php` kiểm tra chỉ đọc database demo theo host/user/password cấu hình, báo số liệu và liên kết dữ liệu (14 mục, tất cả phải là `true`). Không chạy test ghi dữ liệu trên demo đang dùng.
 
 SHA-256 của file người dùng cung cấp, trước khi chuẩn hóa tên bảng cho Linux và bỏ `DEFINER` phụ thuộc tài khoản máy xuất:
 

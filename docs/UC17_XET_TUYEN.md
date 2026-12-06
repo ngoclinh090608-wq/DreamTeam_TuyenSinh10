@@ -12,7 +12,7 @@ git switch duy
 git pull --ff-only origin duy
 ```
 
-Snapshot demo hiện hành đã có bảng UC17 và cột lớp chuyên, nên không cần nhập migration khi đã dùng snapshot này. Các migration đã gộp vào snapshot được bỏ khỏi Git. Máy còn thiếu cấu trúc: sao lưu, đối chiếu schema và lấy migration phù hợp từ lịch sử Git nếu cần; không import lại full SQL vào dữ liệu đang dùng.
+Snapshot demo hiện hành đã có bảng UC17, cột lớp chuyên và các cột lưu vết phê duyệt/công bố. Máy còn thiếu cấu trúc: sao lưu và đối chiếu với `database/tables/`; không import lại full SQL vào dữ liệu đang dùng.
 
 Mở `http://localhost/DreamTeam_TuyenSinh10/admission/`. Đăng nhập `hdtuyensinh` với mật khẩu hiện tại; mật khẩu khởi tạo của bộ demo là `12345678`.
 
@@ -32,7 +32,7 @@ Dữ liệu/chỉ tiêu/điểm thay đổi sau xem trước yêu cầu tính l�
 
 Danh sách UC17 tạo ban đầu ở trạng thái chưa phê duyệt/chưa công bố. Ban Tuyển sinh Sở GD&ĐT kiểm tra điều kiện và phê duyệt; hệ thống lưu mã tài khoản, tên hiển thị và thời điểm phê duyệt. Sau đó Hội đồng tuyển sinh công bố; mã tài khoản, tên và thời điểm công bố cũng được lưu. Danh sách cũ chưa có dấu vết người thao tác sẽ hiển thị là chưa ghi nhận, không suy đoán từ tài khoản hoặc thời gian khác.
 
-Với database đã cài, sao lưu trước rồi áp dụng riêng `database/migrations/20261206_admission_approval_audit.sql`. Cài mới lấy các cột từ `database/tables/029_DanhSachKetQuaTuyenSinh.sql`.
+Các cột này có sẵn trong snapshot demo và `database/tables/029_DanhSachKetQuaTuyenSinh.sql`.
 
 Hiện hỗ trợ thi tuyển **hệ thường**, ba môn `TOAN`, `VAN`, `NN`, một kỳ thi trong mỗi đợt. Có nguyện vọng chuyên, nhiều chỉ tiêu/hệ cho cùng trường hoặc nhiều kỳ thi trong cùng đợt sẽ báo lỗi để tránh áp dụng sai công thức. Chưa hỗ trợ điểm học bạ hoặc công thức môn chuyên vì tài liệu/schema chưa đủ cấu hình các quy tắc đó.
 
