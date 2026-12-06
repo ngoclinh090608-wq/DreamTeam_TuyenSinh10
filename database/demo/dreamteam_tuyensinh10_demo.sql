@@ -32165,8 +32165,8 @@ INSERT INTO `TaiKhoan` (`maTaiKhoan`, `tenDangNhap`, `matKhau`, `hoTen`, `vaiTro
 ('TK07', 'hdphuckhao', '$2y$10$m.1I1MF8uLV9orbw6fwRhOJ81f58KqrKIIF/xpGklJ2loInjp9hpy', 'Đỗ Anh Khoa', 'HD_PHUC_KHAO', 'CB11', NULL, 'Hoạt động', 0, NULL, NULL, '2026-10-31 15:28:18'),
 ('TK08', 'hdrade', '$2y$10$m.1I1MF8uLV9orbw6fwRhOJ81f58KqrKIIF/xpGklJ2loInjp9hpy', 'Lê Minh Tuấn', 'HD_RA_DE', 'CB01', NULL, 'Hoạt động', 0, NULL, '2026-10-31 16:22:25', '2026-10-31 15:28:18'),
 ('TK09', 'gvcn', '$2y$10$m.1I1MF8uLV9orbw6fwRhOJ81f58KqrKIIF/xpGklJ2loInjp9hpy', 'Giáo viên chủ nhiệm lớp 9', 'GVCN', NULL, NULL, 'Hoạt động', 0, NULL, NULL, '2026-10-31 15:28:18'),
-('TK10', 'SBD0001', '$2y$10$m.1I1MF8uLV9orbw6fwRhOJ81f58KqrKIIF/xpGklJ2loInjp9hpy', 'Lý Tường Mai', 'HOC_SINH', NULL, 'TSD000001', 'Hoạt động', 0, NULL, '2026-11-01 23:35:53', '2026-10-31 15:28:18'),
-('TK11', 'SBD0002', '$2y$10$m.1I1MF8uLV9orbw6fwRhOJ81f58KqrKIIF/xpGklJ2loInjp9hpy', 'Phạm Thanh Thư', 'HOC_SINH', NULL, 'TSD000002', 'Hoạt động', 0, NULL, '2026-11-01 17:15:01', '2026-10-31 15:28:18');
+('TK10', 'SBD600001', '$2y$10$m.1I1MF8uLV9orbw6fwRhOJ81f58KqrKIIF/xpGklJ2loInjp9hpy', 'Lý Tường Mai', 'HOC_SINH', NULL, 'TSD000001', 'Hoạt động', 0, NULL, '2026-11-01 23:35:53', '2026-10-31 15:28:18'),
+('TK11', 'SBD600002', '$2y$10$m.1I1MF8uLV9orbw6fwRhOJ81f58KqrKIIF/xpGklJ2loInjp9hpy', 'Phạm Thanh Thư', 'HOC_SINH', NULL, 'TSD000002', 'Hoạt động', 0, NULL, '2026-11-01 17:15:01', '2026-10-31 15:28:18');
 
 -- --------------------------------------------------------
 
