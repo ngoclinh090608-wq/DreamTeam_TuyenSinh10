@@ -223,6 +223,39 @@ function thongKeKetQuaChamThi(string $maKyThi, string $maMonThi): array {
     return $tk;
 }
 
+/**
+ * Phân bố điểm của các bài đã chấm thành 5 khoảng đều nhau trên thang điểm của môn
+ * (thang 10: 0–<2, 2–<4, 4–<6, 6–<8, 8–10). Điểm bằng thang điểm thuộc khoảng cuối.
+ */
+function phanBoDiemChamThi(string $maKyThi, string $maMonThi, float $thangDiem, int $soKhoang = 5): array {
+    if ($thangDiem <= 0) $thangDiem = 10.0;
+    $buoc = $thangDiem / $soKhoang;
+    $st = db()->prepare(
+        'SELECT LEAST(FLOOR(k.diemThi / ?), ?) AS khoang, COUNT(*) AS soBai
+         FROM BaiThi b JOIN KetQuaChamThi k ON k.maBaiThi = b.maBaiThi
+         WHERE b.maKyThi = ? AND b.maMonThi = ? AND k.diemThi IS NOT NULL
+         GROUP BY khoang'
+    );
+    $st->execute([$buoc, $soKhoang - 1, $maKyThi, $maMonThi]);
+    $dem = array_fill(0, $soKhoang, 0);
+    foreach ($st->fetchAll() as $r) $dem[max(0, (int)$r['khoang'])] += (int)$r['soBai'];
+    $tong = array_sum($dem);
+    $kq = [];
+    for ($i = 0; $i < $soKhoang; $i++) {
+        $tu = $i * $buoc; $den = ($i + 1) * $buoc;
+        $kq[] = [
+            'nhan' => grading_fmt_khoang($tu) . ($i === $soKhoang - 1 ? '–' . grading_fmt_khoang($den) : ' – dưới ' . grading_fmt_khoang($den)),
+            'soBai' => $dem[$i],
+            'tiLe' => $tong > 0 ? $dem[$i] / $tong * 100 : 0.0,
+        ];
+    }
+    return $kq;
+}
+
+function grading_fmt_khoang(float $v): string {
+    return rtrim(rtrim(number_format($v, 2, ',', ''), '0'), ',');
+}
+
 // ---------- UC15: Công bố điểm thi ----------
 
 /** Tổng quan từng phạm vi công bố (kỳ thi × môn thi). */

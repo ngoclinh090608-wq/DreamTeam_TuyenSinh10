@@ -49,7 +49,7 @@ if (has_role($account, ['QUAN_TRI'])) {
         <a href="<?= e(url('admin/?muc=hoat-dong')) ?>"<?= $activity ? ' class="is-active" aria-current="page"' : '' ?>>Theo dõi hoạt động hệ thống</a>
     </nav>
     <section class="panel table-panel">
-        <div class="panel-heading"><h2><?= $activity ? 'Đăng nhập gần nhất theo tài khoản' : 'Danh sách tài khoản người dùng' ?></h2></div>
+        <div class="table-toolbar"><div class="table-title"><h2><?= $activity ? 'Đăng nhập gần nhất theo tài khoản' : 'Danh sách tài khoản người dùng' ?></h2></div></div>
         <?php if ($loadError): ?>
             <p role="alert">Không tải được dữ liệu. Vui lòng thử lại sau.</p>
         <?php elseif (!$rows): ?>

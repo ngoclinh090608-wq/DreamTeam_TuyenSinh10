@@ -260,7 +260,7 @@ sql "INSERT INTO MonThi VALUES ('SU','Lịch sử',10);"
 get "$K&monThi=SU" | kiem UC14 "Chưa có dữ liệu (5.1)" "Chưa có dữ liệu kết quả chấm thi cho Kỳ thi và Môn thi được chọn."
 sql "DELETE FROM MonThi WHERE maMonThi='SU';"
 HTML=$(get "$K&monThi=TOAN")
-grep -qF ">15<" <<<"$HTML" && grep -qF "còn 3 bài chưa chấm" <<<"$HTML" && ok UC14 "Toán: 15 bài đã chấm, còn 3" "15 / còn 3" || ko UC14 "Toán: 15 bài đã chấm, còn 3" "15 / còn 3" "sai số"
+grep -qF ">15<" <<<"$HTML" && grep -qF "Còn 3 bài chưa chấm" <<<"$HTML" && ok UC14 "Toán: 15 bài đã chấm, còn 3" "15 / còn 3" || ko UC14 "Toán: 15 bài đã chấm, còn 3" "15 / còn 3" "sai số"
 TB=$(gtri "SELECT FORMAT(AVG(k.diemThi),2) FROM KetQuaChamThi k JOIN BaiThi b USING(maBaiThi) WHERE b.maMonThi='TOAN'"); grep -qF ">$TB<" <<<"$HTML" && ok UC14 "Điểm TB khớp CSDL" "$TB" || ko UC14 "Điểm TB khớp CSDL" "$TB" "không khớp"
 db_exec "RENAME TABLE KetQuaChamThi TO KetQuaChamThi_kt;"
 get "$K&monThi=TOAN" | kiem UC14 "Lỗi CSDL (5.2)" "Không thể thực hiện thống kê tại thời điểm hiện tại. Vui lòng thử lại sau."

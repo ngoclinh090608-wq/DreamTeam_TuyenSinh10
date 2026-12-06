@@ -5,7 +5,6 @@ require_once dirname(__DIR__) . '/includes/grading_ui.php';
 $nguoiDung = require_role(['BAN_TUYEN_SINH', 'HD_TUYEN_SINH']);   // UC15 / UC22
 
 ui_page_start('publication', 'Công bố kết quả', 'Công bố điểm & trúng tuyển', 'Công bố điểm thi theo kỳ thi, môn thi và công bố kết quả tuyển sinh.');
-grading_tabs('publication', '');
 ?>
 <div class="ui-cards">
   <a class="panel" href="<?= e(url('publication/diem-thi.php')) ?>"><span class="quick-icon">◉</span><strong>Công bố điểm thi</strong><p>Chọn kỳ thi, môn thi, kiểm tra danh sách kết quả và công bố để học sinh tra cứu.</p></a>
