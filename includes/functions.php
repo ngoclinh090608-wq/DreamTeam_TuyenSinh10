@@ -38,8 +38,8 @@ function url(string $path = '', array $query = []): string {
     $prefix = rtrim(base_path(), '/');
     $clean = ltrim($path, '/');
 
-    // Tự động cắt bỏ đuôi .php (kể cả khi có ?query hoặc #anchor phía sau)
-    if (!str_starts_with($clean, 'api/')) {
+    // Apache xử lý URL không đuôi qua .htaccess; router PHP dùng đường dẫn tệp.
+    if (PHP_SAPI !== 'cli' && PHP_SAPI !== 'cli-server' && !str_starts_with($clean, 'api/')) {
         $clean = preg_replace('/\.php($|\?|#)/', '$1', $clean) ?? $clean;
     }
 

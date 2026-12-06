@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 /** UC05: lọc túi bài → tải Excel → chấm/điền điểm trong file → import và xác nhận. */
+ob_start();
 require_once dirname(__DIR__) . '/includes/grading_ui.php';
 require_once dirname(__DIR__) . '/services/grading_import_service.php';
 $nguoiDung = require_role(['HD_CHAM_THI']);
@@ -30,8 +31,8 @@ try {
         $bangDiem = ui_input('loaiFile') === 'bang_diem';
         $file = grading_xuat_tui_excel($dsBai, $bangDiem);
         try {
-            while (ob_get_level() > 0) {
-                ob_end_clean();
+            // Discard incidental PHP output before sending the binary workbook.
+            while (ob_get_level() > 0 && ob_end_clean()) {
             }
             header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
             header('Content-Disposition: attachment; filename="' . ($bangDiem ? 'bang-diem-' : 'tui-bai-') . preg_replace('/[^A-Za-z0-9_-]/', '_', $maTui) . '.xlsx"');

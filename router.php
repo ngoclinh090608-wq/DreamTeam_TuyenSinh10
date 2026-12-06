@@ -12,6 +12,10 @@ if (preg_match('~(?:^|/)api/v1(?:/|$)~i', $path)) {
 }
 $file = __DIR__ . $path;
 if (is_file($file)) return false;
+if (is_file($file . '.php')) {
+    require $file . '.php';
+    return true;
+}
 if (is_dir($file) && is_file(rtrim($file,'/') . '/index.php')) {
     require rtrim($file,'/') . '/index.php'; return true;
 }

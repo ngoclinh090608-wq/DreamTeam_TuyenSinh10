@@ -32,7 +32,7 @@ try {
     check(array_column($rows, 'phach') === ['P0008', 'P0010', 'P0030'], 'Export contains correct anonymous codes');
     check(array_column($rows, 'diem') === ['', '', ''], 'Score column is blank for graders to fill');
     check(has_errors(grading_kiem_tra_import($rows, $ky, $mon, $phong, $tui)), 'Blank scores cannot be saved');
-    edit_sheet($path, static fn($xml) => preg_replace('~(<c r="C[2-9][0-9]*" t="inlineStr"><is><t>)(</t>)~', '${1}8.75$2', $xml));
+    edit_sheet($path, static fn($xml) => preg_replace('~(<c r="C[2-9][0-9]*" t="inlineStr"><is><t(?: xml:space="preserve")?>)(</t>)~', '${1}8.75$2', $xml));
     $rows = grading_doc_excel($path);
     check(array_column($rows, 'diem') === ['8.75', '8.75', '8.75'], 'Read scores filled in the exported bag');
     check(!has_errors(grading_kiem_tra_import($rows, $ky, $mon, $phong, $tui)), 'Valid file resolves to the selected bag');

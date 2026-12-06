@@ -49,7 +49,7 @@ for subject, room, bag in [('NN', 'P101', 'LO_P101_NN'), ('TOAN', 'P202', 'LO_P2
         sheet = archive.read('xl/worksheets/sheet1.xml').decode()
         assert room in sheet and 'Số phách' in sheet
         if subject == 'NN':
-            assert '<t>9.50</t>' in sheet or re.search(r'<t>\d+\.\d{2}</t>', sheet)
+            assert re.search(r'<c r="C\d+"><v>\d+\.\d{2}</v></c>', sheet)
             assert 'id="excel"' not in selected and 'Túi đã nhập đủ' in selected
             print('PASS fully graded bag still downloads recorded scores')
     if subject == 'TOAN':
@@ -63,7 +63,7 @@ for subject, room, bag in [('NN', 'P101', 'LO_P101_NN'), ('TOAN', 'P202', 'LO_P2
             for name in source.namelist():
                 data = source.read(name)
                 if name == 'xl/worksheets/sheet1.xml':
-                    data = re.sub(rb'(<c r="C[2-9][0-9]*" t="inlineStr"><is><t>)(</t>)', rb'\g<1>8.75\2', data)
+                    data = re.sub(rb'(<c r="C[2-9][0-9]*" t="inlineStr"><is><t(?: xml:space="preserve")?>)(</t>)', rb'\g<1>8.75\2', data)
                 target.writestr(name, data)
         boundary = '----UC05NavigationTest'
         parts = []

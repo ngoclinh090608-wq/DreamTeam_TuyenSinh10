@@ -4,7 +4,7 @@ require_once dirname(__DIR__) . '/includes/ui.php';
 require_once dirname(__DIR__) . '/services/candidate_number_service.php';
 require_once dirname(__DIR__) . '/services/exam_service.php';
 
-$user = require_role(['BAN_TUYEN_SINH']);
+$user = require_role(['BAN_TUYEN_SINH', 'QUAN_TRI']);
 
 $error = null;
 $details = [];
@@ -276,33 +276,6 @@ if (!$directoryAvailable) {
       </div>
     </div>
   </header>
-
-  <!-- ====================================================================
-       BASIC FLOW - BƯỚC 2: Các tiêu chí đánh số báo danh (A-B-C, quy cách SBD)
-       ==================================================================== -->
-  <section class="sbd-rules-card" aria-labelledby="sbd-criteria-title">
-    <h3 id="sbd-criteria-title">
-      <span aria-hidden="true">📋</span> Tiêu chí và quy tắc đánh số báo danh (Quy chế tuyển sinh lớp 10)
-    </h3>
-    <div class="sbd-rules-grid">
-      <div class="sbd-rule-item">
-        <strong><span>🔤</span> Thứ tự sắp xếp A–B–C</strong>
-        <p>Danh sách thí sinh được sắp xếp theo bảng chữ cái tiếng Việt của <strong>Tên → Họ và tên đệm → Ngày sinh</strong>.</p>
-      </div>
-      <div class="sbd-rule-item">
-        <strong><span>🔢</span> Định dạng SBD quy chuẩn</strong>
-        <p>Số báo danh gồm tiền tố <strong>SBD</strong> kết hợp 8 chữ số nối tiếp (ví dụ: <code>SBD600001</code>, <code>SBD600002</code>...).</p>
-      </div>
-      <div class="sbd-rule-item">
-        <strong><span>🔒</span> Tính duy nhất & Nối tiếp</strong>
-        <p>Mỗi thí sinh có đúng 1 SBD duy nhất. Cấp bổ sung (Luồng 3.1) sẽ sinh số nối tiếp, tuyệt đối không đổi SBD đã cấp.</p>
-      </div>
-      <div class="sbd-rule-item">
-        <strong><span>🔗</span> Liên kết điểm thi & phòng thi</strong>
-        <p>SBD gắn liền với thông tin Điểm thi và Phòng thi hợp lệ để hỗ trợ tra cứu điện tử và in Giấy báo dự thi.</p>
-      </div>
-    </div>
-  </section>
 
   <!-- ====================================================================
        EXCEPTION FLOW 2.1: Chưa kết thúc thời gian đăng ký (Ngoại lệ ở Bước 2)

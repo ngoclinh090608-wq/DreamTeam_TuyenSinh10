@@ -30,16 +30,4 @@ Dữ liệu/chỉ tiêu/điểm thay đổi sau xem trước yêu cầu tính l�
 
 Hiện hỗ trợ thi tuyển **hệ thường**, ba môn `TOAN`, `VAN`, `NN`, một kỳ thi trong mỗi đợt. Có nguyện vọng chuyên, nhiều chỉ tiêu/hệ cho cùng trường hoặc nhiều kỳ thi trong cùng đợt sẽ báo lỗi để tránh áp dụng sai công thức. Chưa hỗ trợ điểm học bạ hoặc công thức môn chuyên vì tài liệu/schema chưa đủ cấu hình các quy tắc đó.
 
-Demo có 380 bài chưa chấm và kết quả nhập học/danh sách cũ, nên UC17 có thể báo chưa đủ điều kiện hoặc chặn ghi đè; đó là kiểm tra nghiệp vụ. Không tự điền điểm giả hoặc reset demo chỉ để chạy được. Có thể thử các ca thành công trên database kiểm thử riêng.
-
-## Kiểm thử
-
-Không chạy bộ test ghi trên demo. Trên database **kiểm thử riêng** `qa_dt_test` đã tạo SQL bằng `php database/build.php` rồi import `database/install.sql`, chạy server riêng và test (Git Bash):
-
-```bash
-DB_NAME=qa_dt_test php -S 127.0.0.1:8081 router.php
-# Terminal thứ hai, cùng thư mục:
-DB_NAME=qa_dt_test BASE_URL=http://127.0.0.1:8081 php tests/kiem_thu_uc17.php
-```
-
-PHP cần `pdo_mysql`, Python 3 cần nằm trong PATH; DB_HOST/DB_PORT/DB_USER/DB_PASS có thể đặt theo môi trường. Test tạo dữ liệu UC17 riêng rồi dọn lại, bao gồm xét ba NV, hệ số/điểm cộng/phúc khảo, hai phương án bằng điểm, HTTP đăng nhập/phân quyền/CSRF/xem trước, xác nhận lưu, stale preview, rollback và chống sửa kết quả đã duyệt. CI gọi cùng bộ test.
+Demo có 380 bài chưa chấm và kết quả nhập học/danh sách cũ, nên UC17 có thể báo chưa đủ điều kiện hoặc chặn ghi đè; đó là kiểm tra nghiệp vụ. Không tự điền điểm giả hoặc reset demo chỉ để chạy được.

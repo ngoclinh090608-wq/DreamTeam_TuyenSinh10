@@ -595,6 +595,23 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--secondary);
 .admission-exam-filter label { flex: 0 0 auto; color: var(--ink); font-size: 14px; font-weight: 600; }
 .admission-exam-filter select { width: min(100%, 420px); min-width: 0; min-height: 42px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 5px; background: #fff; color: var(--ink); font: inherit; }
 .admission-exam-filter select:focus { border-color: var(--primary); outline: 2px solid rgb(63 124 165 / 14%); }
+.admission-allocation-scroll { border: 1px solid var(--border); border-radius: 8px; }
+.ui-page .data-table.admission-allocation-table { min-width: 1220px; table-layout: fixed; }
+.admission-allocation-scroll:focus { outline: 2px solid var(--primary); outline-offset: 2px; }
+.admission-allocation-table .school-column { width: 190px; }
+.admission-allocation-table .total-column { width: 115px; }
+.admission-allocation-table .quota-column { width: 105px; }
+.admission-allocation-table .tie-column { width: 200px; }
+.admission-allocation-table th,
+.admission-allocation-table td { padding: 12px 10px; vertical-align: middle; }
+.admission-allocation-input,
+.admission-tie-select { box-sizing: border-box; width: 100%; min-height: 40px; border: 1px solid var(--border); border-radius: 5px; background: #fff; color: var(--ink); font: inherit; }
+.admission-allocation-input { min-width: 70px; padding: 8px 10px; }
+.admission-tie-select { min-width: 160px; padding: 7px 8px; }
+@media (max-width: 520px) {
+    .admission-exam-filter { align-items: stretch; flex-direction: column; gap: 6px; }
+    .admission-exam-filter select { width: 100%; }
+}
 .admission-view-mode { display: flex; align-items: center; gap: 4px; }
 .admission-view-mode button, .admission-view-mode a { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 6px; border: 1px solid var(--border); background: #fff; color: var(--muted); font-size: 16px; cursor: pointer; text-decoration: none; }
 .admission-view-mode button.is-active, .admission-view-mode a.is-active { background: var(--soft-blue); color: var(--primary-dark); border-color: var(--secondary); font-weight: 700; }
@@ -681,13 +698,6 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--secondary);
 /* ==========================================================================
    UC03 - Cấp số báo danh cho thí sinh (Styles)
    ========================================================================== */
-.sbd-rules-card { background: #fbfcfe; border: 1px solid var(--border); border-left: 5px solid var(--primary); border-radius: 10px; padding: 20px 24px; margin-bottom: 22px; }
-.sbd-rules-card h3 { font-size: 16px; color: var(--primary-dark); margin: 0 0 10px; display: flex; align-items: center; gap: 8px; font-weight: 700; }
-.sbd-rules-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-top: 12px; }
-.sbd-rule-item { display: flex; flex-direction: column; background: #fff; padding: 12px 14px; border: 1px solid #e2e8f0; border-radius: 8px; }
-.sbd-rule-item strong { font-size: 13.5px; color: var(--primary-dark); margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
-.sbd-rule-item p { font-size: 12.5px; color: var(--muted); margin: 0; line-height: 1.5; }
-
 .sbd-alert { padding: 20px 24px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 22px; display: flex; gap: 16px; align-items: flex-start; }
 .sbd-alert .alert-icon { font-size: 28px; line-height: 1; flex-shrink: 0; }
 .sbd-alert h3 { margin: 0 0 8px; font-size: 17px; font-weight: 700; }
@@ -1279,11 +1289,6 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--secondary);
 .uc20-btn-secondary:hover,
 .uc20-btn-outline:hover {
     background: #E8F3FB;
-}
-
-@media (max-width: 520px) {
-    .admission-exam-filter { align-items: stretch; flex-direction: column; gap: 6px; }
-    .admission-exam-filter select { width: 100%; }
 }
 
 .uc20-table-wrap {

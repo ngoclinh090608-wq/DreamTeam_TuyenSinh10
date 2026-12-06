@@ -22,3 +22,5 @@ __pycache__/
 
 # SQL kiểm thử được tạo bởi database/build.php
 /database/install.sql
+/database/demo/uc17-install.sql
+/database/demo/uc17-2025-test.sql
