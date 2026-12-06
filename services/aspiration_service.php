@@ -58,6 +58,29 @@ function layQuyDinhNguyenVong(?int $namTuyenSinh = null): ?array {
 }
 
 /**
+ * Năm tuyển sinh (khóa) của thí sinh, suy ra từ dữ liệu gắn với thí sinh:
+ * bài thi / phân phòng thi -> kỳ thi -> đợt, danh sách kết quả tuyển sinh, quy định của nguyện vọng đã đăng ký.
+ * Thí sinh chưa gắn với năm nào (hồ sơ mới) thuộc năm tuyển sinh mới nhất.
+ */
+function aspiration_candidate_year(string $maThiSinh): ?int {
+    $st = db()->prepare('SELECT COALESCE(
+        (SELECT MAX(d.namTuyenSinh) FROM BaiThi b JOIN KyThi k ON k.maKyThi = b.maKyThi
+            JOIN DotTuyenSinh d ON d.maDot = k.maDot WHERE b.maThiSinh = ?),
+        (SELECT MAX(d.namTuyenSinh) FROM PhanPhongThi pp JOIN PhongThi p ON p.maPhong = pp.maPhong
+            JOIN DiemThi dt ON dt.maDiemThi = p.maDiemThi JOIN KyThi k ON k.maKyThi = dt.maKyThi
+            JOIN DotTuyenSinh d ON d.maDot = k.maDot WHERE pp.maThiSinh = ?),
+        (SELECT MAX(ds.namTuyenSinh) FROM KetQuaXetTuyen x JOIN KetQuaTuyenSinh kq ON kq.maKetQuaXetTuyen = x.maKetQua
+            JOIN DanhSachKetQuaTuyenSinh ds ON ds.maDanhSach = kq.maDanhSach WHERE x.maThiSinh = ?),
+        (SELECT MAX(q.namTuyenSinh) FROM NguyenVong nv JOIN QuyDinhNguyenVong q ON q.maQuyDinh = nv.maQuyDinh
+            WHERE nv.maThiSinh = ?),
+        (SELECT MAX(namTuyenSinh) FROM DotTuyenSinh),
+        (SELECT MAX(namTuyenSinh) FROM QuyDinhNguyenVong))');
+    $st->execute([$maThiSinh, $maThiSinh, $maThiSinh, $maThiSinh]);
+    $year = $st->fetchColumn();
+    return $year === null || $year === false ? null : (int)$year;
+}
+
+/**
  * Lấy thông tin cá nhân và tình trạng hồ sơ thí sinh theo mã thí sinh từ phiên đăng nhập.
  */
 function layThongTinThiSinhDangKy(string $maThiSinh): ?array {
@@ -65,18 +88,19 @@ function layThongTinThiSinhDangKy(string $maThiSinh): ?array {
     $sql = 'SELECT t.maThiSinh, t.maHoSo, t.hoTen, t.ngaySinh, t.soBaoDanh, t.dieuKienDuThi, t.trangThaiDangKyDuThi,
                    c.maTruongTHCS, c.tenTruongTHCS, c.diaChi AS diaChiTHCS, c.quanHuyen AS quanHuyenTHCS,
                    k.maKhuVuc, k.tenKhuVuc,
-                   dot.maDot, dot.tenDot, dot.namTuyenSinh
+                   dot.maDot, dot.tenDot
             FROM ThiSinh t
             JOIN TruongTHCS c ON c.maTruongTHCS = t.maTruongTHCS
             JOIN KhuVuc k ON k.maKhuVuc = c.maKhuVuc
-            LEFT JOIN DotTuyenSinh dot ON dot.namTuyenSinh = (
-                SELECT MAX(d.namTuyenSinh) FROM DotTuyenSinh d
-            )
-            WHERE t.maThiSinh = ?';
+            LEFT JOIN DotTuyenSinh dot ON dot.namTuyenSinh = ?
+            WHERE t.maThiSinh = ?
+            ORDER BY dot.maDot
+            LIMIT 1';
     $st = db()->prepare($sql);
-    $st->execute([$maThiSinh]);
+    $st->execute([aspiration_candidate_year($maThiSinh), $maThiSinh]);
     $ts = $st->fetch();
     if (!$ts) return null;
+    $ts['namTuyenSinh'] = aspiration_candidate_year($maThiSinh);
 
     $ts['dieuKienDuThi'] = (int)$ts['dieuKienDuThi'];
     $ts['ngaySinhFormatted'] = date('d/m/Y', strtotime((string)$ts['ngaySinh']));

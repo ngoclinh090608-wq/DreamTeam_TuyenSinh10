@@ -23,7 +23,8 @@ if ((!$isStudent && !$isPreview) || $owner === '') {
 
 // 1. Kiểm tra tiền điều kiện
 $candidate = aspiration_get_candidate($owner);
-$regulation = aspiration_get_regulation();
+$candidateYear = aspiration_candidate_year($owner);
+$regulation = $candidateYear !== null ? aspiration_get_regulation($candidateYear) : null;
 $schools = aspiration_get_schools();
 
 if (!$candidate) {
@@ -495,7 +496,7 @@ require dirname(__DIR__) . '/includes/header.php';
 
   <!-- Header thông tin màn hình -->
   <div class="aspiration-head">
-    <div class="eyebrow">QUY CHẾ TUYỂN SINH LỚP 10 · NĂM HỌC 2026–2027</div>
+    <div class="eyebrow">QUY CHẾ TUYỂN SINH LỚP 10 · NĂM HỌC <?php $namHoc = (int)($candidateYear ?? date("Y")); echo $namHoc . "–" . ($namHoc + 1); ?></div>
     <h1>Quản lý nguyện vọng xét tuyển lớp 10</h1>
     <p>Học sinh đăng ký tối đa <?= $maxWishes ?> nguyện vọng vào các trường THPT công lập theo thứ tự ưu tiên. Thí sinh có thể thêm, bớt, chỉnh sửa và thay đổi thứ tự ưu tiên trước khi hết thời hạn quy định.</p>
   </div>
@@ -542,8 +543,10 @@ require dirname(__DIR__) . '/includes/header.php';
           <?php if ($regulation): ?>
             <?= date('d/m/Y', strtotime($regulation['thoiGianBatDau'])) ?> – <?= date('d/m/Y', strtotime($regulation['thoiGianKetThuc'])) ?>
             <br><span style="color: <?= $isRegistrationOpen ? '#166534' : '#b45309' ?>; font-weight: 600;">
-              <?= $isRegistrationOpen ? '● Đang mở nhận hồ sơ' : '● Đã hết hạn điều chỉnh' ?>
+              <?= $isRegistrationOpen ? '● Đang mở nhận hồ sơ' : (empty($regulation['is_started']) ? '● Chưa đến thời gian đăng ký' : '● Đã hết hạn điều chỉnh') ?>
             </span>
+          <?php elseif ($candidateYear !== null): ?>
+            Năm tuyển sinh <?= (int)$candidateYear ?> không mở đăng ký nguyện vọng
           <?php else: ?>
             Chưa có lịch đăng ký
           <?php endif; ?>
