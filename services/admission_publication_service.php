@@ -10,12 +10,6 @@ function uc22_danhSachNam(): array
     return db()->query("
         SELECT DISTINCT ds.namTuyenSinh
         FROM DanhSachKetQuaTuyenSinh ds
-        WHERE EXISTS (
-            SELECT 1
-            FROM KetQuaTuyenSinh k
-            WHERE k.maDanhSach COLLATE utf8mb4_unicode_ci
-                = ds.maDanhSach COLLATE utf8mb4_unicode_ci
-        )
         ORDER BY ds.namTuyenSinh DESC
     ")
         ->fetchAll(PDO::FETCH_COLUMN);
@@ -56,12 +50,6 @@ function uc22_danhSach(int $nam): array
         FROM DanhSachKetQuaTuyenSinh ds
 
         WHERE (:nam = 0 OR ds.namTuyenSinh = :nam2)
-          AND EXISTS (
-              SELECT 1
-              FROM KetQuaTuyenSinh k
-              WHERE k.maDanhSach COLLATE utf8mb4_unicode_ci
-                  = ds.maDanhSach COLLATE utf8mb4_unicode_ci
-          )
 
         ORDER BY
             ds.namTuyenSinh DESC,
@@ -105,12 +93,6 @@ function uc22_chiTiet(string $maDanhSach, bool $lock = false): ?array
         FROM DanhSachKetQuaTuyenSinh ds
 
         WHERE ds.maDanhSach = :ma
-          AND EXISTS (
-              SELECT 1
-              FROM KetQuaTuyenSinh k
-              WHERE k.maDanhSach COLLATE utf8mb4_unicode_ci
-                  = ds.maDanhSach COLLATE utf8mb4_unicode_ci
-          )
 
         LIMIT 1
     ");

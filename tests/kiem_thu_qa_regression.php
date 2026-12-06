@@ -142,10 +142,13 @@ try {
     foreach (['A','B'] as $id) qa_insert('KetQuaTuyenSinh',['maKetQua'=>'QA_L'.$id,'maDanhSach'=>'QA_LIST','maKetQuaXetTuyen'=>'QA_R'.$id]);
     qa_insert('DanhSachKetQuaTuyenSinh',['maDanhSach'=>'QA_EMPTY_LIST','namTuyenSinh'=>2198,'maDot'=>'QA_DOT']);
     $publicationYears=array_map('intval',uc22_danhSachNam());
-    qa_check(in_array(2090,$publicationYears,true) && !in_array(2198,$publicationYears,true),'UC22 hides years without result lists');
+    qa_check(in_array(2090,$publicationYears,true) && in_array(2198,$publicationYears,true),'UC22 includes years with empty result lists');
+    $emptyLists=uc22_danhSach(2198);
+    $emptyListRow=array_values(array_filter($emptyLists,static fn($row)=>$row['maDanhSach']==='QA_EMPTY_LIST'))[0]??null;
     qa_check(count(array_filter(uc22_danhSach(2090),static fn($row)=>$row['maDanhSach']==='QA_LIST'))===1
-        && uc22_danhSach(2198)===[],'UC22 hides empty lists from list view');
-    qa_check(uc22_chiTiet('QA_EMPTY_LIST')===null,'UC22 empty list detail is unavailable');
+        && $emptyListRow!==null && (int)$emptyListRow['tongKetQua']===0,'UC22 displays empty lists with zero results');
+    $emptyListDetail=uc22_chiTiet('QA_EMPTY_LIST');
+    qa_check($emptyListDetail!==null && $emptyListDetail['tong']===0,'UC22 allows viewing empty list details');
     qa_check(student_admission_publication_state($a)==='unpublished','F03 unpublished distinguished');
     // F06: one winner and another rejected wish must not count the same student in both groups.
     qa_insert('NguyenVong',['maNguyenVong'=>'QA_NVX','maThiSinh'=>'QA_A','maTruongTHPT'=>'THPT_2','maQuyDinh'=>'QA_REG','thuTuNguyenVong'=>2]);
