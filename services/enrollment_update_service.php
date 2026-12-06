@@ -98,16 +98,16 @@ function uc20_layDanhSach(
         FROM KetQuaXetTuyen AS kq
 
         INNER JOIN ThiSinh AS ts
-            ON ts.maThiSinh COLLATE utf8mb4_unicode_ci
-             = kq.maThiSinh COLLATE utf8mb4_unicode_ci
+            ON ts.maThiSinh
+             = kq.maThiSinh
 
         INNER JOIN TinhTrangNhapHoc AS tt
-            ON tt.maKetQua COLLATE utf8mb4_unicode_ci
-             = kq.maKetQua COLLATE utf8mb4_unicode_ci
+            ON tt.maKetQua
+             = kq.maKetQua
 
         LEFT JOIN TruongTHPT AS thpt
-            ON thpt.maTruongTHPT COLLATE utf8mb4_unicode_ci
-             = kq.maTruongTHPT COLLATE utf8mb4_unicode_ci
+            ON thpt.maTruongTHPT
+             = kq.maTruongTHPT
 
         WHERE kq.trangThaiXetTuyen = 'Trúng tuyển'
 
@@ -117,12 +117,12 @@ function uc20_layDanhSach(
               FROM KetQuaTuyenSinh AS kts
 
               INNER JOIN DanhSachKetQuaTuyenSinh AS ds
-                  ON ds.maDanhSach COLLATE utf8mb4_unicode_ci
-                   = kts.maDanhSach COLLATE utf8mb4_unicode_ci
+                  ON ds.maDanhSach
+                   = kts.maDanhSach
 
               WHERE
-                  kts.maKetQuaXetTuyen COLLATE utf8mb4_unicode_ci
-                    = kq.maKetQua COLLATE utf8mb4_unicode_ci
+                  kts.maKetQuaXetTuyen
+                    = kq.maKetQua
 
                 AND ds.trangThaiPheDuyet = 'Đã phê duyệt'
                 AND ds.trangThaiCongBo = 'Đã công bố'
@@ -246,8 +246,8 @@ function uc20_capNhatTinhTrang(
                   INNER JOIN DanhSachKetQuaTuyenSinh AS ds
                       ON ds.maDanhSach = kts.maDanhSach
 
-                  WHERE kts.maKetQuaXetTuyen COLLATE utf8mb4_unicode_ci
-                    = kq.maKetQua COLLATE utf8mb4_unicode_ci
+                  WHERE kts.maKetQuaXetTuyen
+                    = kq.maKetQua
                     AND ds.trangThaiPheDuyet = 'Đã phê duyệt'
                     AND ds.trangThaiCongBo = 'Đã công bố'
               )
@@ -301,11 +301,16 @@ function uc20_capNhatTinhTrang(
 
         $stmtUpdate = $pdo->prepare($sqlUpdate);
 
-        $stmtUpdate->execute([
-            ':trangThaiMoi' => $trangThaiMoi,
-            ':trangThaiXacNhan' => $trangThaiMoi,
-            ':maTinhTrang' => $maTinhTrang
-        ]);
+        try {
+            $stmtUpdate->execute([
+                ':trangThaiMoi' => $trangThaiMoi,
+                ':trangThaiXacNhan' => $trangThaiMoi,
+                ':maTinhTrang' => $maTinhTrang
+            ]);
+        } catch (PDOException $e) {
+            error_log('UC20 update status: ' . $e->getMessage());
+            throw new RuntimeException('Không thể cập nhật tình trạng nhập học, vui lòng thử lại.', 0, $e);
+        }
 
         // =====================================
         // 4.3. TẠO MÃ LỊCH SỬ
@@ -346,12 +351,17 @@ function uc20_capNhatTinhTrang(
 
         $stmtLichSu = $pdo->prepare($sqlLichSu);
 
-        $stmtLichSu->execute([
-            ':maCapNhat' => $maCapNhat,
-            ':maTinhTrang' => $maTinhTrang,
-            ':noiDung' => $noiDungCapNhat,
-            ':nguoiCapNhat' => $nguoiCapNhat
-        ]);
+        try {
+            $stmtLichSu->execute([
+                ':maCapNhat' => $maCapNhat,
+                ':maTinhTrang' => $maTinhTrang,
+                ':noiDung' => $noiDungCapNhat,
+                ':nguoiCapNhat' => $nguoiCapNhat
+            ]);
+        } catch (PDOException $e) {
+            error_log('UC20 history: ' . $e->getMessage());
+            throw new RuntimeException('Không thể lưu lịch sử cập nhật, dữ liệu chưa được thay đổi.', 0, $e);
+        }
 
         // =====================================
         // 4.5. LƯU TRANSACTION

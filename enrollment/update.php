@@ -56,6 +56,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } catch (InvalidArgumentException $e) {
             $loi = $e->getMessage();
 
+        } catch (PDOException $e) {
+            error_log('UC20 update: ' . $e->getMessage());
+            $loi = 'Không thể cập nhật tình trạng nhập học, vui lòng thử lại.';
+
         } catch (RuntimeException $e) {
             $loi = $e->getMessage();
 

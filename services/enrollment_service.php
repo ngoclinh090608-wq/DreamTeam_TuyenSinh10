@@ -113,24 +113,24 @@ function layDanhSachTinhTrangNhapHoc(
         FROM KetQuaTuyenSinh kts
 
         INNER JOIN DanhSachKetQuaTuyenSinh ds
-            ON ds.maDanhSach COLLATE utf8mb4_unicode_ci
-            = kts.maDanhSach COLLATE utf8mb4_unicode_ci
+            ON ds.maDanhSach
+            = kts.maDanhSach
 
         INNER JOIN KetQuaXetTuyen kq
-            ON kq.maKetQua COLLATE utf8mb4_unicode_ci
-            = kts.maKetQuaXetTuyen COLLATE utf8mb4_unicode_ci
+            ON kq.maKetQua
+            = kts.maKetQuaXetTuyen
 
         INNER JOIN ThiSinh ts
-            ON ts.maThiSinh COLLATE utf8mb4_unicode_ci
-            = kq.maThiSinh COLLATE utf8mb4_unicode_ci
+            ON ts.maThiSinh
+            = kq.maThiSinh
 
         LEFT JOIN TruongTHPT thpt
-            ON thpt.maTruongTHPT COLLATE utf8mb4_unicode_ci
-            = kq.maTruongTHPT COLLATE utf8mb4_unicode_ci
+            ON thpt.maTruongTHPT
+            = kq.maTruongTHPT
 
         LEFT JOIN TinhTrangNhapHoc tt
-            ON tt.maKetQua COLLATE utf8mb4_unicode_ci
-            = kq.maKetQua COLLATE utf8mb4_unicode_ci
+            ON tt.maKetQua
+            = kq.maKetQua
 
         WHERE ds.namTuyenSinh = :nam
           AND ds.trangThaiPheDuyet = 'Đã phê duyệt'
@@ -197,24 +197,24 @@ function layChiTietTinhTrangNhapHoc(
         FROM KetQuaXetTuyen kq
 
         INNER JOIN ThiSinh ts
-            ON ts.maThiSinh COLLATE utf8mb4_unicode_ci
-             = kq.maThiSinh COLLATE utf8mb4_unicode_ci
+            ON ts.maThiSinh
+             = kq.maThiSinh
 
         INNER JOIN KetQuaTuyenSinh kts
-            ON kts.maKetQuaXetTuyen COLLATE utf8mb4_unicode_ci
-             = kq.maKetQua COLLATE utf8mb4_unicode_ci
+            ON kts.maKetQuaXetTuyen
+             = kq.maKetQua
 
         INNER JOIN DanhSachKetQuaTuyenSinh ds
-            ON ds.maDanhSach COLLATE utf8mb4_unicode_ci
-             = kts.maDanhSach COLLATE utf8mb4_unicode_ci
+            ON ds.maDanhSach
+             = kts.maDanhSach
 
         LEFT JOIN TruongTHPT thpt
-            ON thpt.maTruongTHPT COLLATE utf8mb4_unicode_ci
-             = kq.maTruongTHPT COLLATE utf8mb4_unicode_ci
+            ON thpt.maTruongTHPT
+             = kq.maTruongTHPT
 
         LEFT JOIN TinhTrangNhapHoc tt
-            ON tt.maKetQua COLLATE utf8mb4_unicode_ci
-             = kq.maKetQua COLLATE utf8mb4_unicode_ci
+            ON tt.maKetQua
+             = kq.maKetQua
 
         WHERE kq.maKetQua = :maKetQua
           AND ds.namTuyenSinh = :nam

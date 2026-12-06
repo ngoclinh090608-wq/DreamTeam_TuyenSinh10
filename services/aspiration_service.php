@@ -550,7 +550,7 @@ function aspiration_validate(string $maThiSinh, array $rawWishes, array $regulat
         // Kiểm tra trùng lặp trường hệ thường
         if ($track === 'Thường') {
             if (isset($normalSchoolsSeen[$schoolId])) {
-                throw new BusinessException("Không được chọn trùng Trường {$schoolInfo['tenTruongTHPT']} cho nhiều nguyện vọng hệ thường (NV{$normalSchoolsSeen[$schoolId]} và NV{$order}).");
+                throw new BusinessException("Không được chọn trùng {$schoolInfo['tenTruongTHPT']} cho nhiều nguyện vọng hệ thường (NV{$normalSchoolsSeen[$schoolId]} và NV{$order}).");
             }
             $normalSchoolsSeen[$schoolId] = $order;
         }
@@ -569,7 +569,7 @@ function aspiration_validate(string $maThiSinh, array $rawWishes, array $regulat
                 throw new BusinessException('Quy chế Sở GD&ĐT quy định mỗi thí sinh chỉ được đăng ký tối đa 2 nguyện vọng chuyên.');
             }
             if (empty($schoolInfo['has_specialized']) || !isset($schoolInfo['available_tracks'][$track])) {
-                throw new BusinessException("Trường {$schoolInfo['tenTruongTHPT']} không có chỉ tiêu tuyển sinh {$track}.");
+                throw new BusinessException("{$schoolInfo['tenTruongTHPT']} không có chỉ tiêu tuyển sinh {$track}.");
             }
             if (empty($candidate['eligible_specialized'])) {
                 throw new BusinessException("Học sinh không đủ điều kiện đăng ký lớp chuyên tại NV{$order}: " . $candidate['specialized_reason']);

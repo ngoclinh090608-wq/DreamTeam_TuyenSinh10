@@ -431,7 +431,7 @@ function kiemTraVaTinhToanPhanPhong(string $maKyThi, string $maDiemThi): array {
     $tongThiSinh = count($dsThiSinh);
     if ($tongThiSinh === 0) {
         throw new ExamException(EXAM_TB_DIEM_THI_KHONG_PHU_HOP, [
-            'Không có thí sinh đủ điều kiện đăng ký nguyện vọng 1 tại trường ' . $dt['tenTruongTHPT'] . ' cần phân phòng tại điểm thi này.',
+            'Không có thí sinh đủ điều kiện đăng ký nguyện vọng 1 tại ' . $dt['tenTruongTHPT'] . ' cần phân phòng tại điểm thi này.',
             'Vui lòng chọn điểm thi phù hợp khác.',
         ]);
     }

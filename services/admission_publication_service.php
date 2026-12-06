@@ -27,8 +27,8 @@ function uc22_danhSach(int $nam): array
             (
                 SELECT MIN(d.tenDot)
                 FROM DotTuyenSinh d
-                WHERE d.maDot COLLATE utf8mb4_unicode_ci
-                    = ds.maDot COLLATE utf8mb4_unicode_ci
+                WHERE d.maDot
+                    = ds.maDot
             ) AS tenDot,
 
             ds.trangThaiPheDuyet,
@@ -43,8 +43,8 @@ function uc22_danhSach(int $nam): array
             (
                 SELECT COUNT(*)
                 FROM KetQuaTuyenSinh k
-                WHERE k.maDanhSach COLLATE utf8mb4_unicode_ci
-                    = ds.maDanhSach COLLATE utf8mb4_unicode_ci
+                WHERE k.maDanhSach
+                    = ds.maDanhSach
             ) AS tongKetQua
 
         FROM DanhSachKetQuaTuyenSinh ds
@@ -77,8 +77,8 @@ function uc22_chiTiet(string $maDanhSach, bool $lock = false): ?array
             (
                 SELECT MIN(d.tenDot)
                 FROM DotTuyenSinh d
-                WHERE d.maDot COLLATE utf8mb4_unicode_ci
-                    = ds.maDot COLLATE utf8mb4_unicode_ci
+                WHERE d.maDot
+                    = ds.maDot
             ) AS tenDot,
 
             ds.trangThaiPheDuyet,
@@ -119,17 +119,17 @@ function uc22_chiTiet(string $maDanhSach, bool $lock = false): ?array
                ts.maThiSinh AS thiSinhTonTai
         FROM KetQuaTuyenSinh k
         LEFT JOIN KetQuaXetTuyen kq
-          ON kq.maKetQua COLLATE utf8mb4_unicode_ci
-           = k.maKetQuaXetTuyen COLLATE utf8mb4_unicode_ci
+          ON kq.maKetQua
+           = k.maKetQuaXetTuyen
         LEFT JOIN ThiSinh ts
-          ON ts.maThiSinh COLLATE utf8mb4_unicode_ci
-           = kq.maThiSinh COLLATE utf8mb4_unicode_ci
+          ON ts.maThiSinh
+           = kq.maThiSinh
         LEFT JOIN TruongTHPT th
-          ON th.maTruongTHPT COLLATE utf8mb4_unicode_ci
-           = kq.maTruongTHPT COLLATE utf8mb4_unicode_ci
-        LEFT JOIN NguyenVong nv ON nv.maNguyenVong COLLATE utf8mb4_unicode_ci = kq.maNguyenVong COLLATE utf8mb4_unicode_ci
-        LEFT JOIN TruongTHPT nt ON nt.maTruongTHPT COLLATE utf8mb4_unicode_ci = nv.maTruongTHPT COLLATE utf8mb4_unicode_ci
-        LEFT JOIN QuyDinhNguyenVong qd ON qd.maQuyDinh COLLATE utf8mb4_unicode_ci = nv.maQuyDinh COLLATE utf8mb4_unicode_ci
+          ON th.maTruongTHPT
+           = kq.maTruongTHPT
+        LEFT JOIN NguyenVong nv ON nv.maNguyenVong = kq.maNguyenVong
+        LEFT JOIN TruongTHPT nt ON nt.maTruongTHPT = nv.maTruongTHPT
+        LEFT JOIN QuyDinhNguyenVong qd ON qd.maQuyDinh = nv.maQuyDinh
         WHERE k.maDanhSach = :ma
         ORDER BY ts.hoTen, ts.maThiSinh
     " . ($lock ? ' FOR UPDATE' : ''));
@@ -154,11 +154,11 @@ function uc22_tienDoChamThi(string $maDot): array
                SUM(CASE WHEN ch.trangThaiCongBo = 'Đã công bố' THEN 1 ELSE 0 END) AS daCongBo
         FROM BaiThi b
         JOIN KyThi kt
-          ON kt.maKyThi COLLATE utf8mb4_unicode_ci
-           = b.maKyThi COLLATE utf8mb4_unicode_ci
+          ON kt.maKyThi
+           = b.maKyThi
         LEFT JOIN KetQuaChamThi ch
-          ON ch.maBaiThi COLLATE utf8mb4_unicode_ci
-           = b.maBaiThi COLLATE utf8mb4_unicode_ci
+          ON ch.maBaiThi
+           = b.maBaiThi
         WHERE kt.maDot = :maDot
     ");
     $stmt->execute([':maDot' => $maDot]);
@@ -333,8 +333,8 @@ function uc22_congBo(array $actor, string $maDanhSach): void
         if ($stmt->rowCount() !== 1) throw new DomainException('Trạng thái danh sách đã thay đổi. Vui lòng tải lại.');
         $winners = $pdo->prepare("SELECT kq.maKetQua, tt.maTinhTrang
             FROM KetQuaTuyenSinh k
-            JOIN KetQuaXetTuyen kq ON kq.maKetQua COLLATE utf8mb4_unicode_ci=k.maKetQuaXetTuyen COLLATE utf8mb4_unicode_ci
-            LEFT JOIN TinhTrangNhapHoc tt ON tt.maKetQua COLLATE utf8mb4_unicode_ci=kq.maKetQua COLLATE utf8mb4_unicode_ci
+            JOIN KetQuaXetTuyen kq ON kq.maKetQua=k.maKetQuaXetTuyen
+            LEFT JOIN TinhTrangNhapHoc tt ON tt.maKetQua=kq.maKetQua
             WHERE k.maDanhSach=? AND kq.trangThaiXetTuyen='Trúng tuyển'
             ORDER BY kq.maKetQua FOR UPDATE");
         $winners->execute([$maDanhSach]);

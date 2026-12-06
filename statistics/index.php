@@ -230,6 +230,31 @@ if (($_GET['export'] ?? '') === 'csv') {
     exit;
 }
 
+// Danh mục tiêu chí của mọi loại thống kê, để form đổi tiêu chí ngay khi đổi loại.
+$danhMucTheoLoai = [];
+if (!$coLoiHeThong) {
+    try {
+        $coDuLieu = ['thcs' => [], 'thpt' => []];
+        foreach ($nguon as $row) {
+            if ((string)$row['maTruongTHCS'] !== '') $coDuLieu['thcs'][(string)$row['maTruongTHCS']] = true;
+            if ((string)$row['maTruongTHPT'] !== '') $coDuLieu['thpt'][(string)$row['maTruongTHPT']] = true;
+        }
+        foreach (array_keys($loaiThongKe) as $k) {
+            $ds = uc21_danhMucTieuChi($k);
+            if (isset($coDuLieu[$k])) {
+                $ds = array_filter($ds, static fn(array $i): bool => isset($coDuLieu[$k][(string)$i['ma']]));
+            }
+            $danhMucTheoLoai[$k] = array_values(array_map(
+                static fn(array $i): array => ['ma' => (string)$i['ma'], 'ten' => (string)$i['ten']],
+                $ds
+            ));
+        }
+    } catch (Throwable $e) {
+        error_log('UC21 criteria: ' . $e->getMessage());
+        $danhMucTheoLoai = [];
+    }
+}
+
 // ============================================
 // 5. HEADER CHUNG
 // ============================================
@@ -328,9 +353,9 @@ ui_page_start(
             </div>
 
             <!-- TIÊU CHÍ CHI TIẾT -->
-            <?php if ($hienThiTieuChi): ?>
+            <?php if ($hienThiTieuChi || $danhMucTheoLoai): ?>
 
-                <div class="uc21-field">
+                <div class="uc21-field" id="uc21TieuChiField" <?= $loai === '' ? 'hidden' : '' ?>>
 
                     <label for="tieuChi">
                         Tiêu chí chi tiết
@@ -782,7 +807,9 @@ ui_page_start(
     if (!form || !nam || !loai) return;
 
     const namBanDau = nam.value;
-    const loaiBanDau = loai.value;
+
+    const danhMuc = <?= json_encode($danhMucTheoLoai, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    const oTieuChi = document.getElementById('uc21TieuChiField');
 
     // Khi đổi năm hoặc loại, tiêu chí cũ không còn hợp lệ.
     function xoaTieuChiCu() {
@@ -791,15 +818,23 @@ ui_page_start(
         }
     }
 
-    nam.addEventListener('change', xoaTieuChiCu);
-    loai.addEventListener('change', xoaTieuChiCu);
+    // Đổi loại thống kê: nạp lại danh sách tiêu chí tương ứng.
+    function napTieuChi() {
+        if (!tieuChi) return;
+        tieuChi.replaceChildren(new Option('Tất cả', ''));
+        (danhMuc[loai.value] || []).forEach(function (item) {
+            tieuChi.add(new Option(item.ten, item.ma));
+        });
+        tieuChi.value = '';
+        if (oTieuChi) oTieuChi.hidden = loai.value === '';
+    }
 
-    // Trước khi submit, loại bỏ tiêu chí thuộc năm/loại cũ.
+    nam.addEventListener('change', xoaTieuChiCu);
+    loai.addEventListener('change', napTieuChi);
+
+    // Trước khi submit, loại bỏ tiêu chí thuộc năm cũ (tiêu chí theo loại đã được nạp lại).
     form.addEventListener('submit', function () {
-        if (
-            tieuChi &&
-            (nam.value !== namBanDau || loai.value !== loaiBanDau)
-        ) {
+        if (tieuChi && nam.value !== namBanDau) {
             tieuChi.value = '';
         }
     });

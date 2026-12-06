@@ -70,28 +70,28 @@ function uc21_duLieuNguon(int $nam): array
         FROM NguyenVong nv
 
         INNER JOIN QuyDinhNguyenVong qd
-            ON nv.maQuyDinh COLLATE utf8mb4_unicode_ci
-             = qd.maQuyDinh COLLATE utf8mb4_unicode_ci
+            ON nv.maQuyDinh
+             = qd.maQuyDinh
 
         INNER JOIN ThiSinh ts
-            ON ts.maThiSinh COLLATE utf8mb4_unicode_ci
-             = nv.maThiSinh COLLATE utf8mb4_unicode_ci
+            ON ts.maThiSinh
+             = nv.maThiSinh
 
         LEFT JOIN TruongTHCS thcs
-            ON thcs.maTruongTHCS COLLATE utf8mb4_unicode_ci
-             = ts.maTruongTHCS COLLATE utf8mb4_unicode_ci
+            ON thcs.maTruongTHCS
+             = ts.maTruongTHCS
 
         LEFT JOIN TruongTHPT thpt
-            ON thpt.maTruongTHPT COLLATE utf8mb4_unicode_ci
-             = nv.maTruongTHPT COLLATE utf8mb4_unicode_ci
+            ON thpt.maTruongTHPT
+             = nv.maTruongTHPT
 
         LEFT JOIN KetQuaXetTuyen kq
-            ON kq.maNguyenVong COLLATE utf8mb4_unicode_ci
-             = nv.maNguyenVong COLLATE utf8mb4_unicode_ci
+            ON kq.maNguyenVong
+             = nv.maNguyenVong
 
         LEFT JOIN TinhTrangNhapHoc tt
-            ON tt.maKetQua COLLATE utf8mb4_unicode_ci
-             = kq.maKetQua COLLATE utf8mb4_unicode_ci
+            ON tt.maKetQua
+             = kq.maKetQua
 
         WHERE qd.namTuyenSinh = :nam
     ";
@@ -112,11 +112,11 @@ function uc21_maThiSinhCoBaiThi(int $nam): array
         SELECT DISTINCT bt.maThiSinh
         FROM BaiThi bt
         JOIN KyThi kt
-          ON kt.maKyThi COLLATE utf8mb4_unicode_ci
-           = bt.maKyThi COLLATE utf8mb4_unicode_ci
+          ON kt.maKyThi
+           = bt.maKyThi
         JOIN DotTuyenSinh d
-          ON d.maDot COLLATE utf8mb4_unicode_ci
-           = kt.maDot COLLATE utf8mb4_unicode_ci
+          ON d.maDot
+           = kt.maDot
         WHERE d.namTuyenSinh = :nam
     ");
     $stmt->execute([':nam' => $nam]);
