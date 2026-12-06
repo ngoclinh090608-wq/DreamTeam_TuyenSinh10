@@ -16,6 +16,8 @@ function qa_insert(string $table, array $values): void { $q=db()->prepare('INSER
 $admin = ['vaiTro'=>'BAN_TUYEN_SINH'];
 $a=['vaiTro'=>'HOC_SINH','maThiSinh'=>'QA_A']; $b=['vaiTro'=>'HOC_SINH','maThiSinh'=>'QA_B'];
 $staff=['vaiTro'=>'HD_PHUC_KHAO','maCanBo'=>'QA_CB','hoTen'=>'QA Council'];
+$admissionsOffice=['vaiTro'=>'BAN_TUYEN_SINH','maTaiKhoan'=>'QA_BAN','hoTen'=>'QA Admissions Office'];
+$councilUser=['vaiTro'=>'HD_TUYEN_SINH','maTaiKhoan'=>'QA_HD','hoTen'=>'QA Admissions Council'];
 $zone = new DateTimeZone('Asia/Ho_Chi_Minh'); $now = new DateTimeImmutable('now',$zone);
 $yesterday = $now->modify('-1 day')->format('Y-m-d H:i:s');
 qa_check((int)$p->query("SELECT COUNT(*) FROM ThiSinh WHERE maThiSinh IN ('QA_A','QA_B','QA_C','QA_D','QA_E')")->fetchColumn()===0,'fresh QA fixtures');
@@ -138,6 +140,12 @@ try {
     }
     qa_insert('DanhSachKetQuaTuyenSinh',['maDanhSach'=>'QA_LIST','namTuyenSinh'=>2090,'maDot'=>'QA_DOT']);
     foreach (['A','B'] as $id) qa_insert('KetQuaTuyenSinh',['maKetQua'=>'QA_L'.$id,'maDanhSach'=>'QA_LIST','maKetQuaXetTuyen'=>'QA_R'.$id]);
+    qa_insert('DanhSachKetQuaTuyenSinh',['maDanhSach'=>'QA_EMPTY_LIST','namTuyenSinh'=>2198,'maDot'=>'QA_DOT']);
+    $publicationYears=array_map('intval',uc22_danhSachNam());
+    qa_check(in_array(2090,$publicationYears,true) && !in_array(2198,$publicationYears,true),'UC22 hides years without result lists');
+    qa_check(count(array_filter(uc22_danhSach(2090),static fn($row)=>$row['maDanhSach']==='QA_LIST'))===1
+        && uc22_danhSach(2198)===[],'UC22 hides empty lists from list view');
+    qa_check(uc22_chiTiet('QA_EMPTY_LIST')===null,'UC22 empty list detail is unavailable');
     qa_check(student_admission_publication_state($a)==='unpublished','F03 unpublished distinguished');
     // F06: one winner and another rejected wish must not count the same student in both groups.
     qa_insert('NguyenVong',['maNguyenVong'=>'QA_NVX','maThiSinh'=>'QA_A','maTruongTHPT'=>'THPT_2','maQuyDinh'=>'QA_REG','thuTuNguyenVong'=>2]);
@@ -195,15 +203,26 @@ try {
     qa_check($p->query("SELECT thoiDiemCongBo FROM KetQuaChamThi WHERE maKetQuaChamThi='QA_GA3'")->fetchColumn()===$saved,'UC15 republish does not extend appeal deadline');
     capNhatTrangThaiCongBo('QA_EXAM','TOAN'); capNhatTrangThaiCongBo('QA_EXAM','VAN');
     $p->exec("UPDATE DanhSachKetQuaTuyenSinh SET trangThaiPheDuyet='Đã phê duyệt' WHERE maDanhSach='QA_LIST'");
-    try { uc22_congBo('QA_LIST'); throw new RuntimeException('UC22 accepted an open appeal period'); }
+    try { uc22_congBo($councilUser,'QA_LIST'); throw new RuntimeException('UC22 accepted an open appeal period'); }
     catch (DomainException $e) { qa_check(str_contains($e->getMessage(),'phúc khảo'),'UC22 blocks publication during appeal period'); }
     // Advance the fixture to a completed seven-day period, without changing the system clock.
     $p->prepare("UPDATE KetQuaChamThi SET thoiDiemCongBo=? WHERE maKetQuaChamThi LIKE 'QA_G%'")->execute([$now->modify('-9 days')->format('Y-m-d H:i:s')]);
+    $p->exec("UPDATE DanhSachKetQuaTuyenSinh SET trangThaiPheDuyet='Chưa phê duyệt' WHERE maDanhSach='QA_LIST'");
+    uc22_pheDuyet($admissionsOffice,'QA_LIST');
+    $approval=$p->query("SELECT trangThaiPheDuyet,maTaiKhoanPheDuyet,tenNguoiPheDuyet,thoiDiemPheDuyet FROM DanhSachKetQuaTuyenSinh WHERE maDanhSach='QA_LIST'")->fetch(PDO::FETCH_ASSOC);
+    qa_check($approval['trangThaiPheDuyet']==='Đã phê duyệt' && $approval['maTaiKhoanPheDuyet']==='QA_BAN'
+        && $approval['tenNguoiPheDuyet']==='QA Admissions Office' && $approval['thoiDiemPheDuyet']!==null,'UC22 approval records actor and time');
+    try { uc22_pheDuyet($admissionsOffice,'QA_LIST'); throw new RuntimeException('UC22 allowed repeat approval'); }
+    catch (DomainException $e) { qa_check(str_contains($e->getMessage(),'đã được phê duyệt'),'UC22 repeated approval rejected'); }
+    try { uc22_pheDuyet($councilUser,'QA_LIST'); throw new RuntimeException('UC22 allowed the council to approve'); }
+    catch (DomainException $e) { qa_check(str_contains($e->getMessage(),'quyền'),'UC22 approval restricted to admissions office'); }
+    try { uc22_congBo($admissionsOffice,'QA_LIST'); throw new RuntimeException('UC22 allowed the admissions office to publish'); }
+    catch (DomainException $e) { qa_check(str_contains($e->getMessage(),'quyền'),'UC22 publication restricted to admissions council'); }
     // F07: invalid persisted records cannot publish; validate every result, not just list flags.
     foreach ([['diemXetTuyen',null],['maTruongTHPT',null],['maTruongTHPT','THPT_2'],['maThiSinh','QA_B'],['trangThaiXetTuyen','Chưa xét']] as [$column,$bad]) {
         $old=$p->query('SELECT '.$column." FROM KetQuaXetTuyen WHERE maKetQua='QA_RA'")->fetchColumn();
         $p->prepare('UPDATE KetQuaXetTuyen SET '.$column."=? WHERE maKetQua='QA_RA'")->execute([$bad]);
-        try { uc22_congBo('QA_LIST'); throw new LogicException('F07 invalid record published'); }
+        try { uc22_congBo($councilUser,'QA_LIST'); throw new LogicException('F07 invalid record published'); }
         catch (DomainException $e) { qa_check(str_contains($e->getMessage(),'hợp lệ') || str_contains($e->getMessage(),'chưa xét'),'F07 rejects '.$column.'='.var_export($bad,true)); }
         qa_check($p->query("SELECT trangThaiCongBo FROM DanhSachKetQuaTuyenSinh WHERE maDanhSach='QA_LIST'")->fetchColumn()==='Chưa công bố' && !$p->inTransaction(),'F07 invalid publication leaves no state or transaction');
         $p->prepare('UPDATE KetQuaXetTuyen SET '.$column."=? WHERE maKetQua='QA_RA'")->execute([$old]);
@@ -214,17 +233,23 @@ try {
         qa_check(count(uc22_kiemTra($invalid))>0,'F07 record consistency '.$key);
     }
     $p->exec("CREATE TRIGGER qa_enrollment_fail BEFORE INSERT ON TinhTrangNhapHoc FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT='QA enrollment failure'");
-    try { uc22_congBo('QA_LIST'); throw new RuntimeException('Missing enrollment error'); }
+    try { uc22_congBo($councilUser,'QA_LIST'); throw new RuntimeException('Missing enrollment error'); }
     catch (PDOException $e) { qa_check(str_contains($e->getMessage(),'QA enrollment failure'),'UC22 enrollment insertion error surfaced'); }
     finally { $p->exec('DROP TRIGGER qa_enrollment_fail'); }
     qa_check($p->query("SELECT trangThaiCongBo FROM DanhSachKetQuaTuyenSinh WHERE maDanhSach='QA_LIST'")->fetchColumn()==='Chưa công bố' && (int)$p->query("SELECT COUNT(*) FROM TinhTrangNhapHoc WHERE maKetQua IN ('QA_RA','QA_RB')")->fetchColumn()===0,'UC22 publication and enrollment roll back together');
-    uc22_congBo('QA_LIST');
+    uc22_congBo($councilUser,'QA_LIST');
+    $publication=$p->query("SELECT maTaiKhoanCongBo,tenNguoiCongBo,thoiDiemCongBo FROM DanhSachKetQuaTuyenSinh WHERE maDanhSach='QA_LIST'")->fetch(PDO::FETCH_ASSOC);
+    qa_check($publication['maTaiKhoanCongBo']==='QA_HD' && $publication['tenNguoiCongBo']==='QA Admissions Council'
+        && $publication['thoiDiemCongBo']!==null,'UC22 publication records actor and time');
     $enrollments=uc20_layDanhSach('QA_A');
     qa_check(count($enrollments)===1 && $enrollments[0]['trangThaiNhapHoc']==='Chưa xác nhận','UC22 published winner reaches UC20 without manual SQL');
     uc20_capNhatTinhTrang($enrollments[0]['maTinhTrang'],'Đã xác nhận','QA council');
     qa_check(student_published_admissions($a)[0]['trangThaiNhapHoc']==='Đã xác nhận','UC20 confirmation reaches student UC19');
     $p->exec("UPDATE DanhSachKetQuaTuyenSinh SET trangThaiCongBo='Chưa công bố' WHERE maDanhSach='QA_LIST'");
-    uc22_congBo('QA_LIST');
+    $laterCouncil=['vaiTro'=>'HD_TUYEN_SINH','maTaiKhoan'=>'QA_HD2','hoTen'=>'QA Later Council'];
+    uc22_congBo($laterCouncil,'QA_LIST');
+    $publication=$p->query("SELECT maTaiKhoanCongBo,tenNguoiCongBo FROM DanhSachKetQuaTuyenSinh WHERE maDanhSach='QA_LIST'")->fetch(PDO::FETCH_ASSOC);
+    qa_check($publication['maTaiKhoanCongBo']==='QA_HD' && $publication['tenNguoiCongBo']==='QA Admissions Council','UC22 republishing preserves original audit actor');
     qa_check(student_published_admissions($a)[0]['trangThaiNhapHoc']==='Đã xác nhận' && (int)$p->query("SELECT COUNT(*) FROM TinhTrangNhapHoc WHERE maKetQua IN ('QA_RA','QA_RB')")->fetchColumn()===2,'UC22 preserves existing confirmations without duplicate enrollment');
 } finally {
     if($p->inTransaction())$p->rollBack();
@@ -239,7 +264,7 @@ try {
     $p->exec("DELETE FROM BaiThi WHERE maKyThi='QA_EXAM'");
     $p->exec("DELETE h FROM LichSuCapNhatNhapHoc h JOIN TinhTrangNhapHoc t ON t.maTinhTrang=h.maTinhTrang WHERE t.maKetQua IN ('QA_RA','QA_RB')");
     $p->exec("DELETE FROM TinhTrangNhapHoc WHERE maKetQua IN ('QA_RA','QA_RB')");
-    $p->exec("DELETE FROM KetQuaTuyenSinh WHERE maDanhSach='QA_LIST'");$p->exec("DELETE FROM DanhSachKetQuaTuyenSinh WHERE maDanhSach='QA_LIST'");
+    $p->exec("DELETE FROM KetQuaTuyenSinh WHERE maDanhSach='QA_LIST'");$p->exec("DELETE FROM DanhSachKetQuaTuyenSinh WHERE maDanhSach IN ('QA_LIST','QA_EMPTY_LIST')");
     $p->exec("DELETE FROM KetQuaXetTuyen WHERE maKetQua IN ('QA_RA','QA_RB','QA_RX')");$p->exec("DELETE FROM NguyenVong WHERE maQuyDinh='QA_REG'");$p->exec("DELETE FROM QuyDinhNguyenVong WHERE maQuyDinh='QA_REG'");
     $p->exec("DELETE FROM NguyenVong WHERE maNguyenVong IN ('QA_PREA','QA_PREB','QA_PRED','QA_PREE')");
     $p->exec("DELETE FROM PhanPhongThi WHERE maPhanPhong='QA_PP2'");

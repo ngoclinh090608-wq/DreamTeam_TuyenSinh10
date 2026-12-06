@@ -114,7 +114,6 @@ print('PASS F02 HTTP: totals, export, export role, confirmation and scope change
 # UC21/22 routes: authenticate with the exact actors and reject writes before touching state.
 assert '/auth/login.php' in request(client(), '/publication/tuyen-sinh.php')[2]
 assert request(student, '/publication/tuyen-sinh.php')[0] == 403
-assert request(admin, '/publication/tuyen-sinh.php')[0] == 403
 assert request(student, '/statistics/')[0] == 403
 status, stats, _ = request(admin, '/statistics/?nam=2090&loai=ketqua')
 assert status == 200 and 'Trúng tuyển' in stats
@@ -122,7 +121,15 @@ status, csv, _ = request(admin, '/statistics/?nam=2090&loai=ketqua&export=csv')
 assert status == 200 and 'Trúng tuyển' in csv
 publication = login('hdtuyensinh', 'dreamteam2026')
 assert request(publication, '/statistics/')[0] == 403
+status, approval_page, _ = request(admin, '/publication/tuyen-sinh.php?maDanhSach=QA_LIST')
+assert status == 200 and 'Duyệt kết quả tuyển sinh' in approval_page and 'Phê duyệt danh sách' not in approval_page
 _, page, _ = request(publication, '/publication/tuyen-sinh.php?maDanhSach=QA_LIST')
+assert 'Công bố kết quả tuyển sinh' in page and 'Phê duyệt danh sách' not in page
+approve_post = {'action':'phe_duyet','confirm':'1','maDanhSach':'QA_LIST','csrf_token':token(page)}
+assert request(publication, '/publication/tuyen-sinh.php', approve_post)[0] == 403
+assert request(admin, '/publication/tuyen-sinh.php', {
+    'action':'cong_bo','maDanhSach':'QA_LIST','csrf_token':token(approval_page)
+})[0] == 403
 post = {'action':'cong_bo','maDanhSach':'QA_LIST','csrf_token':'bad'}
 assert 'không hợp lệ' in request(publication, '/publication/tuyen-sinh.php', post)[1]
 post['csrf_token'] = token(page)

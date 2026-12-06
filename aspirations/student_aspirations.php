@@ -496,7 +496,7 @@ require dirname(__DIR__) . '/includes/header.php';
   <!-- Header thông tin màn hình -->
   <div class="aspiration-head">
     <div class="eyebrow">QUY CHẾ TUYỂN SINH LỚP 10 · NĂM HỌC 2026–2027</div>
-    <h1>Quản lý nguyện vọng xét tuyển lớp 10 [LT1]</h1>
+    <h1>Quản lý nguyện vọng xét tuyển lớp 10</h1>
     <p>Học sinh đăng ký tối đa <?= $maxWishes ?> nguyện vọng vào các trường THPT công lập theo thứ tự ưu tiên. Thí sinh có thể thêm, bớt, chỉnh sửa và thay đổi thứ tự ưu tiên trước khi hết thời hạn quy định.</p>
   </div>
 

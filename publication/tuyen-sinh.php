@@ -4,7 +4,9 @@ declare(strict_types=1);
 /** UC22 - Công bố kết quả tuyển sinh - Nguyễn Thị Cẩm Vân. */
 require_once dirname(__DIR__) . '/includes/ui.php';
 require_once dirname(__DIR__) . '/services/admission_publication_service.php';
-require_role(['HD_TUYEN_SINH']);
+$actor = require_role(['BAN_TUYEN_SINH', 'HD_TUYEN_SINH']);
+$isApprover = $actor['vaiTro'] === 'BAN_TUYEN_SINH';
+$isPublisher = $actor['vaiTro'] === 'HD_TUYEN_SINH';
 
 $namInput = trim((string)($_GET['nam'] ?? ''));
 $maDanhSach = trim((string)($_GET['maDanhSach'] ?? ''));
@@ -18,18 +20,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $loiCsrf = ui_csrf_error();
     if ($loiCsrf !== null) {
         $loi = $loiCsrf;
-    } elseif (($_POST['action'] ?? '') === 'cong_bo') {
+    } elseif (in_array(($_POST['action'] ?? ''), ['phe_duyet', 'cong_bo'], true)) {
         $maPost = trim((string)($_POST['maDanhSach'] ?? ''));
-        try {
-            uc22_congBo($maPost);
-            flash_set('success', 'Công bố kết quả tuyển sinh thành công.');
-            ui_redirect('publication/tuyen-sinh.php', ['maDanhSach' => $maPost]);
-        } catch (DomainException | InvalidArgumentException $e) {
-            $loi = $e->getMessage();
-            $maDanhSach = $maPost;
-        } catch (Throwable $e) {
-            error_log('UC22 POST: ' . $e->getMessage());
-            $loi = 'Không thể công bố kết quả. Dữ liệu chưa thay đổi, vui lòng thử lại.';
+        if (($_POST['action'] ?? '') === 'phe_duyet') {
+            if (!$isApprover) tu_choi_truy_cap('publication-approval');
+            if (($_POST['confirm'] ?? '') !== '1') {
+                $loi = 'Vui lòng xác nhận đã kiểm tra danh sách trước khi phê duyệt.';
+                $maDanhSach = $maPost;
+            } else {
+                try {
+                    uc22_pheDuyet($actor, $maPost);
+                    flash_set('success', 'Đã phê duyệt danh sách kết quả tuyển sinh.');
+                    ui_redirect('publication/tuyen-sinh.php', ['maDanhSach' => $maPost]);
+                } catch (DomainException | InvalidArgumentException $e) {
+                    $loi = $e->getMessage();
+                    $maDanhSach = $maPost;
+                } catch (Throwable $e) {
+                    error_log('UC22 approval POST: ' . $e->getMessage());
+                    $loi = 'Không thể phê duyệt kết quả. Dữ liệu chưa thay đổi, vui lòng thử lại.';
+                    $maDanhSach = $maPost;
+                }
+            }
+        } else {
+            if (!$isPublisher) tu_choi_truy_cap();
+            try {
+                uc22_congBo($actor, $maPost);
+                flash_set('success', 'Công bố kết quả tuyển sinh thành công.');
+                ui_redirect('publication/tuyen-sinh.php', ['maDanhSach' => $maPost]);
+            } catch (DomainException | InvalidArgumentException $e) {
+                $loi = $e->getMessage();
+                $maDanhSach = $maPost;
+            } catch (Throwable $e) {
+                error_log('UC22 POST: ' . $e->getMessage());
+                $loi = 'Không thể công bố kết quả. Dữ liệu chưa thay đổi, vui lòng thử lại.';
+                $maDanhSach = $maPost;
+            }
         }
     }
 }
@@ -44,7 +69,7 @@ try {
     if ($maDanhSach !== '') {
         $chiTiet = uc22_chiTiet($maDanhSach);
         if ($chiTiet === null) throw new InvalidArgumentException('Không tìm thấy danh sách kết quả tuyển sinh.');
-        $dieuKien = uc22_kiemTra($chiTiet);
+        $dieuKien = $isApprover ? uc22_kiemTraDuLieu($chiTiet) : uc22_kiemTra($chiTiet);
     }
 } catch (InvalidArgumentException $e) {
     $loi = $e->getMessage();
@@ -53,8 +78,14 @@ try {
     $loi = 'Không thể tải dữ liệu công bố. Vui lòng kiểm tra kết nối MySQL.';
 }
 
-ui_page_start('publication', 'Công bố kết quả tuyển sinh', 'HỘI ĐỒNG TUYỂN SINH',
-    'Kiểm tra kết quả xét tuyển đã phê duyệt và công bố để thí sinh tra cứu.');
+ui_page_start(
+    $isApprover ? 'publication-approval' : 'publication',
+    $isApprover ? 'Duyệt kết quả tuyển sinh' : 'Công bố kết quả tuyển sinh',
+    $isApprover ? 'BAN TUYỂN SINH SỞ GD&ĐT' : 'HỘI ĐỒNG TUYỂN SINH',
+    $isApprover
+        ? 'Kiểm tra điều kiện và phê duyệt danh sách kết quả xét tuyển.'
+        : 'Kiểm tra danh sách đã được Ban Tuyển sinh phê duyệt và công bố để thí sinh tra cứu.'
+);
 ?>
 <div class="uc22-page">
     <?php ui_flashes(); ?>
@@ -63,7 +94,7 @@ ui_page_start('publication', 'Công bố kết quả tuyển sinh', 'HỘI ĐỒ
     <?php endif; ?>
 
     <section class="uc22-card">
-        <h2>Bộ lọc danh sách công bố</h2>
+        <h2><?= $isApprover ? 'Lọc danh sách cần phê duyệt' : 'Bộ lọc danh sách công bố' ?></h2>
         <p>Chọn năm tuyển sinh để xem các danh sách đã lập.</p>
         <form method="get" action="<?= e(url('publication/tuyen-sinh.php')) ?>" class="uc22-filter">
             <div class="uc22-field">
@@ -99,8 +130,18 @@ ui_page_start('publication', 'Công bố kết quả tuyển sinh', 'HỘI ĐỒ
                             <td><?= e((string)$row['namTuyenSinh']) ?></td>
                             <td><?= e($row['tenDot']) ?></td>
                             <td><?= e(number_format((int)$row['tongKetQua'], 0, ',', '.')) ?></td>
-                            <td><span class="uc22-badge <?= $row['trangThaiPheDuyet'] === 'Đã phê duyệt' ? 'uc22-good' : 'uc22-wait' ?>"><?= e($row['trangThaiPheDuyet']) ?></span></td>
-                            <td><span class="uc22-badge <?= $row['trangThaiCongBo'] === 'Đã công bố' ? 'uc22-good' : 'uc22-wait' ?>"><?= e($row['trangThaiCongBo']) ?></span></td>
+                            <td>
+                                <span class="uc22-badge <?= $row['trangThaiPheDuyet'] === 'Đã phê duyệt' ? 'uc22-good' : 'uc22-wait' ?>"><?= e($row['trangThaiPheDuyet']) ?></span>
+                                <?php if ($row['trangThaiPheDuyet'] === 'Đã phê duyệt'): ?>
+                                    <br><small><?= e($row['tenNguoiPheDuyet'] ?: 'Chưa ghi nhận (dữ liệu cũ)') ?><?= $row['maTaiKhoanPheDuyet'] ? ' · ' . e($row['maTaiKhoanPheDuyet']) : '' ?><?= $row['thoiDiemPheDuyet'] ? ' · ' . e($row['thoiDiemPheDuyet']) : '' ?></small>
+                                <?php endif; ?>
+                            </td>
+                            <td>
+                                <span class="uc22-badge <?= $row['trangThaiCongBo'] === 'Đã công bố' ? 'uc22-good' : 'uc22-wait' ?>"><?= e($row['trangThaiCongBo']) ?></span>
+                                <?php if ($row['trangThaiCongBo'] === 'Đã công bố'): ?>
+                                    <br><small><?= e($row['tenNguoiCongBo'] ?: 'Chưa ghi nhận (dữ liệu cũ)') ?><?= $row['maTaiKhoanCongBo'] ? ' · ' . e($row['maTaiKhoanCongBo']) : '' ?><?= $row['thoiDiemCongBo'] ? ' · ' . e($row['thoiDiemCongBo']) : '' ?></small>
+                                <?php endif; ?>
+                            </td>
                             <td><a class="uc22-btn uc22-btn-small" href="<?= e(url('publication/tuyen-sinh.php', ['nam' => $namInput, 'maDanhSach' => $row['maDanhSach']])) ?>#uc22-detail">Xem chi tiết</a></td>
                         </tr>
                     <?php endforeach; ?>
@@ -126,7 +167,29 @@ ui_page_start('publication', 'Công bố kết quả tuyển sinh', 'HỘI ĐỒ
                 <div><span>Trạng thái công bố</span><strong class="uc22-stat-text"><?= e($chiTiet['trangThaiCongBo']) ?></strong></div>
             </div>
 
-            <?php if ($dieuKien): ?>
+            <?php if ($isApprover && $chiTiet['trangThaiPheDuyet'] === 'Đã phê duyệt'): ?>
+                <div class="uc22-confirm">
+                    Danh sách đã được phê duyệt<?= $chiTiet['tenNguoiPheDuyet'] ? ' bởi ' . e($chiTiet['tenNguoiPheDuyet']) : '' ?><?= $chiTiet['thoiDiemPheDuyet'] ? ' · ' . e($chiTiet['thoiDiemPheDuyet']) : '' ?>.
+                </div>
+            <?php elseif ($isApprover && $chiTiet['trangThaiCongBo'] === 'Đã công bố'): ?>
+                <div class="uc22-confirm">Danh sách đã được công bố; không thể phê duyệt lại.</div>
+            <?php elseif ($isApprover && $dieuKien): ?>
+                <div class="uc22-alert uc22-alert-warning">
+                    <strong>Chưa đủ điều kiện phê duyệt:</strong>
+                    <ul><?php foreach ($dieuKien as $item): ?><li><?= e($item) ?></li><?php endforeach; ?></ul>
+                </div>
+            <?php elseif ($isApprover): ?>
+                <form method="post" class="uc22-actions">
+                    <?= csrf_field() ?>
+                    <input type="hidden" name="maDanhSach" value="<?= e($maDanhSach) ?>">
+                    <label><input type="checkbox" name="confirm" value="1" required> Tôi xác nhận đã kiểm tra và phê duyệt danh sách này.</label>
+                    <button class="uc22-btn uc22-btn-primary" name="action" value="phe_duyet" type="submit">Phê duyệt danh sách</button>
+                </form>
+            <?php elseif ($chiTiet['trangThaiCongBo'] === 'Đã công bố'): ?>
+                <div class="uc22-confirm">
+                    Danh sách đã được công bố<?= $chiTiet['tenNguoiCongBo'] ? ' bởi ' . e($chiTiet['tenNguoiCongBo']) : '' ?><?= $chiTiet['thoiDiemCongBo'] ? ' · ' . e($chiTiet['thoiDiemCongBo']) : '' ?>.
+                </div>
+            <?php elseif ($dieuKien): ?>
                 <div class="uc22-alert uc22-alert-warning">
                     <strong>Chưa đủ điều kiện công bố:</strong>
                     <ul><?php foreach ($dieuKien as $item): ?><li><?= e($item) ?></li><?php endforeach; ?></ul>

@@ -218,3 +218,88 @@ function uc17_save(array $actor, string $exam, string $fingerprint, array $optio
         $pdo->commit(); return $listId;
     } catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); throw $e; }
 }
+
+function uc17_tao_excel_trung_tuyen(array $rows): string {
+    $path = sys_get_temp_dir() . '/uc17-trung-tuyen-' . bin2hex(random_bytes(16)) . '.xlsx';
+    $xmlHeader = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' . "\n";
+    $contentTypes = $xmlHeader
+        . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+        . '<Default Extension="xml" ContentType="application/xml"/>'
+        . '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
+        . '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+        . '</Types>';
+    $rels = $xmlHeader
+        . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>'
+        . '</Relationships>';
+    $workbook = $xmlHeader
+        . '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+        . '<sheets><sheet name="Trung tuyen" sheetId="1" r:id="rId1"/></sheets>'
+        . '</workbook>';
+    $workbookRels = $xmlHeader
+        . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        . '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
+        . '</Relationships>';
+
+    $data = [['STT', 'Mã thí sinh', 'Họ và tên', 'Số báo danh', 'Nguyện vọng', 'Trường trúng tuyển', 'Điểm xét tuyển']];
+    foreach ($rows as $index => $row) {
+        $data[] = [$index + 1, $row['maThiSinh'], $row['hoTen'], $row['soBaoDanh'] ?? '',
+            'NV' . (int)$row['thuTuNguyenVong'], $row['tenTruongTHPT'] ?? '', $row['diemXetTuyen'] ?? ''];
+    }
+
+    $sheetXml = $xmlHeader
+        . '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+        . '<cols><col min="1" max="1" width="8" customWidth="1"/><col min="2" max="2" width="20" customWidth="1"/>'
+        . '<col min="3" max="3" width="30" customWidth="1"/><col min="4" max="4" width="18" customWidth="1"/>'
+        . '<col min="5" max="5" width="14" customWidth="1"/><col min="6" max="6" width="32" customWidth="1"/>'
+        . '<col min="7" max="7" width="18" customWidth="1"/></cols><sheetData>';
+    foreach ($data as $rowIndex => $values) {
+        $rowNumber = $rowIndex + 1;
+        $sheetXml .= '<row r="' . $rowNumber . '">';
+        foreach ($values as $columnIndex => $value) {
+            $cellRef = chr(65 + $columnIndex) . $rowNumber;
+            $value = (string)$value;
+            if ($rowIndex > 0 && $columnIndex === 6 && $value !== '' && is_numeric($value)) {
+                $sheetXml .= '<c r="' . $cellRef . '"><v>' . $value . '</v></c>';
+            } else {
+                $escaped = htmlspecialchars($value, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+                $sheetXml .= '<c r="' . $cellRef . '" t="inlineStr"><is><t xml:space="preserve">' . $escaped . '</t></is></c>';
+            }
+        }
+        $sheetXml .= '</row>';
+    }
+    $sheetXml .= '</sheetData></worksheet>';
+
+    if (class_exists('ZipArchive')) {
+        $zip = new ZipArchive();
+        if ($zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
+            throw new RuntimeException('Không thể khởi tạo file Excel xét tuyển.');
+        }
+        $zip->addFromString('[Content_Types].xml', $contentTypes);
+        $zip->addFromString('_rels/.rels', $rels);
+        $zip->addFromString('xl/workbook.xml', $workbook);
+        $zip->addFromString('xl/_rels/workbook.xml.rels', $workbookRels);
+        $zip->addFromString('xl/worksheets/sheet1.xml', $sheetXml);
+        $zip->close();
+        return $path;
+    }
+
+    $zipPath = sys_get_temp_dir() . '/uc17-trung-tuyen-' . bin2hex(random_bytes(16)) . '.zip';
+    try {
+        $phar = new PharData($zipPath, 0, null, Phar::ZIP);
+        $phar['[Content_Types].xml'] = $contentTypes;
+        $phar['_rels/.rels'] = $rels;
+        $phar['xl/workbook.xml'] = $workbook;
+        $phar['xl/_rels/workbook.xml.rels'] = $workbookRels;
+        $phar['xl/worksheets/sheet1.xml'] = $sheetXml;
+        unset($phar);
+        rename($zipPath, $path);
+        return $path;
+    } catch (Throwable $e) {
+        unset($phar);
+        @unlink($zipPath);
+        @unlink($path);
+        throw $e;
+    }
+}

@@ -28,6 +28,12 @@ Mở `http://localhost/DreamTeam_TuyenSinh10/admission/`. Đăng nhập `hdtuyen
 
 Dữ liệu/chỉ tiêu/điểm thay đổi sau xem trước yêu cầu tính lại. Lưu thực hiện trong transaction; khi lỗi, kết quả trước đó được giữ nguyên. Không ghi đè kết quả đang nằm trong danh sách khác, đã phê duyệt/công bố hoặc có hồ sơ nhập học. Lịch sử ghi người xác nhận, cấu hình hệ số/điểm cộng/chỉ tiêu/phương án bằng điểm và điểm chuẩn.
 
+### Phê duyệt và công bố (UC22)
+
+Danh sách UC17 tạo ban đầu ở trạng thái chưa phê duyệt/chưa công bố. Ban Tuyển sinh Sở GD&ĐT kiểm tra điều kiện và phê duyệt; hệ thống lưu mã tài khoản, tên hiển thị và thời điểm phê duyệt. Sau đó Hội đồng tuyển sinh công bố; mã tài khoản, tên và thời điểm công bố cũng được lưu. Danh sách cũ chưa có dấu vết người thao tác sẽ hiển thị là chưa ghi nhận, không suy đoán từ tài khoản hoặc thời gian khác.
+
+Với database đã cài, sao lưu trước rồi áp dụng riêng `database/migrations/20261206_admission_approval_audit.sql`. Cài mới lấy các cột từ `database/tables/029_DanhSachKetQuaTuyenSinh.sql`.
+
 Hiện hỗ trợ thi tuyển **hệ thường**, ba môn `TOAN`, `VAN`, `NN`, một kỳ thi trong mỗi đợt. Có nguyện vọng chuyên, nhiều chỉ tiêu/hệ cho cùng trường hoặc nhiều kỳ thi trong cùng đợt sẽ báo lỗi để tránh áp dụng sai công thức. Chưa hỗ trợ điểm học bạ hoặc công thức môn chuyên vì tài liệu/schema chưa đủ cấu hình các quy tắc đó.
 
 Demo có 380 bài chưa chấm và kết quả nhập học/danh sách cũ, nên UC17 có thể báo chưa đủ điều kiện hoặc chặn ghi đè; đó là kiểm tra nghiệp vụ. Không tự điền điểm giả hoặc reset demo chỉ để chạy được.

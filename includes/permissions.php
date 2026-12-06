@@ -38,6 +38,7 @@ const QUYEN_MODULE = [
     'admission'      => ['HD_TUYEN_SINH'],                           // UC17 xét tuyển
     'enrollment'     => ['HOC_SINH', 'HD_TUYEN_SINH'],               // UC19, UC20 nhập học
     'publication'    => ['BAN_TUYEN_SINH', 'HD_TUYEN_SINH'],         // UC15 công bố điểm, UC22 công bố kết quả tuyển sinh
+    'publication-approval' => ['BAN_TUYEN_SINH'],                    // UC22 phê duyệt kết quả tuyển sinh
     'statistics'     => ['BAN_TUYEN_SINH'],                          // UC21 thống kê tuyển sinh
 ];
 
@@ -84,6 +85,7 @@ function dashboard_quick_links(?array $user): array {
         ['admission', 'admission/', 'Xét tuyển nguyện vọng', 'Xử lý kết quả xét tuyển', '◇', null],
         ['enrollment', 'enrollment/', 'Nhập học', 'Theo dõi tình trạng nhập học', '☑', null],
         ['publication', 'publication/diem-thi.php', 'Công bố điểm thi', 'Quản lý trạng thái công bố điểm', '◉', ['BAN_TUYEN_SINH']],
+        ['publication-approval', 'publication/tuyen-sinh.php', 'Duyệt kết quả tuyển sinh', 'Kiểm tra và phê duyệt danh sách xét tuyển', '✓', ['BAN_TUYEN_SINH']],
         ['publication', 'publication/tuyen-sinh.php', 'Công bố tuyển sinh', 'Quản lý kết quả tuyển sinh', '◉', ['HD_TUYEN_SINH']],
         ['councils', 'councils/', 'Hội đồng thi', 'Quản lý thông tin hội đồng', '♧', null],
         ['statistics', 'statistics/', 'Thống kê tuyển sinh', 'Theo dõi số liệu tuyển sinh', '▥', null],

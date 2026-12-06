@@ -7,7 +7,17 @@ require_once __DIR__ . '/appeal_service.php';
 
 function uc22_danhSachNam(): array
 {
-    return db()->query('SELECT DISTINCT namTuyenSinh FROM DanhSachKetQuaTuyenSinh ORDER BY namTuyenSinh DESC')
+    return db()->query("
+        SELECT DISTINCT ds.namTuyenSinh
+        FROM DanhSachKetQuaTuyenSinh ds
+        WHERE EXISTS (
+            SELECT 1
+            FROM KetQuaTuyenSinh k
+            WHERE k.maDanhSach COLLATE utf8mb4_unicode_ci
+                = ds.maDanhSach COLLATE utf8mb4_unicode_ci
+        )
+        ORDER BY ds.namTuyenSinh DESC
+    ")
         ->fetchAll(PDO::FETCH_COLUMN);
 }
 
@@ -29,6 +39,12 @@ function uc22_danhSach(int $nam): array
 
             ds.trangThaiPheDuyet,
             ds.trangThaiCongBo,
+            ds.maTaiKhoanPheDuyet,
+            ds.tenNguoiPheDuyet,
+            ds.thoiDiemPheDuyet,
+            ds.maTaiKhoanCongBo,
+            ds.tenNguoiCongBo,
+            ds.thoiDiemCongBo,
 
             (
                 SELECT COUNT(*)
@@ -40,6 +56,12 @@ function uc22_danhSach(int $nam): array
         FROM DanhSachKetQuaTuyenSinh ds
 
         WHERE (:nam = 0 OR ds.namTuyenSinh = :nam2)
+          AND EXISTS (
+              SELECT 1
+              FROM KetQuaTuyenSinh k
+              WHERE k.maDanhSach COLLATE utf8mb4_unicode_ci
+                  = ds.maDanhSach COLLATE utf8mb4_unicode_ci
+          )
 
         ORDER BY
             ds.namTuyenSinh DESC,
@@ -72,11 +94,23 @@ function uc22_chiTiet(string $maDanhSach, bool $lock = false): ?array
             ) AS tenDot,
 
             ds.trangThaiPheDuyet,
-            ds.trangThaiCongBo
+            ds.trangThaiCongBo,
+            ds.maTaiKhoanPheDuyet,
+            ds.tenNguoiPheDuyet,
+            ds.thoiDiemPheDuyet,
+            ds.maTaiKhoanCongBo,
+            ds.tenNguoiCongBo,
+            ds.thoiDiemCongBo
 
         FROM DanhSachKetQuaTuyenSinh ds
 
         WHERE ds.maDanhSach = :ma
+          AND EXISTS (
+              SELECT 1
+              FROM KetQuaTuyenSinh k
+              WHERE k.maDanhSach COLLATE utf8mb4_unicode_ci
+                  = ds.maDanhSach COLLATE utf8mb4_unicode_ci
+          )
 
         LIMIT 1
     ");
@@ -151,16 +185,10 @@ function uc22_tienDoChamThi(string $maDot): array
             'daCongBo' => (int)$row['daCongBo']];
 }
 
-/** Kiểm tra trước khi công bố, chỉ trả về các nguyên nhân chưa đủ điều kiện. */
-function uc22_kiemTra(array $ds): array
+/** Kiểm tra dữ liệu và các mốc tuyển sinh; dùng trước cả phê duyệt lẫn công bố. */
+function uc22_kiemTraDuLieu(array $ds): array
 {
     $loi = [];
-    if ($ds['trangThaiPheDuyet'] !== 'Đã phê duyệt') {
-        $loi[] = 'Danh sách chưa được phê duyệt.';
-    }
-    if ($ds['trangThaiCongBo'] === 'Đã công bố') {
-        $loi[] = 'Danh sách đã được công bố trước đó.';
-    }
     if ($ds['tong'] === 0) $loi[] = 'Danh sách chưa có kết quả xét tuyển.';
     if ($ds['chuaXet'] > 0) $loi[] = 'Còn ' . $ds['chuaXet'] . ' kết quả chưa xét tuyển.';
     $winners = [];
@@ -217,9 +245,78 @@ function uc22_kiemTra(array $ds): array
     return $loi;
 }
 
-/** Publish and create missing enrollment records atomically; preserve any existing confirmations. */
-function uc22_congBo(string $maDanhSach): void
+/** Kiểm tra trước khi công bố, chỉ trả về các nguyên nhân chưa đủ điều kiện. */
+function uc22_kiemTra(array $ds): array
 {
+    $loi = [];
+    if ($ds['trangThaiPheDuyet'] !== 'Đã phê duyệt') $loi[] = 'Danh sách chưa được phê duyệt.';
+    if ($ds['trangThaiCongBo'] === 'Đã công bố') $loi[] = 'Danh sách đã được công bố trước đó.';
+    return [...$loi, ...uc22_kiemTraDuLieu($ds)];
+}
+
+function uc22_nguoiThaoTac(array $actor, string $role): array
+{
+    if (($actor['vaiTro'] ?? '') !== $role) {
+        throw new DomainException('Tài khoản không có quyền thực hiện thao tác này.');
+    }
+    $accountId = trim((string)($actor['maTaiKhoan'] ?? ''));
+    $name = trim((string)($actor['hoTen'] ?? ''));
+    $nameLength = function_exists('mb_strlen') ? mb_strlen($name, 'UTF-8') : strlen($name);
+    if ($accountId === '' || strlen($accountId) > 20 || $name === '' || $nameLength > 100) {
+        throw new DomainException('Không thể ghi nhận tài khoản thực hiện thao tác.');
+    }
+    return [$accountId, $name];
+}
+
+/** Approve a validated list as the Admissions Office and record its audit actor. */
+function uc22_pheDuyet(array $actor, string $maDanhSach): void
+{
+    [$accountId, $name] = uc22_nguoiThaoTac($actor, 'BAN_TUYEN_SINH');
+    if ($maDanhSach === '' || strlen($maDanhSach) > 20) {
+        throw new InvalidArgumentException('Mã danh sách không hợp lệ.');
+    }
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        $lock = $pdo->prepare('SELECT maDanhSach FROM DanhSachKetQuaTuyenSinh WHERE maDanhSach = :ma FOR UPDATE');
+        $lock->execute([':ma' => $maDanhSach]);
+        if (!$lock->fetch()) throw new DomainException('Không tìm thấy danh sách kết quả.');
+
+        $ds = uc22_chiTiet($maDanhSach, true);
+        if ($ds === null) throw new DomainException('Không tìm thấy danh sách kết quả.');
+        if ($ds['trangThaiPheDuyet'] === 'Đã phê duyệt') throw new DomainException('Danh sách đã được phê duyệt trước đó.');
+        if ($ds['trangThaiCongBo'] === 'Đã công bố') throw new DomainException('Danh sách đã được công bố, không thể phê duyệt lại.');
+        $loi = uc22_kiemTraDuLieu($ds);
+        if ($loi) throw new DomainException(implode(' ', $loi));
+
+        $stmt = $pdo->prepare("
+            UPDATE DanhSachKetQuaTuyenSinh
+            SET trangThaiPheDuyet = 'Đã phê duyệt',
+                maTaiKhoanPheDuyet = :account,
+                tenNguoiPheDuyet = :name,
+                thoiDiemPheDuyet = :time
+            WHERE maDanhSach = :ma
+              AND trangThaiPheDuyet = 'Chưa phê duyệt'
+              AND trangThaiCongBo <> 'Đã công bố'
+        ");
+        $stmt->execute([
+            ':account' => $accountId,
+            ':name' => $name,
+            ':time' => (new DateTimeImmutable('now', new DateTimeZone('Asia/Ho_Chi_Minh')))->format('Y-m-d H:i:s'),
+            ':ma' => $maDanhSach,
+        ]);
+        if ($stmt->rowCount() !== 1) throw new DomainException('Trạng thái danh sách đã thay đổi. Vui lòng tải lại.');
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        throw $e;
+    }
+}
+
+/** Publish and create missing enrollment records atomically; preserve any existing confirmations. */
+function uc22_congBo(array $actor, string $maDanhSach): void
+{
+    [$accountId, $name] = uc22_nguoiThaoTac($actor, 'HD_TUYEN_SINH');
     if ($maDanhSach === '' || strlen($maDanhSach) > 20) {
         throw new InvalidArgumentException('Mã danh sách không hợp lệ.');
     }
@@ -237,12 +334,20 @@ function uc22_congBo(string $maDanhSach): void
 
         $stmt = $pdo->prepare("
             UPDATE DanhSachKetQuaTuyenSinh
-            SET trangThaiCongBo = 'Đã công bố'
+            SET trangThaiCongBo = 'Đã công bố',
+                maTaiKhoanCongBo = COALESCE(maTaiKhoanCongBo, :account),
+                tenNguoiCongBo = COALESCE(tenNguoiCongBo, :name),
+                thoiDiemCongBo = COALESCE(thoiDiemCongBo, :time)
             WHERE maDanhSach = :ma
               AND trangThaiPheDuyet = 'Đã phê duyệt'
               AND trangThaiCongBo <> 'Đã công bố'
         ");
-        $stmt->execute([':ma' => $maDanhSach]);
+        $stmt->execute([
+            ':account' => $accountId,
+            ':name' => $name,
+            ':time' => (new DateTimeImmutable('now', new DateTimeZone('Asia/Ho_Chi_Minh')))->format('Y-m-d H:i:s'),
+            ':ma' => $maDanhSach,
+        ]);
         if ($stmt->rowCount() !== 1) throw new DomainException('Trạng thái danh sách đã thay đổi. Vui lòng tải lại.');
         $winners = $pdo->prepare("SELECT kq.maKetQua, tt.maTinhTrang
             FROM KetQuaTuyenSinh k

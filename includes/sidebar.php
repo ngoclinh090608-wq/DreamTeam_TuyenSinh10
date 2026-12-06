@@ -8,6 +8,7 @@ $nav_sections = [
 ];
 if (has_role($sidebarUser, ['BAN_TUYEN_SINH'])) {
     unset($nav_sections['TUYỂN SINH']);
+    $nav_sections['KẾT QUẢ'][] = ['publication-approval', 'Duyệt tuyển sinh', '✓'];
     $nav_sections['TỔ CHỨC THI'] = [
         ['exam', 'Kỳ thi & phòng thi', '▣'],
         ['councils', 'Hội đồng thi', '♧'],
@@ -32,13 +33,15 @@ $isAdmissionsOffice = has_role($sidebarUser, ['BAN_TUYEN_SINH']);
    $navPath = match ($navKey) {
        'exam' => $examAuthor ? 'exam/phan-cong-ra-de.php' : 'exam/',
        'publication' => $isAdmissionsOffice ? 'publication/diem-thi.php' : 'publication/tuyen-sinh.php',
+       'publication-approval' => 'publication/tuyen-sinh.php',
        default => $navKey . '/',
    };
    if ($navKey === 'publication') {
        $label = $isAdmissionsOffice ? 'Công bố điểm thi' : 'Công bố kết quả tuyển sinh';
    }
    ?>
-   <a class="side-link<?= ($active ?? '') === $navKey ? ' is-active' : '' ?>" href="<?= e(url($navPath)) ?>"><span class="side-symbol"><?= e($symbol) ?></span><span><?= e($label) ?></span><?= ($active ?? '') === $navKey ? '<span class="side-active-dot"></span>' : '' ?></a>
+   <?php $isActive = ($active ?? '') === $navKey; ?>
+   <a class="side-link<?= $isActive ? ' is-active' : '' ?>" href="<?= e(url($navPath)) ?>"><span class="side-symbol"><?= e($symbol) ?></span><span><?= e($label) ?></span><?= $isActive ? '<span class="side-active-dot"></span>' : '' ?></a>
   <?php endforeach; ?>
   </section>
  <?php endforeach; ?>

@@ -6,6 +6,62 @@ $actor = require_module('admission');
 $examId = ui_input('exam'); $error = ''; $plan = null; $schools = []; $exams = []; $history = []; $registrations = [];
 $options = ['weights'=>['TOAN'=>1,'VAN'=>1,'NN'=>1], 'allocation'=>[], 'ties'=>[], 'bonuses'=>[]];
 
+if (ui_input('download') === '1') {
+    $listId = ui_input('list');
+    $downloadExamId = ui_input('exam');
+    if (!preg_match('/\A[A-Za-z0-9_-]{1,20}\z/', $listId) || $downloadExamId === '') {
+        http_response_code(400);
+        header('Content-Type: text/plain; charset=UTF-8');
+        exit('Yêu cầu tải danh sách không hợp lệ.');
+    }
+    try {
+        $listStmt = db()->prepare("SELECT ds.maDanhSach, ds.namTuyenSinh
+            FROM XetTuyenLanChay r
+            JOIN DanhSachKetQuaTuyenSinh ds ON ds.maDanhSach = r.maDanhSach
+            WHERE r.maDanhSach = ? AND r.maKyThi = ? LIMIT 1");
+        $listStmt->execute([$listId, $downloadExamId]);
+        $list = $listStmt->fetch();
+        if (!$list) {
+            http_response_code(404);
+            header('Content-Type: text/plain; charset=UTF-8');
+            exit('Không tìm thấy danh sách xét tuyển.');
+        }
+
+        $rowsStmt = db()->prepare("SELECT ts.maThiSinh, ts.hoTen, ts.soBaoDanh, nv.thuTuNguyenVong,
+                th.tenTruongTHPT, kq.diemXetTuyen
+            FROM KetQuaTuyenSinh ds
+            JOIN KetQuaXetTuyen kq ON kq.maKetQua = ds.maKetQuaXetTuyen
+            JOIN ThiSinh ts ON ts.maThiSinh = kq.maThiSinh
+            JOIN NguyenVong nv ON nv.maNguyenVong = kq.maNguyenVong
+            LEFT JOIN TruongTHPT th ON th.maTruongTHPT = kq.maTruongTHPT
+            WHERE ds.maDanhSach = ? AND kq.trangThaiXetTuyen = 'Trúng tuyển'
+            ORDER BY th.tenTruongTHPT, ts.hoTen, ts.maThiSinh");
+        $rowsStmt->execute([$listId]);
+        $rows = $rowsStmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $file = uc17_tao_excel_trung_tuyen($rows);
+        try {
+            $fileSize = filesize($file);
+            if ($fileSize === false) throw new RuntimeException('Không thể đọc file Excel danh sách xét tuyển.');
+            while (ob_get_level() > 0 && ob_end_clean()) {
+            }
+            header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            header('Content-Disposition: attachment; filename="danh-sach-trung-tuyen-lop-10-' . (int)$list['namTuyenSinh'] . '.xlsx"');
+            header('Cache-Control: private, no-store');
+            header('Content-Length: ' . $fileSize);
+            readfile($file);
+        } finally {
+            if (is_file($file)) unlink($file);
+        }
+        exit;
+    } catch (Throwable $e) {
+        error_log('UC17 export: ' . $e->getMessage());
+        http_response_code(503);
+        header('Content-Type: text/plain; charset=UTF-8');
+        exit('Không thể tải danh sách xét tuyển lúc này. Vui lòng thử lại sau.');
+    }
+}
+
 function uc17_bonus_upload_rows(array $file): string {
     $uploadError = $file['error'] ?? UPLOAD_ERR_NO_FILE;
     if ($uploadError === UPLOAD_ERR_NO_FILE) return '';
@@ -91,7 +147,11 @@ try {
         $plan = uc17_preview($examId, $options);
         if (!$plan['unresolved']) $_SESSION['uc17_preview'] = ['exam'=>$examId,'options'=>$options,'plan'=>$plan,'fingerprint'=>$plan['fingerprint'],'nonce'=>bin2hex(random_bytes(16)),'time'=>time()];
     }
-    $stmt = db()->prepare('SELECT * FROM XetTuyenLanChay WHERE maKyThi=? ORDER BY thoiGian DESC,maLan DESC LIMIT 10');
+    $stmt = db()->prepare("SELECT r.*, ds.namTuyenSinh
+        FROM XetTuyenLanChay r
+        JOIN DanhSachKetQuaTuyenSinh ds ON ds.maDanhSach = r.maDanhSach
+        WHERE r.maKyThi = ?
+        ORDER BY r.thoiGian DESC, r.maLan DESC LIMIT 10");
     $stmt->execute([$examId]); $history = $stmt->fetchAll();
 } catch (BusinessException $e) { $error = $e->getMessage(); }
 catch (Throwable $e) { error_log('UC17: ' . $e->getMessage()); $error = 'Không thể tải hoặc lưu kết quả xét tuyển lúc này. Vui lòng thử lại sau.'; }
@@ -121,13 +181,19 @@ if ($error !== '') ui_notice('error',$error);
 <p>Hệ thống kiểm tra thời hạn phúc khảo 7 ngày từ ngày sau công bố điểm và yêu cầu phúc khảo còn chờ xử lý. Nếu dữ liệu đổi sau xem trước, cần tính lại trước khi lưu.</p>
 <button class="btn btn-primary" type="submit"<?= !$schools ? ' disabled' : '' ?>>Chạy xét tuyển và xem trước</button>
 </form></section>
-<?php if ($plan): ?>
+<?php if ($plan):
+    $schoolNames = array_column($schools, 'tenTruongTHPT', 'maTruongTHPT');
+?>
 <section class="panel" style="padding:20px;margin-bottom:20px"><h2>Danh sách dự kiến</h2>
 <p><?= (int)$plan['accepted'] ?> thí sinh dự kiến trúng tuyển. Chưa ghi dữ liệu chính thức.</p>
-<?php foreach ($plan['warnings'] as $warning) ui_notice('warning',$warning); ?>
-<div class="table-scroll"><table class="data-table"><thead><tr><th>Trường</th><th>NV</th><th>Số trúng tuyển</th><th>Điểm chuẩn dự kiến</th></tr></thead><tbody><?php foreach ($plan['cutoffs'] as $school=>$priorities): foreach ($priorities as $nv=>$cutoff): ?><tr><td><?= e($school) ?></td><td>NV<?= (int)$nv ?></td><td><?= (int)$cutoff['count'] ?></td><td><?= $cutoff['score'] === null ? '—' : e(number_format($cutoff['score'],2)) ?></td></tr><?php endforeach; endforeach; ?></tbody></table></div>
-<div class="table-scroll"><table class="data-table"><thead><tr><th>Thí sinh</th><th>Họ tên</th><th>NV</th><th>Trường</th><th>Điểm xét tuyển</th><th>Kết quả</th><th>Lý do</th></tr></thead><tbody><?php foreach ($plan['rows'] as $row): ?><tr><td><?= e($row['maThiSinh']) ?></td><td><?= e($row['hoTen']) ?></td><td>NV<?= (int)$row['thuTuNguyenVong'] ?></td><td><?= e($row['maTruongTHPT']) ?></td><td><?= $row['diem'] === null ? '—' : e(number_format($row['diem'],2)) ?></td><td><?= e($row['trangThai']) ?></td><td><?= e($row['lyDo']) ?></td></tr><?php endforeach; ?></tbody></table></div>
+<?php foreach ($plan['warnings'] as $warning):
+    [$schoolCode, $message] = array_pad(explode(' NV', $warning, 2), 2, null);
+    $label = $schoolNames[$schoolCode] ?? $schoolCode;
+    ui_notice('warning', $message === null ? $warning : $label . ' NV' . $message);
+endforeach; ?>
+<div class="table-scroll"><table class="data-table"><thead><tr><th>Trường</th><th>NV</th><th>Số trúng tuyển</th><th>Điểm chuẩn dự kiến</th></tr></thead><tbody><?php foreach ($plan['cutoffs'] as $school=>$priorities): foreach ($priorities as $nv=>$cutoff): ?><tr><td><?= e($schoolNames[$school] ?? $school) ?></td><td>NV<?= (int)$nv ?></td><td><?= (int)$cutoff['count'] ?></td><td><?= $cutoff['score'] === null ? '—' : e(number_format($cutoff['score'],2)) ?></td></tr><?php endforeach; endforeach; ?></tbody></table></div>
+<div class="table-scroll"><table class="data-table"><thead><tr><th>Thí sinh</th><th>Họ tên</th><th>NV</th><th>Trường</th><th>Điểm xét tuyển</th><th>Kết quả</th><th>Lý do</th></tr></thead><tbody><?php foreach ($plan['rows'] as $row): ?><tr><td><?= e($row['maThiSinh']) ?></td><td class="admission-candidate-name"><?= e($row['hoTen']) ?></td><td>NV<?= (int)$row['thuTuNguyenVong'] ?></td><td><?= e($schoolNames[$row['maTruongTHPT']] ?? $row['maTruongTHPT']) ?></td><td><?= $row['diem'] === null ? '—' : e(number_format($row['diem'],2)) ?></td><td><?= e($row['trangThai']) ?></td><td><?= e($row['lyDo']) ?></td></tr><?php endforeach; ?></tbody></table></div>
 <?php if (!$plan['unresolved']): ?><form method="post" action="<?= e(url('admission/')) ?>"><?= csrf_field() ?><input type="hidden" name="action" value="save"><input type="hidden" name="exam" value="<?= e($examId) ?>"><input type="hidden" name="preview" value="<?= e($_SESSION['uc17_preview']['nonce']) ?>"><p><label><input type="checkbox" name="confirm" value="1" required> Tôi đã kiểm tra danh sách dự kiến và xác nhận lưu kết quả.</label></p><button class="btn btn-primary" type="submit">Lưu kết quả xét tuyển chính thức</button></form><?php endif; ?>
 </section><?php endif; ?>
-<section class="panel" style="padding:20px"><h2>Lịch sử xét tuyển</h2><?php if (!$history): ?><p>Chưa có lần xét tuyển cho kỳ thi này.</p><?php else: ?><div class="table-scroll"><table class="data-table"><thead><tr><th>Thời gian</th><th>Người xác nhận</th><th>Danh sách</th><th>Trúng tuyển</th><th>Cấu hình đã lưu</th></tr></thead><tbody><?php foreach ($history as $run): ?><tr><td><?= e($run['thoiGian']) ?></td><td><?= e($run['nguoiThucHien']) ?></td><td><?= e($run['maDanhSach']) ?></td><td><?= (int)$run['tongTrungTuyen'] ?></td><td><details><summary>Xem cấu hình và điểm chuẩn</summary><pre style="white-space:pre-wrap"><?= e(json_encode(json_decode($run['thongSo'],true), JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE)) ?></pre></details></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?><p>Sau khi danh sách được phê duyệt, vào mục Công bố kết quả tuyển sinh để công bố.</p></section>
+<section class="panel" style="padding:20px"><h2>Lịch sử xét tuyển</h2><?php if (!$history): ?><p>Chưa có lần xét tuyển cho kỳ thi này.</p><?php else: ?><div class="table-scroll"><table class="data-table"><thead><tr><th>Thời gian</th><th>Người xác nhận</th><th>Danh sách</th><th>Trúng tuyển</th></tr></thead><tbody><?php foreach ($history as $run): ?><tr><td><?= e($run['thoiGian']) ?></td><td><?= e($run['nguoiThucHien']) ?></td><td><strong>Danh sách trúng tuyển lớp 10 năm <?= (int)$run['namTuyenSinh'] ?></strong><br><a class="btn btn-outline" href="<?= e(url('admission/', ['exam'=>$examId,'download'=>'1','list'=>$run['maDanhSach']])) ?>">Tải danh sách (.xlsx)</a></td><td><?= (int)$run['tongTrungTuyen'] ?></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?><p>Sau khi danh sách được phê duyệt, vào mục Công bố kết quả tuyển sinh để công bố.</p></section>
 <?php ui_page_end(); ?>
