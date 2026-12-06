@@ -78,7 +78,31 @@ function appeal_requests(array $actor, int $page = 1): array {
 }
 
 function appeal_submit(array $actor, string $paper, string $reason): string {
-    $owner = student_results_owner($actor); $reason = trim($reason);
+    return appeal_create_request(student_results_owner($actor), $paper, $reason);
+}
+
+/**
+ * Hội đồng phúc khảo tiếp nhận đơn học sinh nộp tại trường: tìm bài thi theo số báo danh + môn thi
+ * trong kỳ thi được phân công, rồi ghi yêu cầu với cùng các điều kiện (đã công bố, trong hạn, không trùng).
+ */
+function appeal_receive_at_school(array $actor, string $sbd, string $subject, string $reason): string {
+    $sbd = strtoupper(trim($sbd)); $subject = trim($subject);
+    if ($sbd === '' || strlen($sbd) > 20 || $subject === '' || strlen($subject) > 20) throw new BusinessException('Vui lòng nhập số báo danh và chọn môn thi.');
+    if (($actor['vaiTro'] ?? '') !== 'HD_PHUC_KHAO' || empty($actor['maCanBo'])) throw new BusinessException('Chỉ Hội đồng phúc khảo được tiếp nhận đơn phúc khảo.');
+    $q = db()->prepare("SELECT b.maBaiThi, b.maThiSinh, b.maKyThi FROM ThiSinh t JOIN BaiThi b ON b.maThiSinh = t.maThiSinh
+        WHERE t.soBaoDanh = ? AND b.maMonThi = ?
+          AND EXISTS (SELECT 1 FROM CanBo c JOIN HoiDongThi h ON h.maHoiDongThi = c.maHoiDongThi
+                      WHERE c.maCanBo = ? AND h.maKyThi = b.maKyThi AND h.loaiHoiDong = 'Phúc khảo')
+        ORDER BY b.maKyThi DESC LIMIT 1");
+    $q->execute([$sbd, $subject, $actor['maCanBo']]);
+    $paper = $q->fetch();
+    if (!$paper) throw new BusinessException('Không tìm thấy bài thi của số báo danh này ở môn đã chọn trong kỳ thi bạn được phân công.');
+    appeal_staff_exam($actor, (string)$paper['maKyThi']);
+    return appeal_create_request((string)$paper['maThiSinh'], (string)$paper['maBaiThi'], $reason);
+}
+
+function appeal_create_request(string $owner, string $paper, string $reason): string {
+    $reason = trim($reason);
     if ($paper === '' || strlen($paper) > 20 || $reason === '' || mb_strlen($reason) > 500) throw new BusinessException('Vui lòng chọn bài thi và nhập lý do từ 1 đến 500 ký tự.');
     if (!appeal_has_publication_time()) throw new BusinessException('Chưa có lịch tiếp nhận phúc khảo. Vui lòng liên hệ Ban tuyển sinh.');
     $pdo = db(); $pdo->beginTransaction();

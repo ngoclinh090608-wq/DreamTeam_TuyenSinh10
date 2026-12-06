@@ -2086,3 +2086,16 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--secondary);
   .role-progress-row { grid-template-columns: 1fr 80px; gap: 8px 12px; }
   .role-progress-track { grid-column: 1 / -1; grid-row: 2; }
 }
+
+/* ===== Phúc khảo ===== */
+.appeal-guide { margin-top: 4px; }
+.appeal-deadlines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.appeal-deadlines li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; color: var(--muted); }
+.appeal-deadlines li strong { color: var(--ink); }
+.appeal-deadlines li span { color: var(--primary-dark); font-weight: 600; }
+.appeal-intake { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; align-items: end; }
+.appeal-intake-reason, .appeal-intake > .btn { grid-column: 1 / -1; }
+.appeal-intake > .btn { justify-self: start; }
+.appeal-result-table td { vertical-align: middle; }
+.appeal-score-changed { color: #23784f; }
+@media (max-width: 620px) { .appeal-intake { grid-template-columns: 1fr; } }

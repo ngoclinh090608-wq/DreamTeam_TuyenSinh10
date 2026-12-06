@@ -66,21 +66,30 @@ print('PASS HTTP UC04/19: published ownership, forged owner ignored, student enr
 sql("UPDATE DanhSachKetQuaTuyenSinh SET trangThaiPheDuyet='Chưa phê duyệt',trangThaiCongBo='Chưa công bố' WHERE maDanhSach='QA_LIST'")
 assert 'Kết quả xét tuyển chưa được công bố.' in request(student,'/results/')[1]
 _, page, _ = request(student, '/appeals/')
-form = {'action': 'submit', 'paper': 'QA_PA2', 'reason': '<script>alert(1)</script>', 'csrf_token': 'bad'}
-_, denied, _ = request(student, '/appeals/', form)
-assert 'không hợp lệ' in denied
+assert 'Nộp đơn phúc khảo tại trường' in page and 'Kết quả phúc khảo của tôi' in page
+_, denied, _ = request(student, '/appeals/', {'action': 'submit', 'paper': 'QA_PA2', 'reason': 'Online', 'csrf_token': token(page)})
+assert 'Thao tác không hợp lệ' in denied
+assert sql("SELECT COUNT(*) FROM YeuCauPhucKhao WHERE maBaiThi='QA_PA2'") == '0'
+if sql("SELECT IFNULL(soBaoDanh,'') FROM ThiSinh WHERE maThiSinh='QA_A'") == '':
+    sql("UPDATE ThiSinh SET soBaoDanh='QASBDA' WHERE maThiSinh='QA_A'")
+sbd_a = sql("SELECT soBaoDanh FROM ThiSinh WHERE maThiSinh='QA_A'")
+council = login('qa_council')
+_, page, _ = request(council, '/appeals/')
+assert 'Tiếp nhận đơn phúc khảo' in page
+form = {'action': 'receive', 'sbd': sbd_a, 'subject': 'VAN', 'reason': '<script>alert(1)</script>', 'csrf_token': 'bad'}
+assert 'không hợp lệ' in request(council, '/appeals/', form)[1]
 assert sql("SELECT COUNT(*) FROM YeuCauPhucKhao WHERE maBaiThi='QA_PA2'") == '0'
 form['csrf_token'] = token(page)
-form['paper'] = 'QA_PB1'
-assert 'thuộc hồ sơ' in request(student, '/appeals/', form)[1]
-form['paper'] = 'QA_PA2'
-_, saved, _ = request(student, '/appeals/', form)
-assert 'Gửi yêu cầu phúc khảo thành công' in saved and '&lt;script&gt;' in saved and '<script>alert(1)</script>' not in saved
-assert 'đã có yêu cầu' in request(student, '/appeals/', form)[1]
+form['sbd'] = 'KHONGTONTAI'
+assert 'Không tìm thấy bài thi' in request(council, '/appeals/', form)[1]
+form['sbd'] = sbd_a
+_, saved, _ = request(council, '/appeals/', form)
+assert 'Đã tiếp nhận đơn phúc khảo' in saved and '&lt;script&gt;' in saved and '<script>alert(1)</script>' not in saved
+assert 'đã có yêu cầu' in request(council, '/appeals/', form)[1]
 req_id = sql("SELECT maYeuCau FROM YeuCauPhucKhao WHERE maBaiThi='QA_PA2'")
+assert sql("SELECT maThiSinh FROM YeuCauPhucKhao WHERE maYeuCau='" + req_id + "'") == 'QA_A'
 assert req_id not in request(login('qa_student_b'), '/appeals/')[1]
-print('PASS HTTP UC18: CSRF, ownership, persisted request, duplicate, output escaping and isolation')
-council = login('qa_council')
+print('PASS HTTP UC18: student read-only, council intake by SBD, CSRF, duplicate, output escaping and isolation')
 _, page, _ = request(council, '/appeals/')
 form = {'action': 'complete', 'request': req_id, 'score': '8.5', 'conclusion': 'Rechecked', 'evidence': 'Checked scan', 'minutes': 'Council approved', 'csrf_token': 'bad'}
 assert 'không hợp lệ' in request(council, '/appeals/', form)[1]
