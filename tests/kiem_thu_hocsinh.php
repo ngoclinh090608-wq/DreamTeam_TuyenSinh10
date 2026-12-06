@@ -11,9 +11,9 @@ try {
  $a=live_rows('appeals','TS001');$b=live_rows('appeals','TS002');
  if(count($a)!==1 || $a[0][1]!=='TS001' || count($b)!==1 || $b[0][1]!=='TS002')throw new RuntimeException('Appeals leak');
  if(live_rows('appeals','')!==[] || live_rows('enrollment','')!==[] || live_student_dashboard('')!==null)throw new RuntimeException('Unbound account leaks');
- $p->exec("UPDATE ThongTinTuyenSinh SET trangThaiCongBo='Chưa công bố' WHERE maThongTin='TT_THPT_1'");
- foreach(live_rows('admission-info','TS001') as $r)if($r[0]==='TT_THPT_1')throw new RuntimeException('Unpublished admission info leaks');
- foreach(live_student_admission_info() as $r)if($r['maThongTin']==='TT_THPT_1')throw new RuntimeException('Unpublished admission card leaks');
+ $p->exec("UPDATE ThongTinTuyenSinh SET trangThaiCongBo='Chưa công bố' WHERE maThongTin='TT_2601'");
+ foreach(live_rows('admission-info','TS001') as $r)if($r[0]==='TT_2601')throw new RuntimeException('Unpublished admission info leaks');
+ foreach(live_student_admission_info() as $r)if($r['maThongTin']==='TT_2601')throw new RuntimeException('Unpublished admission card leaks');
  if(live_student_admission_info('%')!==[])throw new RuntimeException('Search wildcard must be literal');
  $personal = live_student_dashboard('TS001');
  $count = $p->query("SELECT COUNT(*) FROM BaiThi b JOIN KetQuaChamThi k ON k.maBaiThi=b.maBaiThi WHERE b.maThiSinh='TS001' AND k.trangThaiCongBo='Đã công bố'")->fetchColumn();
@@ -21,7 +21,7 @@ try {
  $studentDashboard = $personal; $profile = $personal['profile'];
  ob_start(); require dirname(__DIR__) . '/includes/student_wish_progress.php'; $pendingHtml = ob_get_clean();
  if (str_contains($pendingHtml, 'is-rejected') || !str_contains($pendingHtml, 'Chưa công bố')) throw new RuntimeException('Unpublished result rendered as final');
- $p->exec("UPDATE KetQuaXetTuyen SET trangThaiXetTuyen='Trúng tuyển',maTruongTHPT='THPT_1' WHERE maKetQua='KQXT001'");
+ $p->exec("UPDATE KetQuaXetTuyen SET trangThaiXetTuyen='Trúng tuyển',maTruongTHPT='2601' WHERE maKetQua='KQXT001'");
  $p->exec("INSERT INTO KetQuaTuyenSinh (maKetQua,maDanhSach,maKetQuaXetTuyen) VALUES ('CHECK_PUBLISHED','DS2026','KQXT001')");
  $p->exec("UPDATE DanhSachKetQuaTuyenSinh SET trangThaiPheDuyet='Đã phê duyệt',trangThaiCongBo='Đã công bố' WHERE maDanhSach='DS2026'");
  $studentDashboard = live_student_dashboard('TS001'); $profile=$studentDashboard['profile'];

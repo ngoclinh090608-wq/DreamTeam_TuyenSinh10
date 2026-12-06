@@ -25,12 +25,12 @@ try {
     foreach (['A','B','C','D','E'] as $id) qa_insert('ThiSinh',['maThiSinh'=>'QA_'.$id,'maHoSo'=>'QA_HS_'.$id,'hoTen'=>'QA Student '.$id,'ngaySinh'=>'2011-01-01','maTruongTHCS'=>'THCS_A','dieuKienDuThi'=>$id==='C'?0:1,'trangThaiDangKyDuThi'=>$id==='C'?'Chưa duyệt':'Đã duyệt']);
     // UC03 now requires the actual registration and room preconditions from the specification.
     foreach (['A','B','D','E'] as $id) {
-        qa_insert('NguyenVong',['maNguyenVong'=>'QA_PRE'.$id,'maThiSinh'=>'QA_'.$id,'maTruongTHPT'=>'THPT_1','maQuyDinh'=>'QD2026','thuTuNguyenVong'=>1]);
+        qa_insert('NguyenVong',['maNguyenVong'=>'QA_PRE'.$id,'maThiSinh'=>'QA_'.$id,'maTruongTHPT'=>'2601','maQuyDinh'=>'QD2026','thuTuNguyenVong'=>1]);
         qa_insert('PhanPhongThi',['maPhanPhong'=>'QA_PP'.$id,'maThiSinh'=>'QA_'.$id,'maPhong'=>'P101','trangThai'=>'Đã phân']);
     }
     // F01: school codes, districts and escaped literal wildcard characters.
-    qa_check(count(live_student_admission_info('THPT_1'))>0,'F01 UC01 search school code');
-    $district=$p->query("SELECT k.quanHuyen FROM KhuVuc k JOIN TruongTHPT t ON t.maKhuVuc=k.maKhuVuc WHERE t.maTruongTHPT='THPT_1'")->fetchColumn();
+    qa_check(count(live_student_admission_info('2601'))>0,'F01 UC01 search school code');
+    $district=$p->query("SELECT k.quanHuyen FROM KhuVuc k JOIN TruongTHPT t ON t.maKhuVuc=k.maKhuVuc WHERE t.maTruongTHPT='2601'")->fetchColumn();
     qa_check($district && count(live_student_admission_info($district))>0,'F01 UC01 search district');
     qa_check(live_student_admission_info('%_')===[],'F01 UC01 wildcards escaped');
     // F02: reject open registration and absent/cancelled rooms without assigning any number.
@@ -50,7 +50,7 @@ try {
     $p->exec("DELETE FROM PhanPhongThi WHERE maPhanPhong='QA_PP2'");
     $p->exec("DELETE FROM NguyenVong WHERE maNguyenVong='QA_PREA'");
     qa_reject(fn()=>candidate_issue_numbers($admin,['QA_A']),'F02 UC03 missing registration');
-    qa_insert('NguyenVong',['maNguyenVong'=>'QA_PREA','maThiSinh'=>'QA_A','maTruongTHPT'=>'THPT_1','maQuyDinh'=>'QD2026','thuTuNguyenVong'=>1]);
+    qa_insert('NguyenVong',['maNguyenVong'=>'QA_PREA','maThiSinh'=>'QA_A','maTruongTHPT'=>'2601','maQuyDinh'=>'QD2026','thuTuNguyenVong'=>1]);
     $p->exec("UPDATE ThiSinh SET hoTen='Nguyễn Zeta' WHERE maThiSinh='QA_A'");
     $p->exec("UPDATE ThiSinh SET hoTen='Nguyễn An' WHERE maThiSinh='QA_B'");
     qa_reject(fn()=>candidate_issue_numbers($a,['QA_A']),'UC03 student denied');
@@ -134,7 +134,7 @@ try {
     foreach (['MinhChungPhucKhao','BienBanPhucKhao'] as $table) qa_check((int)$p->query('SELECT COUNT(*) FROM '.$table.' WHERE maKetQua='.$p->quote($sameResult))->fetchColumn()===0,'F04 no empty document '.$table);
 
     qa_insert('QuyDinhNguyenVong',['maQuyDinh'=>'QA_REG','namTuyenSinh'=>2090,'soLuongNguyenVongToiDa'=>3,'thoiGianBatDau'=>'2019-01-01','thoiGianKetThuc'=>'2020-01-01']);
-    foreach (['A'=>'THPT_1','B'=>'THPT_2'] as $id=>$school) {
+    foreach (['A'=>'2601','B'=>'2602'] as $id=>$school) {
         qa_insert('NguyenVong',['maNguyenVong'=>'QA_NV'.$id,'maThiSinh'=>'QA_'.$id,'maTruongTHPT'=>$school,'maQuyDinh'=>'QA_REG','thuTuNguyenVong'=>1]);
         qa_insert('KetQuaXetTuyen',['maKetQua'=>'QA_R'.$id,'maThiSinh'=>'QA_'.$id,'maNguyenVong'=>'QA_NV'.$id,'diemXetTuyen'=>24,'trangThaiXetTuyen'=>'Trúng tuyển','maTruongTHPT'=>$school]);
     }
@@ -151,8 +151,8 @@ try {
     qa_check($emptyListDetail!==null && $emptyListDetail['tong']===0,'UC22 allows viewing empty list details');
     qa_check(student_admission_publication_state($a)==='unpublished','F03 unpublished distinguished');
     // F06: one winner and another rejected wish must not count the same student in both groups.
-    qa_insert('NguyenVong',['maNguyenVong'=>'QA_NVX','maThiSinh'=>'QA_A','maTruongTHPT'=>'THPT_2','maQuyDinh'=>'QA_REG','thuTuNguyenVong'=>2]);
-    qa_insert('KetQuaXetTuyen',['maKetQua'=>'QA_RX','maThiSinh'=>'QA_A','maNguyenVong'=>'QA_NVX','diemXetTuyen'=>24,'trangThaiXetTuyen'=>'Không trúng tuyển','maTruongTHPT'=>'THPT_2']);
+    qa_insert('NguyenVong',['maNguyenVong'=>'QA_NVX','maThiSinh'=>'QA_A','maTruongTHPT'=>'2602','maQuyDinh'=>'QA_REG','thuTuNguyenVong'=>2]);
+    qa_insert('KetQuaXetTuyen',['maKetQua'=>'QA_RX','maThiSinh'=>'QA_A','maNguyenVong'=>'QA_NVX','diemXetTuyen'=>24,'trangThaiXetTuyen'=>'Không trúng tuyển','maTruongTHPT'=>'2602']);
     $stats=uc21_thongKe(2090,'ketqua');
     qa_check(count($stats)===1 && $stats[0]['tenNhom']==='Trúng tuyển' && $stats[0]['soHoSo']===2,'F06 UC21 final outcome exclusive per student');
     qa_check(uc21_thongKe(2090,'ketqua','Không trúng tuyển')===[],'F06 filter after final outcome selection');
@@ -183,7 +183,7 @@ try {
     qa_check(count(student_published_scores($a))===2,'UC04 unpublished score hidden');
     $p->exec("UPDATE DanhSachKetQuaTuyenSinh SET trangThaiPheDuyet='Đã phê duyệt',trangThaiCongBo='Đã công bố' WHERE maDanhSach='QA_LIST'");
     qa_check(array_column(student_published_admissions($a),'maKetQua')===['QA_RA'] && array_column(student_published_admissions($b),'maKetQua')===['QA_RB'],'UC04/19 published results ownership');
-    qa_insert('NguyenVong',['maNguyenVong'=>'QA_NVC','maThiSinh'=>'QA_C','maTruongTHPT'=>'THPT_1','maQuyDinh'=>'QA_REG','thuTuNguyenVong'=>1]);
+    qa_insert('NguyenVong',['maNguyenVong'=>'QA_NVC','maThiSinh'=>'QA_C','maTruongTHPT'=>'2601','maQuyDinh'=>'QA_REG','thuTuNguyenVong'=>1]);
     qa_check(student_admission_publication_state(['vaiTro'=>'HOC_SINH','maThiSinh'=>'QA_C'])==='missing','F03 published but missing own result distinguished');
     qa_insert('DotTuyenSinh',['maDot'=>'QA_FUTURE','tenDot'=>'Unrelated cohort','namTuyenSinh'=>2199]);
     qa_check(student_admission_publication_state(['vaiTro'=>'HOC_SINH','maThiSinh'=>'QA_C'])==='missing','F03 unrelated newer cohort does not mask missing result');
@@ -222,7 +222,7 @@ try {
     try { uc22_congBo($admissionsOffice,'QA_LIST'); throw new RuntimeException('UC22 allowed the admissions office to publish'); }
     catch (DomainException $e) { qa_check(str_contains($e->getMessage(),'quyền'),'UC22 publication restricted to admissions council'); }
     // F07: invalid persisted records cannot publish; validate every result, not just list flags.
-    foreach ([['diemXetTuyen',null],['maTruongTHPT',null],['maTruongTHPT','THPT_2'],['maThiSinh','QA_B'],['trangThaiXetTuyen','Chưa xét']] as [$column,$bad]) {
+    foreach ([['diemXetTuyen',null],['maTruongTHPT',null],['maTruongTHPT','2602'],['maThiSinh','QA_B'],['trangThaiXetTuyen','Chưa xét']] as [$column,$bad]) {
         $old=$p->query('SELECT '.$column." FROM KetQuaXetTuyen WHERE maKetQua='QA_RA'")->fetchColumn();
         $p->prepare('UPDATE KetQuaXetTuyen SET '.$column."=? WHERE maKetQua='QA_RA'")->execute([$bad]);
         try { uc22_congBo($councilUser,'QA_LIST'); throw new LogicException('F07 invalid record published'); }

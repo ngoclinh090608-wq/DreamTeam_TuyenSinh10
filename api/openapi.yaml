@@ -98,7 +98,7 @@ paths:
                   type: string
                   maxLength: 80
                   description: Mã điểm thi hiện có hoặc truong:MA_TRUONG để tạo điểm mới.
-                  example: truong:THPT_4
+                  example: truong:2604
       responses:
         '201':
           description: Đã chuẩn bị điểm thi và phòng trong một transaction

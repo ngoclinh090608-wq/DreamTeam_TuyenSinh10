@@ -15,7 +15,7 @@ $scores = (int)$pdo->query('SELECT COUNT(*) FROM KetQuaChamThi')->fetchColumn();
 try {
     try { exam_tao_diem_thi_theo_nv1('KT2026', ''); throw new RuntimeException('Empty selection accepted'); }
     catch (ExamException $e) { check_nv1(true, 'Require an explicit exam-site selection'); }
-    $created = exam_tao_diem_thi_theo_nv1('KT2026', 'truong:THPT_4');
+    $created = exam_tao_diem_thi_theo_nv1('KT2026', 'truong:2604');
     $target = $created['maDiemThi'];
     check_nv1($created['diemThi'] === 1 && $created['phongThi'] > 0, 'Create exactly the selected high-school site and its rooms');
     check_nv1(count(exam_ds_diem_thi('KT2026')) === count($before) + 1, 'Other schools do not get new exam sites');
@@ -26,7 +26,7 @@ try {
     check_nv1($again['diemThi'] === 0 && $again['phongThi'] === 0, 'Repeated preparation at the same site adds nothing');
     $preview = kiemTraVaTinhToanPhanPhong('KT2026', $target);
     check_nv1($preview['tongSucChua'] >= $preview['tongThiSinh'], 'Selected site has sufficient seats for its eligible cohort');
-    $pdo->prepare('INSERT INTO DiemThi (maDiemThi,tenDiemThi,maTruongTHPT,maKyThi) VALUES (?, ?, ?, ?)')->execute(['TEST_NV1_SECOND', 'Điểm thi phụ kiểm thử', 'THPT_4', 'KT2026']);
+    $pdo->prepare('INSERT INTO DiemThi (maDiemThi,tenDiemThi,maTruongTHPT,maKyThi) VALUES (?, ?, ?, ?)')->execute(['TEST_NV1_SECOND', 'Điểm thi phụ kiểm thử', '2604', 'KT2026']);
     $snapshot = exam_ds_phong_thi($target);
     $second = exam_tao_diem_thi_theo_nv1('KT2026', 'TEST_NV1_SECOND');
     check_nv1($second['maDiemThi'] === 'TEST_NV1_SECOND', 'Respect selected site when one school has multiple sites');

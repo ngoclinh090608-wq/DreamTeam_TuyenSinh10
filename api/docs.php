@@ -40,7 +40,7 @@ $getEndpoints = [
    <header><span class="api-method api-method-post">POST</span><code>/api/v1/exams/{examId}/room-preparations</code></header>
    <p>Yêu cầu session của Ban Tuyển sinh hoặc Quản trị và header <code>X-CSRF-Token</code>. API tạo điểm thi được chọn và bố trí đủ phòng, mỗi phòng 30 chỗ.</p>
    <pre class="api-response">{
-  "selection": "truong:THPT_4"
+  "selection": "truong:2604"
 }</pre>
    <p class="muted">Endpoint ghi không có nút thử trên trang công khai để tránh thao tác nhầm. Dùng OpenAPI hoặc Postman sau khi đăng nhập để kiểm thử có kiểm soát.</p>
   </article>

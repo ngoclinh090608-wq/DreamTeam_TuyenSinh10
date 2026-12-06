@@ -65,7 +65,7 @@ try {
     $closedRegulation['is_open'] = false;
     try {
         aspiration_validate($testStudentId, [
-            ['thuTuNguyenVong' => 1, 'maTruongTHPT' => 'THPT_1', 'lopChuyen' => 'Thường'],
+            ['thuTuNguyenVong' => 1, 'maTruongTHPT' => '2601', 'lopChuyen' => 'Thường'],
         ], $closedRegulation, $candidate);
         uc_nv_assert(false, 'Registration must be rejected when the period is closed');
     } catch (BusinessException $e) {
@@ -76,23 +76,23 @@ try {
     $invalidCases = [
         [
             'wishes' => [
-                ['thuTuNguyenVong' => 1, 'maTruongTHPT' => 'THPT_1', 'lopChuyen' => 'Thường'],
-                ['thuTuNguyenVong' => 2, 'maTruongTHPT' => 'THPT_1', 'lopChuyen' => 'Thường'],
+                ['thuTuNguyenVong' => 1, 'maTruongTHPT' => '2601', 'lopChuyen' => 'Thường'],
+                ['thuTuNguyenVong' => 2, 'maTruongTHPT' => '2601', 'lopChuyen' => 'Thường'],
             ],
             'message' => 'Phải chặn trùng trường hệ thường',
         ],
         [
             'wishes' => [
-                ['thuTuNguyenVong' => 1, 'maTruongTHPT' => 'THPT_1', 'lopChuyen' => 'Thường'],
-                ['thuTuNguyenVong' => 2, 'maTruongTHPT' => 'THPT_2', 'lopChuyen' => 'Thường'],
-                ['thuTuNguyenVong' => 3, 'maTruongTHPT' => 'THPT_3', 'lopChuyen' => 'Thường'],
-                ['thuTuNguyenVong' => 4, 'maTruongTHPT' => 'THPT_4', 'lopChuyen' => 'Thường'],
+                ['thuTuNguyenVong' => 1, 'maTruongTHPT' => '2601', 'lopChuyen' => 'Thường'],
+                ['thuTuNguyenVong' => 2, 'maTruongTHPT' => '2602', 'lopChuyen' => 'Thường'],
+                ['thuTuNguyenVong' => 3, 'maTruongTHPT' => '2603', 'lopChuyen' => 'Thường'],
+                ['thuTuNguyenVong' => 4, 'maTruongTHPT' => '2604', 'lopChuyen' => 'Thường'],
             ],
             'message' => 'Phải chặn vượt số lượng nguyện vọng',
         ],
         [
             'wishes' => [
-                ['thuTuNguyenVong' => 1, 'maTruongTHPT' => 'THPT_3', 'lopChuyen' => 'Chuyên Toán'],
+                ['thuTuNguyenVong' => 1, 'maTruongTHPT' => '2603', 'lopChuyen' => 'Chuyên Toán'],
             ],
             'message' => 'Phải chặn lớp chuyên trường không có chỉ tiêu',
         ],
@@ -112,9 +112,9 @@ try {
 
     echo "\n[3] Kiểm tra lưu, chỉnh sửa, thêm và xóa nguyện vọng:\n";
     $newWishes = [
-        ['thuTuNguyenVong' => 1, 'maTruongTHPT' => 'THPT_1', 'lopChuyen' => 'Chuyên Toán'],
-        ['thuTuNguyenVong' => 2, 'maTruongTHPT' => 'THPT_2', 'lopChuyen' => 'Thường'],
-        ['thuTuNguyenVong' => 3, 'maTruongTHPT' => 'THPT_3', 'lopChuyen' => 'Thường'],
+        ['thuTuNguyenVong' => 1, 'maTruongTHPT' => '2601', 'lopChuyen' => 'Chuyên Toán'],
+        ['thuTuNguyenVong' => 2, 'maTruongTHPT' => '2602', 'lopChuyen' => 'Thường'],
+        ['thuTuNguyenVong' => 3, 'maTruongTHPT' => '2603', 'lopChuyen' => 'Thường'],
     ];
     aspiration_save(
         $testStudentId,
@@ -124,9 +124,9 @@ try {
 
     $savedWishes = aspiration_get_wishes($testStudentId);
     uc_nv_assert(count($savedWishes) === 3, 'Saved count must be 3');
-    uc_nv_assert($savedWishes[0]['maTruongTHPT'] === 'THPT_1' && $savedWishes[0]['lopChuyen'] === 'Chuyên Toán', 'NV1 must match');
-    uc_nv_assert($savedWishes[1]['maTruongTHPT'] === 'THPT_2', 'NV2 must match');
-    uc_nv_assert($savedWishes[2]['maTruongTHPT'] === 'THPT_3', 'NV3 must match');
+    uc_nv_assert($savedWishes[0]['maTruongTHPT'] === '2601' && $savedWishes[0]['lopChuyen'] === 'Chuyên Toán', 'NV1 must match');
+    uc_nv_assert($savedWishes[1]['maTruongTHPT'] === '2602', 'NV2 must match');
+    uc_nv_assert($savedWishes[2]['maTruongTHPT'] === '2603', 'NV3 must match');
     echo "  [OK] Lưu và cập nhật thành công 3 nguyện vọng, gồm lớp chuyên.\n";
 
     $reducedWishes = array_slice($newWishes, 0, 2);

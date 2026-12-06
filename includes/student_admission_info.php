@@ -195,7 +195,7 @@ $schoolIcon = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true
         <div class="exception-icon" aria-hidden="true">🔍</div>
         <div class="exception-content">
           <h2 id="notfound-title">Không tìm thấy thông tin phù hợp với từ khóa</h2>
-          <p>Không tìm thấy trường THPT nào phù hợp với từ khóa <strong>«<?= e($admissionSearch) ?>»</strong><?= $hasAdvancedFilter ? ' và bộ lọc đã chọn' : '' ?>. Hãy kiểm tra chính tả hoặc thử tên trường ngắn gọn, mã trường (THPT_1) hay quận/huyện.</p>
+          <p>Không tìm thấy trường THPT nào phù hợp với từ khóa <strong>«<?= e($admissionSearch) ?>»</strong><?= $hasAdvancedFilter ? ' và bộ lọc đã chọn' : '' ?>. Hãy kiểm tra chính tả hoặc thử tên trường ngắn gọn, mã trường (2601) hay quận/huyện.</p>
           <div class="exception-actions">
             <button type="button" class="btn btn-primary" data-reset-search-btn>Nhập lại từ khóa</button>
             <a class="btn btn-outline" href="<?= e(url($admissionPath)) ?>">Xem tất cả thông tin tuyển sinh</a>

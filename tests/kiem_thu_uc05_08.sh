@@ -74,8 +74,8 @@ dang_nhap(){
 }
 
 echo "=== KIỂM THỬ UC05 – UC08 (Nguyễn Thị Thúy Vy) ==="
-# UC07 fixture: schools are explicit; six candidates register NV1 at THPT_1.
-sql "UPDATE DiemThi SET maTruongTHPT='THPT_1' WHERE maDiemThi='DT01'; UPDATE DiemThi SET maTruongTHPT='THPT_2' WHERE maDiemThi='DT02'; UPDATE NguyenVong SET maTruongTHPT='THPT_2' WHERE thuTuNguyenVong=1; UPDATE NguyenVong SET maTruongTHPT='THPT_1' WHERE thuTuNguyenVong=1 AND maThiSinh IN ('TS001','TS002','TS005','TS006','TS009','TS010');"
+# UC07 fixture: schools are explicit; six candidates register NV1 at 2601.
+sql "UPDATE DiemThi SET maTruongTHPT='2601' WHERE maDiemThi='DT01'; UPDATE DiemThi SET maTruongTHPT='2602' WHERE maDiemThi='DT02'; UPDATE NguyenVong SET maTruongTHPT='2602' WHERE thuTuNguyenVong=1; UPDATE NguyenVong SET maTruongTHPT='2601' WHERE thuTuNguyenVong=1 AND maThiSinh IN ('TS001','TS002','TS005','TS006','TS009','TS010');"
 
 
 # =============================================================================
@@ -237,7 +237,7 @@ T=$(tok "exam/phan-phong.php?kyThi=KT2026&diemThi=DT01")
 post "exam/phan-phong.php" -d "action=xem_truoc&kyThi=KT2026&diemThi=DT01" | kiem UC07 "Sức chứa không đủ báo số chỗ thiếu" "Số lượng chỗ còn thiếu"
 sql "UPDATE PhongThi SET sucChua = 12 WHERE maDiemThi = 'DT01';"
 # UC07 6.1: điểm thi chưa có phòng thi
-sql "INSERT INTO DiemThi (maDiemThi, tenDiemThi, maTruongTHCS, maTruongTHPT, maKyThi) VALUES ('DT_TEST', 'Điểm thi kiểm thử', 'THCS_C', 'THPT_1', 'KT2026');"
+sql "INSERT INTO DiemThi (maDiemThi, tenDiemThi, maTruongTHCS, maTruongTHPT, maKyThi) VALUES ('DT_TEST', 'Điểm thi kiểm thử', 'THCS_C', '2601', 'KT2026');"
 T=$(tok "exam/phan-phong.php?kyThi=KT2026&diemThi=DT_TEST")
 post "exam/phan-phong.php" -d "action=xem_truoc&kyThi=KT2026&diemThi=DT_TEST" | kiem UC07 "Điểm thi chưa có phòng" "Chưa đủ điều kiện phân phòng."
 

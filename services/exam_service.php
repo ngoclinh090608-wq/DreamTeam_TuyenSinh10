@@ -169,7 +169,10 @@ function sinhMaPhongTuDong(string $maDiemThi): string {
     $dt = layThongTinDiemThi($maDiemThi);
     exam_kiem_tra_truong_diem_thi($dt);
     $school = (string)$dt['maTruongTHPT'];
-    if (preg_match('/([0-9]{1,8})$/', $school, $m)) {
+    if (preg_match('/^[0-9]{2}([0-9]{2})$/', $school, $m)) {
+        // Mã trường dạng năm + số thứ tự (vd 2604): phòng theo số thứ tự trường -> P401, P402
+        $number = (string)(int)$m[1];
+    } elseif (preg_match('/([0-9]{1,8})$/', $school, $m)) {
         $number = (string)(int)$m[1];
     } else {
         $schools = db()->query('SELECT maTruongTHPT FROM TruongTHPT ORDER BY maTruongTHPT')->fetchAll(PDO::FETCH_COLUMN);

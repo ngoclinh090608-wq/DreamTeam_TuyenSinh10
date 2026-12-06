@@ -114,15 +114,15 @@ try {
     // TEST 1: Đăng ký nguyện vọng hợp lệ lần đầu (NV1, NV2, NV3)
     // -------------------------------------------------------------
     $res1 = luuNguyenVong($userA, [
-        1 => 'THPT_1',
-        2 => 'THPT_2',
-        3 => 'THPT_3',
+        1 => '2601',
+        2 => '2602',
+        3 => '2603',
     ], true);
 
     if (!$res1['success']) throw new RuntimeException('Test 1 failed: Registration returned unsuccessful');
     $wishesA = layDanhSachNguyenVongThiSinh('TS_TEST_A');
     if (count($wishesA) !== 3) throw new RuntimeException('Test 1 failed: Expected exactly 3 wishes for TS_TEST_A');
-    if ($wishesA[1]['maTruongTHPT'] !== 'THPT_1' || $wishesA[2]['maTruongTHPT'] !== 'THPT_2' || $wishesA[3]['maTruongTHPT'] !== 'THPT_3') {
+    if ($wishesA[1]['maTruongTHPT'] !== '2601' || $wishesA[2]['maTruongTHPT'] !== '2602' || $wishesA[3]['maTruongTHPT'] !== '2603') {
         throw new RuntimeException('Test 1 failed: Wish school mapping incorrect');
     }
     $origNv1Id = $wishesA[1]['maNguyenVong'];
@@ -134,14 +134,14 @@ try {
     // TEST 2: Chỉnh sửa nguyện vọng đã tồn tại (UPDATE bản ghi, giữ PK)
     // -------------------------------------------------------------
     $res2 = luuNguyenVong($userA, [
-        1 => 'THPT_1',
-        2 => 'THPT_4', // Đổi NV2 sang THPT_4
-        3 => 'THPT_5', // Đổi NV3 sang THPT_5
+        1 => '2601',
+        2 => '2604', // Đổi NV2 sang 2604
+        3 => '2605', // Đổi NV3 sang 2605
     ], true);
 
     $wishesA_updated = layDanhSachNguyenVongThiSinh('TS_TEST_A');
     if (count($wishesA_updated) !== 3) throw new RuntimeException('Test 2 failed: Count changed during update');
-    if ($wishesA_updated[2]['maTruongTHPT'] !== 'THPT_4' || $wishesA_updated[3]['maTruongTHPT'] !== 'THPT_5') {
+    if ($wishesA_updated[2]['maTruongTHPT'] !== '2604' || $wishesA_updated[3]['maTruongTHPT'] !== '2605') {
         throw new RuntimeException('Test 2 failed: Updated school not reflected');
     }
     // Đảm bảo không tạo ID mới, mà UPDATE bản ghi cũ để giữ toàn vẹn khóa ngoại
@@ -157,9 +157,9 @@ try {
     // -------------------------------------------------------------
     for ($i = 0; $i < 3; $i++) {
         luuNguyenVong($userA, [
-            1 => 'THPT_1',
-            2 => 'THPT_4',
-            3 => 'THPT_5',
+            1 => '2601',
+            2 => '2604',
+            3 => '2605',
         ], true);
     }
     $countRows = (int)$p->query("SELECT COUNT(*) FROM NguyenVong WHERE maThiSinh = 'TS_TEST_A'")->fetchColumn();
@@ -172,9 +172,9 @@ try {
     $caughtDuplicateSchool = false;
     try {
         luuNguyenVong($userA, [
-            1 => 'THPT_1',
-            2 => 'THPT_1', // Trùng với NV1
-            3 => 'THPT_3',
+            1 => '2601',
+            2 => '2601', // Trùng với NV1
+            3 => '2603',
         ], true);
     } catch (BusinessException $e) {
         if ($e->getMessage() === TB_NV_TRUNG_TRUONG) {
@@ -191,8 +191,8 @@ try {
     try {
         luuNguyenVong($userA, [
             1 => '',       // Thiếu NV1
-            2 => 'THPT_2',
-            3 => 'THPT_3',
+            2 => '2602',
+            3 => '2603',
         ], true);
     } catch (BusinessException $e) {
         if ($e->getMessage() === TB_NV_THIEU_NV1) {
@@ -204,9 +204,9 @@ try {
     $caughtGap = false;
     try {
         luuNguyenVong($userA, [
-            1 => 'THPT_1',
+            1 => '2601',
             2 => '',       // Bỏ trống NV2
-            3 => 'THPT_3', // Nhưng lại chọn NV3
+            3 => '2603', // Nhưng lại chọn NV3
         ], true);
     } catch (BusinessException $e) {
         if ($e->getMessage() === TB_NV_NGAT_QUANG) {
@@ -223,8 +223,8 @@ try {
     try {
         luuNguyenVong($userA, [
             1 => 'THPT_NON_EXISTING',
-            2 => 'THPT_2',
-            3 => 'THPT_3',
+            2 => '2602',
+            3 => '2603',
         ], true);
     } catch (BusinessException $e) {
         if (str_contains($e->getMessage(), TB_NV_TRUONG_KHONG_HOP_LE)) {
@@ -240,8 +240,8 @@ try {
     $caughtNotQualified = false;
     try {
         luuNguyenVong($userC, [
-            1 => 'THPT_1',
-            2 => 'THPT_2',
+            1 => '2601',
+            2 => '2602',
         ], true);
     } catch (BusinessException $e) {
         if ($e->getMessage() === TB_NV_CHUA_DU_DIEU_KIEN) {
@@ -253,8 +253,8 @@ try {
     $caughtRejectedProfile = false;
     try {
         luuNguyenVong($userD, [
-            1 => 'THPT_1',
-            2 => 'THPT_2',
+            1 => '2601',
+            2 => '2602',
         ], true);
     } catch (BusinessException $e) {
         if ($e->getMessage() === TB_NV_HO_SO_TU_CHOI) {
@@ -275,8 +275,8 @@ try {
     try {
         // Chạy với boQuaThoiHan = false để kiểm tra thời hạn thực tế
         luuNguyenVong($userA, [
-            1 => 'THPT_1',
-            2 => 'THPT_2',
+            1 => '2601',
+            2 => '2602',
         ], false);
     } catch (BusinessException $e) {
         if (str_contains($e->getMessage(), TB_NV_HET_HAN)) {
@@ -292,8 +292,8 @@ try {
     $caughtUpcoming = false;
     try {
         luuNguyenVong($userA, [
-            1 => 'THPT_1',
-            2 => 'THPT_2',
+            1 => '2601',
+            2 => '2602',
         ], false);
     } catch (BusinessException $e) {
         if (str_contains($e->getMessage(), TB_NV_CHUA_MO)) {
@@ -311,16 +311,16 @@ try {
     // -------------------------------------------------------------
     // Đăng ký nguyện vọng cho Thí sinh B
     luuNguyenVong($userB, [
-        1 => 'THPT_3',
-        2 => 'THPT_4',
+        1 => '2603',
+        2 => '2604',
     ], true);
     $wishesB_before = layDanhSachNguyenVongThiSinh('TS_TEST_B');
 
     // Thí sinh A cố gắng sửa nguyện vọng nhưng hệ thống dùng $userA['maThiSinh']
     // Dù client có gửi gì thì $userA chỉ ghi vào TS_TEST_A
     luuNguyenVong($userA, [
-        1 => 'THPT_1',
-        2 => 'THPT_2',
+        1 => '2601',
+        2 => '2602',
     ], true);
 
     $wishesB_after = layDanhSachNguyenVongThiSinh('TS_TEST_B');
@@ -334,7 +334,7 @@ try {
     // -------------------------------------------------------------
     $caughtOfficer = false;
     try {
-        luuNguyenVong($officerUser, [1 => 'THPT_1'], true);
+        luuNguyenVong($officerUser, [1 => '2601'], true);
     } catch (BusinessException $e) {
         if ($e->getMessage() === TB_NV_KHONG_CO_QUYEN) {
             $caughtOfficer = true;
@@ -344,7 +344,7 @@ try {
 
     $caughtGuest = false;
     try {
-        luuNguyenVong([], [1 => 'THPT_1'], true);
+        luuNguyenVong([], [1 => '2601'], true);
     } catch (BusinessException $e) {
         if ($e->getMessage() === TB_NV_KHONG_CO_QUYEN) {
             $caughtGuest = true;
@@ -382,7 +382,7 @@ try {
     try {
         // NV1 hợp lệ nhưng NV2 không hợp lệ -> ném exception
         luuNguyenVong($userRb, [
-            1 => 'THPT_1',
+            1 => '2601',
             2 => 'THPT_INVALID_FOR_ROLLBACK',
         ], true);
     } catch (BusinessException $e) {
