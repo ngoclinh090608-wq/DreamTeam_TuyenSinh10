@@ -485,6 +485,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--secondary);
 .student-progress small { margin-top:7px; font-weight:400; }
 .student-progress .is-complete { color:#288b43; }
 .student-progress .is-rejected { color:#bf3946; }
+.student-progress .is-skipped { color:#7b8a99; }
 .student-wishes { align-self:start; }
 .student-profile-actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
 @media(max-width:1200px) { .student-overview { grid-template-columns:1fr; } }

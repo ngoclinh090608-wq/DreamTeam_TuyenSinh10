@@ -175,6 +175,18 @@ function uc17_preview(string $exam, array $options): array {
     } catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); throw $e; }
 }
 
+/**
+ * Mã danh sách kết quả của một đợt: dùng lại danh sách đã có của đợt đó,
+ * nếu chưa có thì đặt theo dạng DS + năm (DS2025), trùng thì thêm hậu tố _2, _3...
+ */
+function uc17_list_id(array $lists, array $round): string {
+    foreach ($lists as $list) if ($list['maDot'] === $round['maDot']) return (string)$list['maDanhSach'];
+    $taken = array_fill_keys(array_column($lists, 'maDanhSach'), true);
+    $base = 'DS' . (int)$round['namTuyenSinh'];
+    for ($id = $base, $n = 2; isset($taken[$id]); $n++) $id = $base . '_' . $n;
+    return $id;
+}
+
 function uc17_save(array $actor, string $exam, string $fingerprint, array $options): string {
     if (($actor['vaiTro'] ?? '') !== 'HD_TUYEN_SINH') throw new BusinessException('Chỉ Hội đồng tuyển sinh được chạy xét tuyển.');
     $pdo = db(); $pdo->beginTransaction();
@@ -183,7 +195,7 @@ function uc17_save(array $actor, string $exam, string $fingerprint, array $optio
         if (!hash_equals(uc17_fingerprint($data), $fingerprint)) throw new BusinessException('Dữ liệu đã thay đổi. Vui lòng xem trước lại trước khi lưu.');
         $plan = uc17_plan($data, $exam, $options);
         if ($plan['unresolved']) throw new BusinessException('Cần chọn phương án cho tất cả trường hợp bằng điểm và xem trước lại.');
-        $listId = 'XT17_' . substr(hash('sha256', $plan['round']['maDot']), 0, 15);
+        $listId = uc17_list_id($data['DanhSachKetQuaTuyenSinh'], $plan['round']);
         $wishIds = array_fill_keys(array_column($plan['rows'], 'maNguyenVong'), true);
         $existing = array_column($data['KetQuaXetTuyen'], null, 'maNguyenVong');
         $resultIds = [];
