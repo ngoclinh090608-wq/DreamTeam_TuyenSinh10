@@ -5,7 +5,7 @@ require dirname(__DIR__) . '/includes/permissions.php';
 $expected = [
     'HOC_SINH' => ['aspirations/','admission-info/','appeals/','enrollment/'],
     'GVCN' => ['candidates/'],
-    'BAN_TUYEN_SINH' => ['exam/tao-phong.php','exam/phan-phong.php','candidates/cap-so-bao-danh.php','publication/diem-thi.php','councils/','statistics/'],
+    'BAN_TUYEN_SINH' => ['exam/tao-phong.php','exam/phan-phong.php','candidates/cap-so-bao-danh.php','publication/diem-thi.php','publication/tuyen-sinh.php','councils/','statistics/'],
     'HD_TUYEN_SINH' => ['aspirations/','admission/','enrollment/','publication/tuyen-sinh.php'],
     'HD_COI_THI' => ['assignments/'],
     'HD_CHAM_THI' => ['grading/nhap-diem.php','grading/lich-su.php','grading/cap-nhat.php','grading/thong-ke.php'],
