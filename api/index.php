@@ -111,6 +111,7 @@ try {
         if ($schools === null) throw new ApiException(503, 'DATABASE_UNAVAILABLE', 'Không thể tải danh sách trường tại thời điểm hiện tại.');
         api_success(array_map(static fn(array $row): array => [
             'id' => $row[0], 'name' => $row[1], 'region' => $row[2], 'quota' => (int)$row[3],
+            'year' => $row[4] === null ? null : (int)$row[4],
         ], $schools));
     }
 

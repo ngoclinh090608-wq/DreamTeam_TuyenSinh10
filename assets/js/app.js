@@ -65,9 +65,11 @@
  function filterSchools(){
    const q=($('[data-school-search]')?.value||'').trim().toLocaleLowerCase('vi');let visible=0;
    $$('[data-school-item]').forEach(item=>{
+     const year=$('[data-school-year]')?.value||'all';
      const matchesRegion=currentRegion==='all'||item.dataset.region===currentRegion;
+     const matchesYear=year==='all'||item.dataset.year===year;
      const matchesQuery=item.textContent.toLocaleLowerCase('vi').includes(q);
-     item.hidden=!(matchesRegion&&matchesQuery); if(matchesRegion&&matchesQuery)visible++;
+     const show=matchesRegion&&matchesYear&&matchesQuery; item.hidden=!show; if(show)visible++;
    }); const empty=$('#school-empty'); if(empty)empty.hidden=visible!==0;
    const count=$('[data-school-count]'); if(count)count.textContent=`${visible} trường`;
  }
@@ -77,6 +79,7 @@
    filterSchools();
  }));
  $('[data-school-search]')?.addEventListener('input',filterSchools);
+ $('[data-school-year]')?.addEventListener('change',filterSchools);
  const schoolDirectory=$('[data-school-directory]');
  if(schoolDirectory){
    fetch(schoolDirectory.dataset.schoolsApi,{headers:{Accept:'application/json'}})
@@ -85,12 +88,13 @@
        if(!response.ok||payload.success!==true||!Array.isArray(payload.data))throw new Error('School API unavailable');
        const body=$('[data-school-body]',schoolDirectory); if(!body)return;
        body.replaceChildren(...payload.data.map(school=>{
-         const row=document.createElement('tr');row.dataset.schoolItem='';row.dataset.region=String(school.region??'');
+         const row=document.createElement('tr');row.dataset.schoolItem='';row.dataset.region=String(school.region??'');row.dataset.year=school.year==null?'':String(school.year);
          const code=document.createElement('td');const tag=document.createElement('span');tag.className='code-tag';tag.textContent=String(school.id??'');code.append(tag);
          const name=document.createElement('th');name.scope='row';name.textContent=String(school.name??'');
          const region=document.createElement('td');region.textContent=String(school.region??'');
+         const yearCell=document.createElement('td');yearCell.textContent=school.year==null?'—':String(school.year);
          const quota=document.createElement('td');quota.append(document.createTextNode(String(school.quota??0)+' '));const unit=document.createElement('small');unit.textContent='học sinh';quota.append(unit);
-         row.append(code,name,region,quota);return row;
+         row.append(code,name,region,yearCell,quota);return row;
        }));
        filterSchools();
      })

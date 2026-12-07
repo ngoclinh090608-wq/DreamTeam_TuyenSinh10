@@ -34042,11 +34042,11 @@ CREATE TABLE `TruongTHPT` (
 --
 
 INSERT INTO `TruongTHPT` (`maTruongTHPT`, `tenTruongTHPT`, `maKhuVuc`) VALUES
-('2601', 'Trường THPT Sao Mai', 'KV01'),
-('2602', 'Trường THPT Bình Minh', 'KV01'),
-('2603', 'Trường THPT Hòa An', 'KV02'),
-('2604', 'Trường THPT Ánh Dương', 'KV02'),
-('2605', 'Trường THPT Trần Quốc Khải', 'KV03');
+('2601', 'THPT Sao Mai', 'KV01'),
+('2602', 'THPT Bình Minh', 'KV01'),
+('2603', 'THPT Hòa An', 'KV02'),
+('2604', 'THPT Ánh Dương', 'KV02'),
+('2605', 'THPT Trần Quốc Khải', 'KV03');
 
 -- --------------------------------------------------------
 

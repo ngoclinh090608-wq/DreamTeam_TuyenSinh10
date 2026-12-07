@@ -23,7 +23,7 @@ if (dashboard_quick_links(null) !== [] || dashboard_quick_links(['vaiTro'=>'UNKN
 if (can_access_module(['vaiTro'=>'HD_RA_DE'], 'assignments')) throw new RuntimeException('Exam authors cannot assign invigilators');
 if (can_access_module(['vaiTro'=>'QUAN_TRI'], 'exam')) throw new RuntimeException('System administrators cannot access exam operations');
 if (school_display_name('Trường THCS Sao Mai (mẫu)') !== 'Trường THCS Sao Mai'
-    || school_display_name('Trường THPT Bình Minh') !== 'Trường THPT Bình Minh') throw new RuntimeException('School label mismatch');
+    || school_display_name('THPT Bình Minh') !== 'THPT Bình Minh') throw new RuntimeException('School label mismatch');
 echo "PASS unknown roles, module boundaries and school labels\n";
 
 $labels = [

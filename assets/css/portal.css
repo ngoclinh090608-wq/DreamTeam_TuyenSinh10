@@ -122,6 +122,9 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--secondary);
 .admission-timeline p { font-size: 13px; margin: 0; }
 .section-note { margin: 20px 0 0; font-size: 12px; border-top: 1px solid var(--border); padding-top: 12px; }
 .school-filter { margin-bottom: 20px; flex-wrap: wrap; }
+.school-year-select { display: flex; align-items: center; gap: 8px; margin-left: auto; font-size: 13px; color: var(--muted); font-weight: 600; }
+.school-year-select select { min-width: 150px; padding: 9px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--ink); font-size: 14px; font-weight: 600; }
+.school-year-select select:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
 .chip { padding: 7px 13px; border-radius: 5px; font-size: 13px; border-color: var(--border); color: var(--muted); background: #fff; }
 .search-input { border-color: var(--border); border-radius: 5px; }
 .search-input input { color: var(--ink); font-size: 14px; }
@@ -330,6 +333,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--secondary);
   .admission-timeline h3 { margin: 3px 0 5px; }
   .school-filter { flex-direction: column; align-items: stretch; }
   .school-filter .search-input input { width: 100%; min-width: 0; }
+  .school-year-select { margin-left: 0; justify-content: space-between; } .school-year-select select { flex: 1; }
   .directory-note { flex-direction: column; gap: 5px; }
   .news-grid, .guide-columns { grid-template-columns: 1fr; gap: 24px; }
   .news-item + .news-item, .guide-columns article + article { border-left: 0; padding-left: 0; padding-top: 24px; border-top: 1px solid var(--border); }

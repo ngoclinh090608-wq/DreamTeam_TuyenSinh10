@@ -53,7 +53,7 @@ publication_state = sql("SELECT CONCAT(trangThaiPheDuyet, '|', trangThaiCongBo) 
 assert publication_state == 'Đã phê duyệt|Đã công bố', ('publication fixture not committed as UTF-8', db_name, publication_state)
 for path in ['/results/?maThiSinh=QA_B&maKetQua=QA_RB', '/enrollment/?maThiSinh=QA_B&maKetQua=QA_RB&nam=2090']:
     status, page, _ = request(student, path)
-    assert status == 200 and 'Trường THPT Mẫu 1' in page and 'Trường THPT Mẫu 2' not in page, (path, status, re.sub(r'<[^>]*>', ' ', page)[-3500:])
+    assert status == 200 and 'THPT Mẫu 1' in page and 'THPT Mẫu 2' not in page, (path, status, re.sub(r'<[^>]*>', ' ', page)[-3500:])
 _, detail, _ = request(student, '/results/?ketQua=QA_RA')
 assert 'Chi tiết' in detail and 'Quay lại' in detail
 assert 'Không tìm thấy kết quả' in request(student,'/results/?ketQua=QA_RB')[1]

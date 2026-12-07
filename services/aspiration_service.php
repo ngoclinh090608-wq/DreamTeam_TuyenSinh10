@@ -365,7 +365,7 @@ require_once __DIR__ . '/business_exception.php';
 function aspiration_school_tracks(): array {
     return [
         '2601' => [
-            'name' => 'Trường THPT Sao Mai',
+            'name' => 'THPT Sao Mai',
             'has_specialized' => true,
             'tracks' => [
                 'Thường' => 'Lớp thường (Đại trà)',
@@ -378,7 +378,7 @@ function aspiration_school_tracks(): array {
             ],
         ],
         '2602' => [
-            'name' => 'Trường THPT Bình Minh',
+            'name' => 'THPT Bình Minh',
             'has_specialized' => true,
             'tracks' => [
                 'Thường' => 'Lớp thường (Đại trà)',
@@ -388,21 +388,21 @@ function aspiration_school_tracks(): array {
             ],
         ],
         '2603' => [
-            'name' => 'Trường THPT Hòa An',
+            'name' => 'THPT Hòa An',
             'has_specialized' => false,
             'tracks' => [
                 'Thường' => 'Lớp thường (Đại trà)',
             ],
         ],
         '2604' => [
-            'name' => 'Trường THPT Ánh Dương',
+            'name' => 'THPT Ánh Dương',
             'has_specialized' => false,
             'tracks' => [
                 'Thường' => 'Lớp thường (Đại trà)',
             ],
         ],
         '2605' => [
-            'name' => 'Trường THPT Trần Quốc Khải',
+            'name' => 'THPT Trần Quốc Khải',
             'has_specialized' => false,
             'tracks' => [
                 'Thường' => 'Lớp thường (Đại trà)',

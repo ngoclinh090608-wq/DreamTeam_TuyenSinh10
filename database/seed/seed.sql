@@ -14,11 +14,11 @@ INSERT INTO TruongTHCS (maTruongTHCS, tenTruongTHCS, diaChi, quanHuyen, maKhuVuc
   ('THCS_D', 'Trường THCS Mẫu D', 'Bình Thạnh, TP.HCM (mô phỏng)', 'Bình Thạnh', 'KV03');
 
 INSERT INTO TruongTHPT (maTruongTHPT, tenTruongTHPT, maKhuVuc) VALUES
-  ('2601', 'Trường THPT Mẫu 1', 'KV01'),
-  ('2602', 'Trường THPT Mẫu 2', 'KV01'),
-  ('2603', 'Trường THPT Mẫu 3', 'KV02'),
-  ('2604', 'Trường THPT Mẫu 4', 'KV02'),
-  ('2605', 'Trường THPT Mẫu 5', 'KV03');
+  ('2601', 'THPT Mẫu 1', 'KV01'),
+  ('2602', 'THPT Mẫu 2', 'KV01'),
+  ('2603', 'THPT Mẫu 3', 'KV02'),
+  ('2604', 'THPT Mẫu 4', 'KV02'),
+  ('2605', 'THPT Mẫu 5', 'KV03');
 
 INSERT INTO DotTuyenSinh (maDot, tenDot, namTuyenSinh) VALUES
   ('DOT2026', 'Tuyển sinh lớp 10 năm học 2026-2027', 2026);
