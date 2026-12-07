@@ -48,7 +48,7 @@ function dang_nhap_nhanh(string $tab): void {
         ? [['SBD600001', 'Thí sinh năm 2026'], ['SBD600002', 'Thí sinh năm 2026'], ['SBD250001', 'Thí sinh năm 2025']]
         : [['quantri', 'Quản trị hệ thống'], ['bantuyensinh', 'Ban Tuyển sinh Sở'], ['hdtuyensinh', 'Hội đồng tuyển sinh'],
            ['hdrade', 'Hội đồng ra đề'], ['hdcoithi', 'Hội đồng coi thi'], ['catphach', 'Cán bộ cắt phách'],
-           ['hdchamthi', 'Hội đồng chấm thi'], ['hdphuckhao', 'Hội đồng phúc khảo'], ['gvcn', 'Giáo viên chủ nhiệm']]; ?>
+           ['hdchamthi', 'Hội đồng chấm thi'], ['hdphuckhao', 'Hội đồng phúc khảo 2026'], ['hdphuckhao2025', 'Hội đồng phúc khảo 2025'], ['gvcn', 'Giáo viên chủ nhiệm']]; ?>
   <div class="quick-login">
     <p class="quick-login-title">Đăng nhập nhanh</p>
     <ul class="quick-login-list">
