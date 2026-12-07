@@ -14,7 +14,7 @@ $filterMethod = $filterMethod ?? (is_string($_GET['phuong_thuc'] ?? null) ? trim
 $admissionYears = live_admission_years();
 $defaultYear = $admissionYears[0] ?? null;
 $filterYearRaw = is_string($_GET['nam'] ?? null) ? trim($_GET['nam']) : '';
-$filterYear = ($filterYearRaw !== '' && in_array((int)$filterYearRaw, $admissionYears, true)) ? (int)$filterYearRaw : $defaultYear;
+$filterYear = $filterYearRaw === 'all' ? 'all' : (($filterYearRaw !== '' && in_array((int)$filterYearRaw, $admissionYears, true)) ? (int)$filterYearRaw : $defaultYear);
 $yearParam = ($filterYear !== null && $filterYear !== $defaultYear) ? (string)$filterYear : null; // chỉ đưa lên URL khi khác năm mặc định
 $viewMode = $viewMode ?? ((isset($_GET['view']) && $_GET['view'] === 'table') ? 'table' : 'grid');
 
@@ -177,6 +177,7 @@ $schoolIcon = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true
           <label>Năm tuyển sinh
             <select name="nam" onchange="this.form.submit()" data-admission-year>
               <?php foreach ($admissionYears as $y): ?><option value="<?= $y ?>"<?= $filterYear === $y ? ' selected' : '' ?>><?= $y ?></option><?php endforeach; ?>
+              <option value="all"<?= $filterYear === 'all' ? ' selected' : '' ?>>Tất cả các năm</option>
             </select>
           </label>
           <?php endif; ?>
@@ -250,7 +251,7 @@ $schoolIcon = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true
                 </h2>
               </div>
             </div>
-            <p class="adm-card-addr"><span class="adm-dot" aria-hidden="true"></span><?= e(trim(($info['tenKhuVuc'] ?? '') . ' · ' . ($info['quanHuyen'] ?? ''), ' ·')) ?></p>
+            <p class="adm-card-addr"><span class="adm-dot" aria-hidden="true"></span><span><?= e(trim(($info['tenKhuVuc'] ?? '') . ' · ' . ($info['quanHuyen'] ?? ''), ' ·') . ($filterYear === 'all' && !empty($info['namTuyenSinh']) ? ' · Năm ' . (int)$info['namTuyenSinh'] : '')) ?></span></p>
             <div class="adm-card-more"><div>
               <dl class="adm-card-facts">
                 <div><dt>Hệ đào tạo</dt><dd><?= e($info['heDaoTao'] ?? 'Công lập') ?></dd></div>

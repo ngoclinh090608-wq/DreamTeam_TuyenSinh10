@@ -229,7 +229,9 @@ function live_student_admission_info(string $query = '', array $filters = []): ?
                     WHERE i.trangThaiCongBo='Đã công bố'";
             $params = [];
             // Mặc định chỉ năm tuyển sinh mới nhất; bộ lọc 'year' chọn năm khác.
-            if (isset($filters['year']) && ctype_digit((string)$filters['year'])) {
+            if (($filters['year'] ?? null) === 'all') {
+                // Tất cả các năm: không giới hạn năm tuyển sinh.
+            } elseif (isset($filters['year']) && ctype_digit((string)$filters['year'])) {
                 $sql .= " AND d.namTuyenSinh = ?";
                 $params[] = (int)$filters['year'];
             } else {
