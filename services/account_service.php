@@ -21,9 +21,9 @@ const TK_MO_TA_VAI_TRO = [
     'HD_COI_THI'     => 'Phòng thi (UC06–UC07), phân công coi thi (UC11), xem phân công ra đề (UC08).',
     'CAT_PHACH'      => 'Tra cứu lô bài thi, mã phách (UC09).',
     'HD_CHAM_THI'    => 'Nhập điểm (UC05), lịch sử chỉnh sửa (UC12), cập nhật điểm (UC13), thống kê chấm thi (UC14).',
-    'HD_PHUC_KHAO'   => 'Xử lý yêu cầu phúc khảo (UC18).',
+    'HD_PHUC_KHAO'   => 'Quản lý kết quả phúc khảo (UC16).',
     'GVCN'           => 'Hồ sơ học sinh lớp 9 của lớp chủ nhiệm.',
-    'HOC_SINH'       => 'Xem thông tin tuyển sinh (UC01), đăng ký nguyện vọng (UC02), xem kết quả (UC04), phúc khảo (UC16), xác nhận nhập học.',
+    'HOC_SINH'       => 'Xem thông tin tuyển sinh (UC01), đăng ký nguyện vọng (UC02), xem kết quả (UC04), gửi yêu cầu phúc khảo (UC18), xác nhận nhập học.',
 ];
 
 /** Trạng thái hiển thị: Hoạt động / Tạm khóa (sai mật khẩu nhiều lần) / Bị khóa. */

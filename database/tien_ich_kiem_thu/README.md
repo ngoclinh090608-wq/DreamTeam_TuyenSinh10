@@ -12,6 +12,7 @@ Cách chạy: trong phpMyAdmin bấm tên database ở cột trái **trước**,
 | `xoa_hoso_nhaphoc_2025.sql` | Xóa hồ sơ nhập học "Chưa xác nhận" tự sinh khi công bố DS2025 | Cho phép lưu lại UC17 năm 2025 |
 | `xoa_diem_van_2026.sql` | Xóa điểm Ngữ văn kỳ thi 2026 ở các phòng 4xx, 5xx (còn 804 bài chưa chấm) | UC05 Nhập điểm thi |
 | `xoa_diem_nn_2026.sql` | Xóa điểm Ngoại ngữ kỳ thi 2026 ở 10 phòng 501–510 (thêm 260 bài chưa chấm) | UC05 Nhập điểm thi |
+| `du_lieu_phuc_khao.sql` | Mở hạn phúc khảo cho SBD250001 (2025) và Toán 2026 sau UC15; tạo tài khoản `hdphuckhao2025` | UC18, UC16 Phúc khảo |
 | `xoa_xet_tuyen_2025.sql` | Xóa toàn bộ kết quả xét tuyển 2025, trả nguyện vọng 2025 về "Chờ xử lý" | Chạy lại UC17 năm 2025 từ đầu |
 
 Ghi chú: hủy phê duyệt/công bố không tự xóa hồ sơ nhập học đã sinh ra; nếu cần xét lại năm đó thì chạy thêm `xoa_hoso_nhaphoc_2025.sql`.
