@@ -74,22 +74,24 @@ ui_flashes(); if ($error) ui_notice('error', $error);
 <?php if (!$requests && !$error): ?><tr><td colspan="8" class="muted ui-align-center">Bạn chưa có đơn phúc khảo nào được ghi nhận.</td></tr><?php endif; ?>
 </tbody></table></div>
 <?php else: ?>
-<?php if ($requests || $pageNumber > 1): ?><p class="muted">Đơn của kỳ thi bạn được phân công · Trang <?= $pageNumber ?> (tối đa 200 đơn mỗi trang).</p><?php endif; ?>
 <?php if (!$requests && !$error): ?><p class="muted">Chưa tiếp nhận đơn phúc khảo nào. Nhập đơn học sinh nộp tại trường ở ô "Tiếp nhận đơn phúc khảo" phía trên.</p><?php endif; ?>
-<?php foreach ($requests as $row): ?>
-<article class="ui-mt" data-appeal-request="<?= e($row['maYeuCau']) ?>">
-<h3><?= e($row['maYeuCau']) ?> · <?= e($row['tenMonThi']) ?></h3>
-<p><a class="btn btn-outline btn-sm" href="<?= e(url('appeals/don.php', ['ma' => $row['maYeuCau']])) ?>">Tải đơn phúc khảo (Word)</a></p>
-<p><?= e(catalog_display_name($row['tenKyThi'])) ?><?= !$isStudent ? ' · ' . e($row['maThiSinh']) : '' ?> · <?= e($row['trangThai']) ?></p>
+<div class="appeal-cards"><?php foreach ($requests as $row): ?>
+<?php $done = $row['diemSauPhucKhao'] !== null; ?>
+<article class="appeal-card" data-appeal-request="<?= e($row['maYeuCau']) ?>">
+<header class="appeal-card-head"><h3><?= e($row['maYeuCau']) ?> · <?= e($row['tenMonThi']) ?></h3>
+<span class="status <?= $done ? 'status-success' : 'status-pending' ?>"><?= e($done ? 'Đã có kết quả' : $row['trangThai']) ?></span></header>
+<p class="muted"><?= e(catalog_display_name($row['tenKyThi'])) ?> · Thí sinh <?= e($row['maThiSinh']) ?> · Tiếp nhận <?= e(date('d/m/Y H:i', strtotime((string)$row['ngayYeuCau']))) ?></p>
 <p>Lý do: <?= e($row['lyDo'] ?? '') ?></p>
+<?php if ($done): ?>
+<p>Điểm: <strong><?= e(number_format((float)$row['diemTruocPhucKhao'], 2)) ?></strong> → <strong class="appeal-score-changed"><?= e(number_format((float)$row['diemSauPhucKhao'], 2)) ?></strong> · Kết luận: <?= e($row['ketLuan']) ?></p>
+<?php else: ?>
 <p>Điểm hiện tại: <strong><?= $row['diemHienTai'] === null ? 'Chưa có điểm' : e(number_format((float)$row['diemHienTai'], 2)) ?></strong></p>
-<?php if ($row['diemSauPhucKhao'] !== null): ?>
-<p>Điểm trước phúc khảo: <strong><?= e(number_format((float)$row['diemTruocPhucKhao'], 2)) ?></strong> · Điểm sau phúc khảo: <strong><?= e(number_format((float)$row['diemSauPhucKhao'], 2)) ?></strong></p>
-<p>Kết luận: <?= e($row['ketLuan']) ?></p><p>Minh chứng: <?= e($row['minhChung'] ?? '') ?></p><p>Biên bản: <?= e($row['bienBan'] ?? '') ?></p>
-<?php elseif (!$isStudent && $row['trangThai'] === 'Chờ xử lý'): ?>
-<p><a class="btn btn-primary btn-sm" href="<?= e(url('appeals/ket-qua.php', ['ma' => $row['maYeuCau']])) ?>">Nhập kết quả phúc khảo →</a></p>
-<?php endif; ?></article>
-<?php endforeach; ?>
+<?php endif; ?>
+<div class="ui-actions appeal-card-actions">
+<?php if (!$done && $row['trangThai'] === 'Chờ xử lý'): ?><a class="btn btn-primary btn-sm" href="<?= e(url('appeals/ket-qua.php', ['ma' => $row['maYeuCau']])) ?>">Nhập kết quả phúc khảo →</a><?php elseif ($done): ?><a class="btn btn-outline btn-sm" href="<?= e(url('appeals/ket-qua.php', ['ma' => $row['maYeuCau']])) ?>">Xem kết quả</a><?php endif; ?>
+<a class="btn btn-outline btn-sm" href="<?= e(url('appeals/don.php', ['ma' => $row['maYeuCau']])) ?>">Tải đơn (Word)</a>
+</div></article>
+<?php endforeach; ?></div>
 <?php endif; ?>
 <nav class="ui-actions ui-mt" aria-label="Phân trang yêu cầu phúc khảo">
 <?php if ($pageNumber > 1): ?><a class="btn btn-outline" href="<?= e(url('appeals/', ['page' => $pageNumber - 1])) ?>">Trang trước</a><?php endif; ?>
