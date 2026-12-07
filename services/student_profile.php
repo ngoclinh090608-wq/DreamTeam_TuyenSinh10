@@ -4,8 +4,12 @@ require_once dirname(__DIR__).'/config/database.php';
 require_once __DIR__.'/business_exception.php';
 
 function student_profile_ready(): bool {
-    $count=db()->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND LOWER(table_name) IN ('hosobosung','giadinhthisinh','hoctapthcs')")->fetchColumn();
-    return (int)$count===3;
+    // Thử truy vấn trực tiếp đúng tên bảng code dùng (host Linux phân biệt chữ hoa/thường; một số host giới hạn information_schema).
+    foreach (['HoSoBoSung','GiaDinhThiSinh','HocTapTHCS'] as $table) {
+        try { db()->query('SELECT 1 FROM '.$table.' LIMIT 0'); }
+        catch (PDOException $e) { error_log('student profile table missing: '.$table.' '.$e->getCode()); return false; }
+    }
+    return true;
 }
 function student_profile_read(string $owner): array {
     if (!student_profile_ready()) return ['ready'=>false,'extra'=>[],'family'=>[],'schoolYears'=>[]];
