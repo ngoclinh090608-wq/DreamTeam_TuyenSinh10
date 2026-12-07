@@ -51,6 +51,14 @@
    $$('[data-login-tab]').forEach(t=>{const active=t===tab;t.classList.toggle('active',active);t.setAttribute('aria-selected',String(active));});
    ['student','admin'].forEach(t=>{const el=$('#'+t+'-panel');if(el)el.hidden=t!==which;});
  }));
+ // Tài khoản dùng thử: chuyển đúng tab, điền tên đăng nhập + mật khẩu, đưa con trỏ tới nút Đăng nhập
+ $$('[data-demo-login]').forEach(btn=>btn.addEventListener('click',()=>{
+   const which=btn.dataset.demoLogin;
+   const tab=$('[data-login-tab="'+which+'"]');if(tab)tab.click();
+   const user=document.getElementById(which+'-user'),pass=document.getElementById(which+'-password');
+   if(user)user.value=btn.dataset.user;if(pass)pass.value=btn.dataset.pass;
+   const submit=$('#'+which+'-panel button[type="submit"]');if(submit)submit.focus();
+ }));
  $$('[data-toggle-password]').forEach(btn=>btn.addEventListener('click',()=>{
    const input=document.getElementById(btn.dataset.togglePassword);
    if(input){input.type=input.type==='password'?'text':'password';btn.setAttribute('aria-label',input.type==='password'?'Hiện mật khẩu':'Ẩn mật khẩu');}
