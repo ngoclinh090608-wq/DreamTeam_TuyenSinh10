@@ -62,6 +62,21 @@ function candidate_number_exam_scope(string $council): string {
     return (string)$exam;
 }
 
+/**
+ * Loại thí sinh khóa cũ khi làm việc trên phạm vi toàn thành phố: thí sinh đã được phân phòng
+ * trong kỳ thi của năm tuyển sinh trước năm hiện hành (năm lớn nhất có kỳ thi).
+ */
+function candidate_number_khoa_cu_sql(string $alias = 't'): string {
+    // Năm hiện hành = năm mới nhất có kỳ thi đã lập điểm thi (SBD chỉ cấp khi đã phân phòng).
+    $namHienHanh = '(SELECT MAX(d0.namTuyenSinh) FROM KyThi k0 JOIN DotTuyenSinh d0 ON d0.maDot=k0.maDot WHERE EXISTS (SELECT 1 FROM DiemThi dt0 WHERE dt0.maKyThi=k0.maKyThi))';
+    return "NOT EXISTS (SELECT 1 FROM BaiThi bk JOIN KyThi kk ON kk.maKyThi=bk.maKyThi JOIN DotTuyenSinh dtk ON dtk.maDot=kk.maDot
+                WHERE bk.maThiSinh=$alias.maThiSinh AND dtk.namTuyenSinh < $namHienHanh)
+        AND NOT EXISTS (SELECT 1 FROM PhanPhongThi ppk JOIN PhongThi pk ON pk.maPhong=ppk.maPhong
+                JOIN DiemThi dk ON dk.maDiemThi=pk.maDiemThi JOIN KyThi kp ON kp.maKyThi=dk.maKyThi
+                JOIN DotTuyenSinh dtp ON dtp.maDot=kp.maDot
+                WHERE ppk.maThiSinh=$alias.maThiSinh AND dtp.namTuyenSinh < $namHienHanh)";
+}
+
 /** Council scope follows its existing maKyThi relation; no new council-to-room rule is inferred. */
 function candidate_number_directory(string $council = '', string $state = 'pending', string $search = ''): array {
     if (!in_array($state, ['pending','issued','all'], true)) throw new BusinessException('Bộ lọc SBD không hợp lệ.');
@@ -84,7 +99,7 @@ function candidate_number_directory(string $council = '', string $state = 'pendi
             WHERE pp.trangThai='Đã phân' AND (?='' OR d.maKyThi=?)
             GROUP BY pp.maThiSinh
         ) rooms ON rooms.maThiSinh=t.maThiSinh
-        WHERE $where AND (?='' OR rooms.maThiSinh IS NOT NULL)";
+        WHERE $where AND (?='' OR rooms.maThiSinh IS NOT NULL)" . ($exam === '' ? ' AND ' . candidate_number_khoa_cu_sql() : '');
     $params = [$exam, $exam, $exam];
 
     if ($search !== '') {
@@ -160,6 +175,9 @@ function candidate_revoke_all(array $actor, string $council = '', bool $confirme
         if ($exam !== '') {
             $sql .= " AND EXISTS (SELECT 1 FROM PhanPhongThi pp JOIN PhongThi p ON p.maPhong=pp.maPhong JOIN DiemThi d ON d.maDiemThi=p.maDiemThi WHERE pp.maThiSinh=t.maThiSinh AND pp.trangThai='Đã phân' AND d.maKyThi=?)";
             $params[] = $exam;
+        } else {
+            // Toàn thành phố = năm tuyển sinh hiện hành; không đụng SBD của khóa trước.
+            $sql .= ' AND ' . candidate_number_khoa_cu_sql();
         }
         $st = $pdo->prepare($sql);
         $st->execute($params);
@@ -195,8 +213,13 @@ function candidate_issue_numbers(array $actor, array $ids, string $exam = ''): a
     try {
         $rows = $pdo->query('SELECT t.* FROM ThiSinh t ORDER BY t.maThiSinh FOR UPDATE')->fetchAll();
         $byId = array_column($rows, null, 'maThiSinh'); $max = 0;
+        // Dải SBD đánh riêng cho năm hiện hành (bỏ qua SBD của khóa cũ), nhưng không bao giờ trùng SBD đã có.
+        $khoaHienHanh = array_fill_keys($pdo->query('SELECT t.maThiSinh FROM ThiSinh t WHERE ' . candidate_number_khoa_cu_sql())->fetchAll(PDO::FETCH_COLUMN), true);
+        $used = [];
         foreach ($rows as $row) {
-            if (preg_match('/\ASBD([0-9]{1,16})\z/iD', (string)$row['soBaoDanh'], $m)) {
+            $current = (string)$row['soBaoDanh'];
+            if ($current !== '') $used[strtoupper($current)] = true;
+            if (isset($khoaHienHanh[$row['maThiSinh']]) && preg_match('/\ASBD([0-9]{1,16})\z/iD', $current, $m)) {
                 $max = max($max, (int)$m[1]);
             }
         }
@@ -222,7 +245,10 @@ function candidate_issue_numbers(array $actor, array $ids, string $exam = ''): a
         $issued = [];
         foreach ($ids as $id) {
             if ($max >= 9999999999999999) throw new BusinessException('Đã hết dải số báo danh.');
-            $sbd = 'SBD' . str_pad((string)++$max, 8, '0', STR_PAD_LEFT);
+            do {
+                $sbd = 'SBD' . str_pad((string)++$max, 8, '0', STR_PAD_LEFT);
+            } while (isset($used[$sbd]));
+            $used[$sbd] = true;
             $update->execute([$sbd, $id]);
             if ($update->rowCount() !== 1) throw new BusinessException('Hồ sơ đã thay đổi. Vui lòng tải lại.');
             $issued[$id] = $sbd;

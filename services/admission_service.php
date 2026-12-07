@@ -115,6 +115,7 @@ function uc17_plan(array $data, string $examId, array $options): array {
     $accepted = []; $cutoffs = []; $warnings = []; $unresolved = false; $used = array_fill_keys(array_keys($quotas), 0);
     for ($priority = 1; $priority <= 3; $priority++) {
         foreach ($quotas as $school => $quota) {
+            $school = (string)$school; // mã trường dạng số (2601) bị PHP đổi thành khóa int
             $pool = array_values(array_filter($wishes, static fn($w) => (int)$w['thuTuNguyenVong'] === $priority && $w['maTruongTHPT'] === $school && !isset($accepted[$w['maThiSinh']]) && !isset($excluded[$w['maThiSinh']])));
             usort($pool, static fn($a, $b) => ($scores[$b['maThiSinh']] <=> $scores[$a['maThiSinh']]) ?: strcmp($a['maThiSinh'], $b['maThiSinh']));
             $remaining = $allocations[$school][$priority];

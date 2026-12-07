@@ -212,7 +212,9 @@ function live_student_admission_info(string $query = '', array $filters = []): ?
                     JOIN TruongTHPT p ON p.maTruongTHPT=i.maTruongTHPT
                     JOIN KhuVuc k ON k.maKhuVuc=p.maKhuVuc
                     JOIN DotTuyenSinh d ON d.maDot=i.maDot
-                    WHERE i.trangThaiCongBo='Đã công bố'";
+                    WHERE i.trangThaiCongBo='Đã công bố'
+                      AND d.namTuyenSinh = (SELECT MAX(d2.namTuyenSinh) FROM ThongTinTuyenSinh i2
+                                            JOIN DotTuyenSinh d2 ON d2.maDot=i2.maDot WHERE i2.trangThaiCongBo='Đã công bố')";
             $params = [];
             $trimmedQuery = trim($query);
             if ($trimmedQuery !== '') {

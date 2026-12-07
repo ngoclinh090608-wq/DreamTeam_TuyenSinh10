@@ -576,6 +576,12 @@ function aspiration_validate(string $maThiSinh, array $rawWishes, array $regulat
 
         // Kiểm tra trường học
         if (!isset($schoolsById[$schoolId])) {
+            $st = db()->prepare('SELECT tenTruongTHPT FROM TruongTHPT WHERE maTruongTHPT = ?');
+            $st->execute([$schoolId]);
+            $tenTruong = $st->fetchColumn();
+            if ($tenTruong !== false && isset($regulation['namTuyenSinh'])) {
+                throw new BusinessException("{$tenTruong} ({$schoolId}) không tuyển sinh trong năm {$regulation['namTuyenSinh']}. Vui lòng chọn trường trong danh sách.");
+            }
             throw new BusinessException("Mã trường THPT '{$schoolId}' không tồn tại trong hệ thống tuyển sinh.");
         }
         $schoolInfo = $schoolsById[$schoolId];
