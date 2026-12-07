@@ -236,7 +236,8 @@ post "$C" -d "soPhach=P0023&action=kiem_tra&diemMoi=-1" --data-urlencode "lyDo@$
 post "$C" -d "soPhach=P0023&action=kiem_tra&diemMoi=8.3" --data-urlencode "lyDo@$V/lydo" | kiem UC13 "Sai bước nhảy 0.25 (9.1)" "Điểm cập nhật không hợp lệ."
 post "$C" -d "soPhach=P0023&action=kiem_tra&diemMoi=9" --data-urlencode "lyDo@$V/lydo" | kiem UC13 "Trùng điểm hiện tại (9.1)" "Điểm mới trùng với điểm hiện tại."
 post "$C" -d "soPhach=P0023&action=kiem_tra&diemMoi=8.75&lyDo=" | kiem UC13 "Lý do trống (9.2)" "Vui lòng nhập lý do chỉnh sửa điểm."
-post "$C" -d "soPhach=P0023&action=kiem_tra&diemMoi=8,75" --data-urlencode "lyDo@$V/lydo" | kiem UC13 "Bước 10: xác nhận (dấu phẩy 8,75)" "Xác nhận cập nhật"
+post "$C" -d "soPhach=P0023&action=kiem_tra&diemMoi=8,75" --data-urlencode "lyDo@$V/lydo" | kiem UC13 "Dấu phẩy báo riêng (9.1)" "dùng dấu chấm (.)"
+post "$C" -d "soPhach=P0023&action=kiem_tra&diemMoi=8.75" --data-urlencode "lyDo@$V/lydo" | kiem UC13 "Bước 10: xác nhận" "Xác nhận cập nhật"
 get "$C?huy=1" | kiem UC13 "Hủy bỏ (10.1)" "không tạo lịch sử chỉnh sửa"
 curl -s -c "$J" -b "$J" -L "$B/$C" -d "csrf_token=sai&soPhach=P0023&action=luu&diemMoi=8.75" --data-urlencode "lyDo@$V/lydo" | kiem UC13 "CSRF sai bị chặn" "Phiên làm việc đã hết hạn"
 LS0=$(gtri "SELECT COUNT(*) FROM LichSuChinhSuaDiem")

@@ -2067,3 +2067,4 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--secondary);
 .appeal-deadline-state.is-sent { background: #e8f5ee; color: #23784f; }
 .appeal-deadline-state.is-open { background: #e7f0fb; color: var(--primary-dark); }
 .appeal-deadline-state.is-closed { background: #f1f2f4; color: var(--muted); }
+.dash-panels > .panel + .panel { margin-top: 0; }

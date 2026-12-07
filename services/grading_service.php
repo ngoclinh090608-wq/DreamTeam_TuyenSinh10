@@ -37,6 +37,7 @@ const TB_PHACH_KHONG_HOP_LE = 'Mã phách không hợp lệ. Vui lòng kiểm tr
 const TB_KHONG_TIM_THAY_BAI = 'Không tìm thấy bài thi tương ứng với mã phách.';
 const TB_CHUA_CO_KET_QUA = 'Bài thi chưa có kết quả chấm thi để cập nhật.';
 const TB_DIEM_KHONG_HOP_LE = 'Điểm cập nhật không hợp lệ.';
+const TB_DIEM_DAU_PHAY = 'Vui lòng dùng dấu chấm (.) để nhập phần thập phân, không dùng dấu phẩy (,).';
 const TB_THIEU_LY_DO = 'Vui lòng nhập lý do chỉnh sửa điểm.';
 const TB_CAP_NHAT_THANH_CONG = 'Cập nhật kết quả chấm thi thành công.';
 const TB_LOI_CAP_NHAT = 'Không thể cập nhật kết quả chấm thi. Vui lòng thực hiện lại.';
@@ -145,14 +146,19 @@ function kiemTraKetQuaCapNhat(array $ketQua, string $diemMoiRaw, string $lyDo): 
     $diem = null;
     $thang = (float)$ketQua['thangDiem'];
     $goiY = sprintf('Điểm phải từ 0 đến %s, bước nhảy %s điểm.', grading_fmt_gon($thang), grading_fmt_gon(GRADING_BUOC_DIEM));
-    $raw = str_replace(',', '.', trim($diemMoiRaw));
-    if (!preg_match('/^\d{1,3}(\.\d{1,2})?$/', $raw)) {
+    $raw = trim($diemMoiRaw);
+    if (str_contains($raw, ',')) {
+        // Dấu phẩy là lỗi gõ phím, không phải điểm sai: báo riêng để người dùng không hiểu nhầm.
+        $loi[] = [TB_DIEM_DAU_PHAY, 'Ví dụ: nhập 7.25 thay vì 7,25.'];
+    } elseif (!preg_match('/^\d{1,3}(\.\d{1,2})?$/', $raw)) {
         $loi[] = [TB_DIEM_KHONG_HOP_LE, $goiY];
     } else {
         $diem = round((float)$raw, 2);
         $soBuoc = $diem / GRADING_BUOC_DIEM;
-        if ($diem > $thang || abs($soBuoc - round($soBuoc)) > 1e-9) {
-            $loi[] = [TB_DIEM_KHONG_HOP_LE, $goiY];
+        if ($diem > $thang) {
+            $loi[] = [TB_DIEM_KHONG_HOP_LE, sprintf('Điểm không được lớn hơn %s.', grading_fmt_gon($thang))];
+        } elseif (abs($soBuoc - round($soBuoc)) > 1e-9) {
+            $loi[] = [TB_DIEM_KHONG_HOP_LE, sprintf('Điểm phải theo bước nhảy %s (ví dụ 7.25, 7.5, 7.75).', grading_fmt_gon(GRADING_BUOC_DIEM))];
         } elseif (abs($diem - (float)$ketQua['diemThi']) < 0.001) {
             $loi[] = [TB_DIEM_KHONG_HOP_LE, 'Điểm mới trùng với điểm hiện tại.'];
         }
