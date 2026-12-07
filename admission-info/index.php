@@ -19,13 +19,8 @@ $filterEducation = is_string($_GET['he_dao_tao'] ?? null) ? trim($_GET['he_dao_t
 $filterMethod = is_string($_GET['phuong_thuc'] ?? null) ? trim($_GET['phuong_thuc']) : 'all';
 $viewMode = (isset($_GET['view']) && $_GET['view'] === 'table') ? 'table' : 'grid';
 
-// Fetch admission notices data
-$admissionNotices = live_student_admission_info($admissionSearch, [
-    'region' => $filterRegion,
-    'school' => $filterSchool,
-    'education' => $filterEducation,
-    'method' => $filterMethod,
-]);
+// Danh sách thông tin tuyển sinh do includes/student_admission_info.php lấy (đã gồm bộ lọc năm tuyển sinh).
+$admissionNotices = null;
 
 require dirname(__DIR__) . '/includes/header.php';
 ?>
