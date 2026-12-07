@@ -1,13 +1,12 @@
 <?php $portal_guide_part = $portal_guide_part ?? 'all'; ?>
 <?php if ($portal_guide_part !== 'support'): ?>
 <section class="portal-section" id="timeline" aria-labelledby="timeline-title">
- <div class="section-heading"><div><span class="section-overline">QUY TRÌNH TUYỂN SINH</span><h2 id="timeline-title">Các giai đoạn tuyển sinh</h2></div><span class="subtle-label">Theo dõi thông báo tuyển sinh</span></div>
+ <div class="section-heading"><div><span class="section-overline">QUY TRÌNH TUYỂN SINH</span><h2 id="timeline-title">Các giai đoạn tuyển sinh</h2></div></div>
  <ol class="admission-timeline">
   <?php foreach ([['Tìm hiểu thông tin', 'Xem danh sách trường, chỉ tiêu và hướng dẫn.'], ['Đăng ký nguyện vọng', 'Đăng nhập, xem và sắp xếp nguyện vọng ưu tiên.'], ['Tham dự kỳ thi', 'Theo dõi thông tin kỳ thi, phòng thi và số báo danh.'], ['Tra cứu kết quả', 'Theo dõi điểm thi và kết quả xét tuyển được công bố.'], ['Xác nhận nhập học', 'Thực hiện theo hướng dẫn của trường trúng tuyển.']] as $step => [$title, $description]): ?>
    <li><span class="step-index" aria-hidden="true"><?= sprintf('%02d', $step + 1) ?></span><div><h3><?= e($title) ?></h3><p><?= e($description) ?></p></div></li>
   <?php endforeach; ?>
  </ol>
- <p class="section-note">Theo dõi thông báo của kỳ tuyển sinh để thực hiện từng bước đúng thời hạn.</p>
 </section>
 <?php endif; ?>
 <?php if ($portal_guide_part !== 'timeline'): ?>

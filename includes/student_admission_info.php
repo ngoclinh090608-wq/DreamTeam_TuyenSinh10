@@ -242,7 +242,7 @@ $schoolIcon = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true
               <span class="adm-card-icon" aria-hidden="true"><?= $schoolIcon ?></span>
               <div class="adm-card-title">
                 <div class="adm-card-badges">
-                  <span class="adm-type">THPT</span>
+                  <span class="adm-type" title="Mã trường"><?= e((string)$schoolCode) ?></span>
                   <span class="adm-rounds<?= $openRounds ? ' is-open' : '' ?>"><?= $openRounds ? $openRounds . ' đợt mở' : $rounds . ' đợt tuyển sinh' ?></span>
                 </div>
                 <h2>
@@ -275,7 +275,6 @@ $schoolIcon = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true
         <header class="adm-modal-head">
           <span class="adm-card-icon is-lg" aria-hidden="true"><?= $schoolIcon ?></span>
           <div>
-            <span class="adm-type">THPT</span>
             <h2 id="<?= e($dialogId) ?>-title"><?= e(school_display_name($info['tenTruongTHPT'] ?? '')) ?></h2>
           </div>
           <button type="button" class="adm-modal-close" data-student-dialog-close aria-label="Đóng thông tin chi tiết <?= e($info['tenTruongTHPT'] ?? '') ?>" autofocus>×</button>

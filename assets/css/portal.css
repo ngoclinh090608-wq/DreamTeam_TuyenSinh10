@@ -79,7 +79,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--secondary);
 .learning-notice { display: flex; align-items: flex-start; gap: 10px; margin: 16px 0 24px; padding: 11px 16px; background: #eaf2f8; border: 1px solid var(--soft-blue); border-radius: 5px; font-size: 13px; }
 .learning-notice > span { color: var(--primary-dark); font-size: 18px; line-height: 1.4; }
 .learning-notice p { margin: 0; color: #3f5b6e; }
-.portal-top-grid { display: grid; grid-template-columns: minmax(0, 1fr) 338px; gap: 24px; align-items: stretch; }
+.portal-top-grid { display: grid; grid-template-columns: minmax(0, 1fr) 338px; gap: 24px; align-items: start; margin-top: 24px; }
 .portal-section { position: relative; border: 1px solid var(--border); background: var(--surface); padding: 25px 28px; margin: 24px 0 0; border-radius: 6px; scroll-margin-top: 24px; }
 .portal-top-grid .portal-section { margin: 0; }
 .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 20px; }
