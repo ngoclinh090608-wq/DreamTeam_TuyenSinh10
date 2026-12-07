@@ -54,14 +54,38 @@ function appeal_student_papers(array $actor): array {
     $q->execute([$owner]); return $q->fetchAll();
 }
 
+/** Phạm vi xem đơn: học sinh chỉ thấy đơn của mình, Hội đồng phúc khảo chỉ thấy đơn của kỳ thi được phân công. */
+function appeal_scope(array $actor): array {
+    $role = $actor['vaiTro'] ?? '';
+    if ($role === 'HOC_SINH') return ['y.maThiSinh=? AND b.maThiSinh=y.maThiSinh', [student_results_owner($actor)]];
+    if ($role === 'HD_PHUC_KHAO' && !empty($actor['maCanBo'])) return ["EXISTS (SELECT 1 FROM CanBo c JOIN HoiDongThi h ON h.maHoiDongThi=c.maHoiDongThi WHERE c.maCanBo=? AND h.maKyThi=b.maKyThi AND h.loaiHoiDong='Phúc khảo')", [$actor['maCanBo']]];
+    throw new BusinessException('Không có quyền xem yêu cầu phúc khảo.');
+}
+
+/** Toàn bộ thông tin của một đơn để in thành văn bản Word. */
+function appeal_request_document(array $actor, string $id): array {
+    [$scope, $params] = appeal_scope($actor);
+    $q = db()->prepare("SELECT y.maYeuCau,y.lyDo,y.trangThai,y.ngayYeuCau,t.hoTen,t.ngaySinh,t.soBaoDanh,
+        th.tenTruongTHCS,k.tenKyThi,m.tenMonThi,g.diemThi AS diemHienTai,
+        r.diemTruocPhucKhao,r.diemSauPhucKhao,r.ketLuan,r.ngayHoanThanh,
+        (SELECT MAX(bb.noiDung) FROM BienBanPhucKhao bb WHERE bb.maKetQua=r.maKetQua) AS bienBan,
+        (SELECT MAX(mc.thongTinMinhChung) FROM MinhChungPhucKhao mc WHERE mc.maKetQua=r.maKetQua) AS minhChung
+        FROM YeuCauPhucKhao y JOIN BaiThi b ON b.maBaiThi=y.maBaiThi
+        JOIN ThiSinh t ON t.maThiSinh=y.maThiSinh
+        LEFT JOIN TruongTHCS th ON th.maTruongTHCS=t.maTruongTHCS
+        JOIN KyThi k ON k.maKyThi=b.maKyThi JOIN MonThi m ON m.maMonThi=b.maMonThi
+        LEFT JOIN KetQuaChamThi g ON g.maBaiThi=b.maBaiThi
+        LEFT JOIN KetQuaPhucKhao r ON r.maYeuCau=y.maYeuCau
+        WHERE y.maYeuCau=? AND $scope LIMIT 1");
+    $q->execute(array_merge([$id], $params));
+    $row = $q->fetch();
+    if (!$row) throw new BusinessException('Không tìm thấy đơn phúc khảo.');
+    return $row;
+}
+
 function appeal_requests(array $actor, int $page = 1): array {
     $page = max(1, min(100000, $page));
-    $role = $actor['vaiTro'] ?? ''; $params = [];
-    if ($role === 'HOC_SINH') { $scope = 'y.maThiSinh=? AND b.maThiSinh=y.maThiSinh'; $params[] = student_results_owner($actor); }
-    elseif ($role === 'HD_PHUC_KHAO' && !empty($actor['maCanBo'])) {
-        $scope = "EXISTS (SELECT 1 FROM CanBo c JOIN HoiDongThi h ON h.maHoiDongThi=c.maHoiDongThi WHERE c.maCanBo=? AND h.maKyThi=b.maKyThi AND h.loaiHoiDong='Phúc khảo')";
-        $params[] = $actor['maCanBo'];
-    } else throw new BusinessException('Không có quyền xem yêu cầu phúc khảo.');
+    [$scope, $params] = appeal_scope($actor);
     $q = db()->prepare("SELECT y.maYeuCau,y.maThiSinh,y.maBaiThi,y.lyDo,y.trangThai,y.ngayYeuCau,
         k.tenKyThi,m.tenMonThi,r.diemTruocPhucKhao,r.diemSauPhucKhao,r.ketLuan,
         r.ngayHoanThanh,m.thangDiem,g.diemThi AS diemHienTai,
@@ -101,6 +125,18 @@ function appeal_receive_at_school(array $actor, string $sbd, string $subject, st
     return appeal_create_request((string)$paper['maThiSinh'], (string)$paper['maBaiThi'], $reason);
 }
 
+/** Mã đơn dễ nhớ: PK + năm kỳ thi + số thứ tự 4 chữ số, ví dụ PK2025-0001. */
+function appeal_new_request_id(PDO $pdo, string $exam): string {
+    $q = $pdo->prepare('SELECT YEAR(thoiGianKetThuc) FROM KyThi WHERE maKyThi=?');
+    $q->execute([$exam]);
+    $prefix = 'PK' . ((int)$q->fetchColumn() ?: (int)date('Y')) . '-';
+    $q = $pdo->prepare("SELECT MAX(CAST(SUBSTRING(maYeuCau, ?) AS UNSIGNED)) FROM YeuCauPhucKhao
+        WHERE maYeuCau LIKE ? AND SUBSTRING(maYeuCau, ?) REGEXP '^[0-9]+$' FOR UPDATE");
+    $start = strlen($prefix) + 1;
+    $q->execute([$start, $prefix . '%', $start]);
+    return $prefix . str_pad((string)((int)$q->fetchColumn() + 1), 4, '0', STR_PAD_LEFT);
+}
+
 function appeal_create_request(string $owner, string $paper, string $reason): string {
     $reason = trim($reason);
     if ($paper === '' || strlen($paper) > 20 || $reason === '' || mb_strlen($reason) > 500) throw new BusinessException('Vui lòng chọn bài thi và nhập lý do từ 1 đến 500 ký tự.');
@@ -120,7 +156,7 @@ function appeal_create_request(string $owner, string $paper, string $reason): st
         $q = $pdo->prepare('SELECT maYeuCau FROM YeuCauPhucKhao WHERE maBaiThi=? FOR UPDATE');
         $q->execute([$paper]);
         if ($q->fetchColumn()) throw new BusinessException('Bài thi đã có yêu cầu phúc khảo.');
-        $id = 'YC' . bin2hex(random_bytes(8));
+        $id = appeal_new_request_id($pdo, (string)$exam);
         $pdo->prepare('INSERT INTO YeuCauPhucKhao(maYeuCau,maThiSinh,maBaiThi,lyDo) VALUES(?,?,?,?)')->execute([$id,$owner,$paper,$reason]);
         $pdo->commit(); return $id;
     } catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); throw $e; }

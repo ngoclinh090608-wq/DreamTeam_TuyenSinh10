@@ -60,20 +60,21 @@ ui_flashes(); if ($error) ui_notice('error', $error);
 <?php if ($isStudent): ?>
 <p class="muted">Đơn đã nộp tại trường sẽ xuất hiện ở đây sau khi Hội đồng phúc khảo ghi nhận.</p>
 <div class="table-scroll"><table class="data-table appeal-result-table">
-<thead><tr><th>Môn thi</th><th>Kỳ thi</th><th>Ngày nộp đơn</th><th>Trạng thái</th><th>Điểm trước</th><th>Điểm sau phúc khảo</th><th>Kết luận</th></tr></thead>
+<thead><tr><th>Môn thi</th><th>Kỳ thi</th><th>Ngày nộp đơn</th><th>Trạng thái</th><th>Điểm trước</th><th>Điểm sau phúc khảo</th><th>Kết luận</th><th>Đơn</th></tr></thead>
 <tbody>
 <?php foreach ($requests as $row): $done = $row['diemSauPhucKhao'] !== null; $changed = $done && (float)$row['diemSauPhucKhao'] !== (float)$row['diemTruocPhucKhao']; ?>
 <tr data-appeal-request="<?= e($row['maYeuCau']) ?>">
-<td><strong><?= e($row['tenMonThi']) ?></strong></td>
+<td><strong><?= e($row['tenMonThi']) ?></strong><br><small class="muted">Mã đơn <?= e($row['maYeuCau']) ?></small></td>
 <td><?= e(catalog_display_name($row['tenKyThi'])) ?></td>
 <td><?= e(date('d/m/Y', strtotime((string)$row['ngayYeuCau']))) ?></td>
 <td><span class="status <?= $done ? 'status-success' : 'status-pending' ?>"><?= e($done ? 'Đã có kết quả' : $row['trangThai']) ?></span></td>
 <td><?= $done ? e(number_format((float)$row['diemTruocPhucKhao'], 2)) : e($row['diemHienTai'] === null ? '—' : number_format((float)$row['diemHienTai'], 2)) ?></td>
 <td><?php if ($done): ?><strong class="<?= $changed ? 'appeal-score-changed' : '' ?>"><?= e(number_format((float)$row['diemSauPhucKhao'], 2)) ?></strong><?= $changed ? ' <small>(' . ((float)$row['diemSauPhucKhao'] > (float)$row['diemTruocPhucKhao'] ? '+' : '') . e(number_format((float)$row['diemSauPhucKhao'] - (float)$row['diemTruocPhucKhao'], 2)) . ')</small>' : '' ?><?php else: ?><span class="muted">Đang chấm phúc khảo</span><?php endif; ?></td>
 <td><?= $done ? e($row['ketLuan']) : '—' ?></td>
+<td><a class="btn btn-outline btn-sm" href="<?= e(url('appeals/don.php', ['ma' => $row['maYeuCau']])) ?>" title="Tải đơn phúc khảo dạng Word">Tải đơn</a></td>
 </tr>
 <?php endforeach; ?>
-<?php if (!$requests && !$error): ?><tr><td colspan="7" class="muted ui-align-center">Bạn chưa có đơn phúc khảo nào được ghi nhận.</td></tr><?php endif; ?>
+<?php if (!$requests && !$error): ?><tr><td colspan="8" class="muted ui-align-center">Bạn chưa có đơn phúc khảo nào được ghi nhận.</td></tr><?php endif; ?>
 </tbody></table></div>
 <?php else: ?>
 <?php if ($requests || $pageNumber > 1): ?><p class="muted">Đơn của kỳ thi bạn được phân công · Trang <?= $pageNumber ?> (tối đa 200 đơn mỗi trang).</p><?php endif; ?>
@@ -81,6 +82,7 @@ ui_flashes(); if ($error) ui_notice('error', $error);
 <?php foreach ($requests as $row): ?>
 <article class="ui-mt" data-appeal-request="<?= e($row['maYeuCau']) ?>">
 <h3><?= e($row['maYeuCau']) ?> · <?= e($row['tenMonThi']) ?></h3>
+<p><a class="btn btn-outline btn-sm" href="<?= e(url('appeals/don.php', ['ma' => $row['maYeuCau']])) ?>">Tải đơn phúc khảo (Word)</a></p>
 <p><?= e(catalog_display_name($row['tenKyThi'])) ?><?= !$isStudent ? ' · ' . e($row['maThiSinh']) : '' ?> · <?= e($row['trangThai']) ?></p>
 <p>Lý do: <?= e($row['lyDo'] ?? '') ?></p>
 <p>Điểm hiện tại: <strong><?= $row['diemHienTai'] === null ? 'Chưa có điểm' : e(number_format((float)$row['diemHienTai'], 2)) ?></strong></p>
