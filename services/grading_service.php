@@ -252,6 +252,35 @@ function phanBoDiemChamThi(string $maKyThi, string $maMonThi, float $thangDiem, 
     return $kq;
 }
 
+/**
+ * Phổ điểm: số bài đã chấm tại từng mức điểm 0, 0.25, ..., thang điểm (giống phổ điểm Bộ GD&ĐT công bố).
+ * Trả về mọi mức điểm, kể cả mức không có bài (soBai = 0), để trục ngang liên tục.
+ */
+function phoDiemChamThi(string $maKyThi, string $maMonThi, float $thangDiem, float $buoc = 0.25): array {
+    if ($thangDiem <= 0) $thangDiem = 10.0;
+    $soMuc = (int)round($thangDiem / $buoc);
+    $st = db()->prepare(
+        'SELECT ROUND(k.diemThi / ?) AS muc, COUNT(*) AS soBai
+         FROM BaiThi b JOIN KetQuaChamThi k ON k.maBaiThi = b.maBaiThi
+         WHERE b.maKyThi = ? AND b.maMonThi = ? AND k.diemThi IS NOT NULL
+         GROUP BY muc'
+    );
+    $st->execute([$buoc, $maKyThi, $maMonThi]);
+    $dem = array_fill(0, $soMuc + 1, 0);
+    foreach ($st->fetchAll() as $r) $dem[min($soMuc, max(0, (int)$r['muc']))] += (int)$r['soBai'];
+    $kq = [];
+    foreach ($dem as $i => $soBai) $kq[] = ['diem' => $i * $buoc, 'soBai' => $soBai];
+    return $kq;
+}
+
+/** Làm tròn lên mốc trục tung dễ đọc (1, 2, 5 × 10^n). */
+function grading_moc_truc(int $max): int {
+    if ($max <= 0) return 1;
+    $mu = 10 ** (int)floor(log10($max));
+    foreach ([1, 2, 5, 10] as $h) if ($h * $mu >= $max) return (int)($h * $mu);
+    return (int)(10 * $mu);
+}
+
 function grading_fmt_khoang(float $v): string {
     return rtrim(rtrim(number_format($v, 2, ',', ''), '0'), ',');
 }

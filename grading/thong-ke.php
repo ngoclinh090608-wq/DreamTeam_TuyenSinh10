@@ -8,7 +8,7 @@ $maKyThi = ui_input('kyThi');
 $maMonThi = ui_input('monThi');
 $daThongKe = isset($_GET['thongKe']);
 
-$dsKyThi = $dsMonThi = []; $tk = null; $phanBo = []; $loi = null; $loiHeThong = null;
+$dsKyThi = $dsMonThi = []; $tk = null; $phanBo = []; $phoDiem = []; $loi = null; $loiHeThong = null;
 try {
     $dsKyThi = grading_ds_ky_thi();
     $dsMonThi = grading_ds_mon_thi();
@@ -24,6 +24,7 @@ foreach ($dsMonThi as $m) if ($m['maMonThi'] === $maMonThi) { $thang = $m['thang
 if ($tk) {
     try {
         $phanBo = phanBoDiemChamThi($maKyThi, $maMonThi, (float)($thang ?? 10));
+        $phoDiem = phoDiemChamThi($maKyThi, $maMonThi, (float)($thang ?? 10));
     } catch (Throwable $e) {
         error_log('UC14 phan bo: ' . $e->getMessage());
     }
@@ -32,6 +33,8 @@ $tongBai = (int)($tk['tongBai'] ?? 0);
 $daCham = (int)($tk['soBaiDaCham'] ?? 0);
 $tienDo = $tongBai > 0 ? $daCham / $tongBai * 100 : 0.0;
 $maxPhanBo = $phanBo ? max(array_column($phanBo, 'soBai')) : 0;
+$mocTruc = $phoDiem ? grading_moc_truc(max(array_column($phoDiem, 'soBai'))) : 1;
+$viTriCot = static fn(float $diem): float => $phoDiem ? ($diem / 0.25 + 0.5) / count($phoDiem) * 100 : 0.0;
 
 ui_page_start('grading', 'Thống kê kết quả chấm thi', 'Chấm thi · Thống kê', 'Chọn kỳ thi và môn thi để xem tổng số bài đã chấm, điểm trung bình, điểm cao nhất và thấp nhất.');
 grading_tabs('grading', 'thong-ke.php');
@@ -70,6 +73,32 @@ if ($loiHeThong) ui_notice('error', $loiHeThong);
   <div class="metric-card mint"><div class="metric-value"><?= e(grading_fmt_diem($tk['diemCaoNhat'])) ?></div><div class="metric-label">Điểm cao nhất</div></div>
   <div class="metric-card orange"><div class="metric-value"><?= e(grading_fmt_diem($tk['diemThapNhat'])) ?></div><div class="metric-label">Điểm thấp nhất</div></div>
 </div>
+
+<?php if ($phoDiem && $daCham > 0): $tb = (float)$tk['diemTrungBinh']; ?>
+<section class="panel grading-spectrum">
+  <div class="panel-heading"><div><h2>Phổ điểm môn <?= e($tenMon) ?></h2><p>Số bài đạt từng mức điểm (bước 0,25). Đường đứt nét là điểm trung bình <?= e(grading_fmt_diem($tb)) ?>.</p></div></div>
+  <div class="spectrum" role="img" aria-label="<?= e('Phổ điểm môn ' . $tenMon . ': ' . number_format($daCham, 0, ',', '.') . ' bài, điểm trung bình ' . grading_fmt_diem($tb) . '. Xem bảng số liệu bên dưới.') ?>">
+    <div class="spectrum-y" aria-hidden="true"><span><?= e(number_format($mocTruc, 0, ',', '.')) ?></span><span><?= e(number_format($mocTruc / 2, 0, ',', '.')) ?></span><span>0</span></div>
+    <div class="spectrum-area">
+      <div class="spectrum-plot">
+        <?php foreach ($phoDiem as $i => $muc): $cao = $muc['soBai'] / $mocTruc * 100; ?>
+        <div class="spectrum-col<?= $i === count($phoDiem) - 1 ? ' is-last' : '' ?>" tabindex="0" data-tip="<?= e(grading_fmt_diem($muc['diem']) . ' điểm: ' . number_format($muc['soBai'], 0, ',', '.') . ' bài') ?>"><span style="height: <?= e(number_format($cao, 2, '.', '')) ?>%"></span></div>
+        <?php endforeach; ?>
+        <div class="spectrum-mean" style="left: <?= e(number_format($viTriCot($tb), 2, '.', '')) ?>%" aria-hidden="true"><b>TB <?= e(grading_fmt_diem($tb)) ?></b></div>
+      </div>
+      <div class="spectrum-x" aria-hidden="true">
+        <?php for ($d = 0; $d <= (float)($thang ?? 10) + 0.001; $d += 1): ?><span style="left: <?= e(number_format($viTriCot($d), 2, '.', '')) ?>%"><?= (int)$d ?></span><?php endfor; ?>
+      </div>
+    </div>
+  </div>
+  <details class="spectrum-table">
+    <summary>Xem bảng số liệu phổ điểm</summary>
+    <div class="table-scroll"><table class="data-table"><thead><tr><th scope="col">Mức điểm</th><th scope="col">Số bài</th></tr></thead><tbody>
+    <?php foreach ($phoDiem as $muc): if ($muc['soBai'] === 0) continue; ?><tr><td><?= e(grading_fmt_diem($muc['diem'])) ?></td><td><?= e(number_format($muc['soBai'], 0, ',', '.')) ?></td></tr><?php endforeach; ?>
+    </tbody></table></div>
+  </details>
+</section>
+<?php endif; ?>
 
 <?php if ($phanBo): ?>
 <section class="panel grading-dist">
