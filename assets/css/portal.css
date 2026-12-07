@@ -2132,7 +2132,6 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--secondary);
 /* Trang đăng nhập – đăng nhập nhanh (bản chạy thử) */
 .quick-login { margin-top: 20px; border-top: 1px dashed #cfdce8; padding-top: 14px; }
 .quick-login-title { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: var(--primary-dark); }
-.quick-login-title small { font-weight: 400; color: var(--muted); }
 .quick-login-list { list-style: none; margin: 0; padding: 0; border: 1px solid #e3eaf2; border-radius: 10px; max-height: 214px; overflow-y: auto; }
 .quick-login-list li + li { border-top: 1px solid #edf2f7; }
 .quick-login-list button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 12px; border: 0; background: #fff; text-align: left; cursor: pointer; font-size: 13px; color: var(--ink); }

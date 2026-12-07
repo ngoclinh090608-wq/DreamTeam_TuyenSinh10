@@ -50,7 +50,7 @@ function dang_nhap_nhanh(string $tab): void {
            ['hdrade', 'Hội đồng ra đề'], ['hdcoithi', 'Hội đồng coi thi'], ['catphach', 'Cán bộ cắt phách'],
            ['hdchamthi', 'Hội đồng chấm thi'], ['hdphuckhao', 'Hội đồng phúc khảo'], ['gvcn', 'Giáo viên chủ nhiệm']]; ?>
   <div class="quick-login">
-    <p class="quick-login-title">Đăng nhập nhanh <small>· bản chạy thử, mật khẩu 12345678</small></p>
+    <p class="quick-login-title">Đăng nhập nhanh</p>
     <ul class="quick-login-list">
       <?php foreach ($ds as [$ten, $nhan]): ?>
       <li><button type="button" data-demo-login="<?= e($tab) ?>" data-user="<?= e($ten) ?>" data-pass="12345678"><strong><?= e($nhan) ?></strong><code><?= e($ten) ?></code></button></li>
