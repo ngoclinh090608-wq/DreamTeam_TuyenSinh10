@@ -11,10 +11,15 @@ $filterRegion = $filterRegion ?? (is_string($_GET['khu_vuc'] ?? null) ? trim($_G
 $filterSchool = $filterSchool ?? (is_string($_GET['truong'] ?? null) ? trim($_GET['truong']) : 'all');
 $filterEducation = $filterEducation ?? (is_string($_GET['he_dao_tao'] ?? null) ? trim($_GET['he_dao_tao']) : 'all');
 $filterMethod = $filterMethod ?? (is_string($_GET['phuong_thuc'] ?? null) ? trim($_GET['phuong_thuc']) : 'all');
+$admissionYears = live_admission_years();
+$defaultYear = $admissionYears[0] ?? null;
+$filterYearRaw = is_string($_GET['nam'] ?? null) ? trim($_GET['nam']) : '';
+$filterYear = ($filterYearRaw !== '' && in_array((int)$filterYearRaw, $admissionYears, true)) ? (int)$filterYearRaw : $defaultYear;
+$yearParam = ($filterYear !== null && $filterYear !== $defaultYear) ? (string)$filterYear : null; // chỉ đưa lên URL khi khác năm mặc định
 $viewMode = $viewMode ?? ((isset($_GET['view']) && $_GET['view'] === 'table') ? 'table' : 'grid');
 
 // Retrieve all published admission notices (unfiltered base)
-$baseNotices = live_student_admission_info('');
+$baseNotices = live_student_admission_info('', ['year' => $filterYear]);
 $hasAnyAdmissionData = !empty($baseNotices);
 
 // Retrieve active list of notices
@@ -24,6 +29,7 @@ if (!isset($admissionNotices) || $admissionNotices === null) {
         'school' => $filterSchool,
         'education' => $filterEducation,
         'method' => $filterMethod,
+        'year' => $filterYear,
     ]);
 }
 
@@ -106,7 +112,7 @@ $admissionRoundState = static function (array $notice) use ($admissionWindows): 
     return ['open', 'Đang mở', $range];
 };
 $admissionFeeText = static fn(float $fee): string => $fee > 0 ? number_format($fee, 0, ',', '.') . ' đồng' : 'Theo quy định công lập';
-$hasAdvancedFilter = $filterRegion !== 'all' || $filterEducation !== 'all' || $filterMethod !== 'all';
+$hasAdvancedFilter = $filterRegion !== 'all' || $filterEducation !== 'all' || $filterMethod !== 'all' || $yearParam !== null;
 $schoolIcon = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 3 1 9l11 6 9-4.9V17h2V9L12 3Zm-7 9.2v4L12 20l7-3.8v-4L12 16l-7-3.8Z"/></svg>';
 ?>
 <div class="admission-portal-wrapper adm" data-admission-container data-active-region="<?= e($filterRegion) ?>">
@@ -148,6 +154,7 @@ $schoolIcon = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true
         <?php if ($filterRegion !== 'all'): ?><input type="hidden" name="khu_vuc" value="<?= e($filterRegion) ?>"><?php endif; ?>
         <?php if ($filterEducation !== 'all'): ?><input type="hidden" name="he_dao_tao" value="<?= e($filterEducation) ?>"><?php endif; ?>
         <?php if ($filterMethod !== 'all'): ?><input type="hidden" name="phuong_thuc" value="<?= e($filterMethod) ?>"><?php endif; ?>
+        <?php if ($yearParam !== null): ?><input type="hidden" name="nam" value="<?= e($yearParam) ?>"><?php endif; ?>
         <label class="adm-search-input">
           <span class="visually-hidden">Nhập tên trường cần tìm</span>
           <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 1 0 4.9 14.3l5.4 5.4 1.4-1.4-5.4-5.4A8 8 0 0 0 10 2Zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12Z"/></svg>
@@ -158,14 +165,21 @@ $schoolIcon = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true
       <div class="adm-advanced" id="adm-advanced"<?= $hasAdvancedFilter ? '' : ' hidden' ?>>
         <div class="adm-advanced-group" role="group" aria-label="Lọc theo khu vực tuyển sinh">
           <span class="adm-advanced-label">Khu vực</span>
-          <a href="<?= e(url($admissionPath, array_filter(['q' => $admissionSearch ?: null]))) ?>" class="region-chip<?= $filterRegion === 'all' ? ' active' : '' ?>" data-region-filter-btn="all" aria-pressed="<?= $filterRegion === 'all' ? 'true' : 'false' ?>">Tất cả</a>
+          <a href="<?= e(url($admissionPath, array_filter(['q' => $admissionSearch ?: null, 'nam' => $yearParam]))) ?>" class="region-chip<?= $filterRegion === 'all' ? ' active' : '' ?>" data-region-filter-btn="all" aria-pressed="<?= $filterRegion === 'all' ? 'true' : 'false' ?>">Tất cả</a>
           <?php foreach ($distinctRegions as $rCode => $rInfo): $rActive = ($filterRegion === $rCode || $filterRegion === $rInfo['name']); ?>
-            <a href="<?= e(url($admissionPath, array_filter(['khu_vuc' => $rCode, 'q' => $admissionSearch ?: null]))) ?>" class="region-chip<?= $rActive ? ' active' : '' ?>" data-region-filter-btn="<?= e($rCode) ?>" aria-pressed="<?= $rActive ? 'true' : 'false' ?>" title="<?= e($rInfo['districts']) ?>"><?= e($rInfo['name']) ?></a>
+            <a href="<?= e(url($admissionPath, array_filter(['khu_vuc' => $rCode, 'q' => $admissionSearch ?: null, 'nam' => $yearParam]))) ?>" class="region-chip<?= $rActive ? ' active' : '' ?>" data-region-filter-btn="<?= e($rCode) ?>" aria-pressed="<?= $rActive ? 'true' : 'false' ?>" title="<?= e($rInfo['districts']) ?>"><?= e($rInfo['name']) ?></a>
           <?php endforeach; ?>
         </div>
         <form method="get" action="<?= e(url($admissionPath)) ?>" class="adm-advanced-group">
           <?php if ($admissionSearch !== ''): ?><input type="hidden" name="q" value="<?= e($admissionSearch) ?>"><?php endif; ?>
           <?php if ($filterRegion !== 'all'): ?><input type="hidden" name="khu_vuc" value="<?= e($filterRegion) ?>"><?php endif; ?>
+          <?php if ($admissionYears): ?>
+          <label>Năm tuyển sinh
+            <select name="nam" onchange="this.form.submit()" data-admission-year>
+              <?php foreach ($admissionYears as $y): ?><option value="<?= $y ?>"<?= $filterYear === $y ? ' selected' : '' ?>><?= $y ?><?= $y === $defaultYear ? ' (hiện hành)' : '' ?></option><?php endforeach; ?>
+            </select>
+          </label>
+          <?php endif; ?>
           <label>Hệ đào tạo
             <select name="he_dao_tao" onchange="this.form.submit()">
               <option value="all">Tất cả</option>

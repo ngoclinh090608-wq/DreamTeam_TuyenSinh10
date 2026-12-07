@@ -206,6 +206,15 @@ function live_student_dashboard(string $studentId): ?array {
 }
 
 /** Published admission notices for the student's read-only information page (UC01). */
+/** Các năm có thông tin tuyển sinh đã công bố, mới nhất trước. */
+function live_admission_years(): array {
+    try {
+        if (!live_available()) return [];
+        return array_map('intval', db()->query("SELECT DISTINCT d.namTuyenSinh FROM ThongTinTuyenSinh i JOIN DotTuyenSinh d ON d.maDot=i.maDot
+            WHERE i.trangThaiCongBo='Đã công bố' ORDER BY d.namTuyenSinh DESC")->fetchAll(PDO::FETCH_COLUMN));
+    } catch (Throwable $e) { error_log('admission years: ' . $e->getMessage()); return []; }
+}
+
 function live_student_admission_info(string $query = '', array $filters = []): ?array {
     try {
         if (live_available()) {
@@ -217,15 +226,21 @@ function live_student_admission_info(string $query = '', array $filters = []): ?
                     JOIN TruongTHPT p ON p.maTruongTHPT=i.maTruongTHPT
                     JOIN KhuVuc k ON k.maKhuVuc=p.maKhuVuc
                     JOIN DotTuyenSinh d ON d.maDot=i.maDot
-                    WHERE i.trangThaiCongBo='Đã công bố'
-                      AND d.namTuyenSinh = (SELECT MAX(d2.namTuyenSinh) FROM ThongTinTuyenSinh i2
-                                            JOIN DotTuyenSinh d2 ON d2.maDot=i2.maDot WHERE i2.trangThaiCongBo='Đã công bố')";
+                    WHERE i.trangThaiCongBo='Đã công bố'";
             $params = [];
+            // Mặc định chỉ năm tuyển sinh mới nhất; bộ lọc 'year' chọn năm khác.
+            if (isset($filters['year']) && ctype_digit((string)$filters['year'])) {
+                $sql .= " AND d.namTuyenSinh = ?";
+                $params[] = (int)$filters['year'];
+            } else {
+                $sql .= " AND d.namTuyenSinh = (SELECT MAX(d2.namTuyenSinh) FROM ThongTinTuyenSinh i2
+                                            JOIN DotTuyenSinh d2 ON d2.maDot=i2.maDot WHERE i2.trangThaiCongBo='Đã công bố')";
+            }
             $trimmedQuery = trim($query);
             if ($trimmedQuery !== '') {
                 $sql .= " AND (p.tenTruongTHPT LIKE ? ESCAPE '!' OR p.maTruongTHPT LIKE ? ESCAPE '!' OR k.tenKhuVuc LIKE ? ESCAPE '!' OR k.quanHuyen LIKE ? ESCAPE '!' OR i.heDaoTao LIKE ? ESCAPE '!' OR i.phuongThucTuyenSinh LIKE ? ESCAPE '!')";
                 $like = '%' . str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $trimmedQuery) . '%';
-                $params = array_fill(0, 6, $like);
+                array_push($params, ...array_fill(0, 6, $like));
             }
             if (!empty($filters['region']) && $filters['region'] !== 'all') {
                 $sql .= " AND (k.maKhuVuc = ? OR k.tenKhuVuc = ?)";
