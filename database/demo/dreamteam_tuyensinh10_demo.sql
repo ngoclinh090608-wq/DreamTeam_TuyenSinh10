@@ -5580,7 +5580,7 @@ CREATE TABLE `GiaDinhThiSinh` (
   `hoTen` varchar(100) NOT NULL DEFAULT '',
   `namSinh` smallint(6) DEFAULT NULL,
   `dienThoai` varchar(20) NOT NULL DEFAULT ''
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Đang đổ dữ liệu cho bảng `GiaDinhThiSinh`
@@ -10856,7 +10856,7 @@ CREATE TABLE `HocTapTHCS` (
   `diemTrungBinh` decimal(4,2) DEFAULT NULL,
   `hocLuc` varchar(30) NOT NULL DEFAULT '',
   `hanhKiem` varchar(30) NOT NULL DEFAULT ''
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Đang đổ dữ liệu cho bảng `HocTapTHCS`
@@ -19696,7 +19696,7 @@ CREATE TABLE `KetQuaChamThi` (
   `trangThaiCongBo` varchar(50) NOT NULL DEFAULT 'Chưa công bố',
   `thoiDiemCongBo` datetime DEFAULT NULL,
   `maBaiThi` varchar(20) NOT NULL
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Đang đổ dữ liệu cho bảng `KetQuaChamThi`
@@ -24596,7 +24596,7 @@ CREATE TABLE `KetQuaPhucKhao` (
   `ketLuan` varchar(100) NOT NULL,
   `ngayHoanThanh` datetime NOT NULL DEFAULT current_timestamp(),
   `maCanBo` varchar(20) NOT NULL
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -24623,7 +24623,7 @@ CREATE TABLE `KetQuaXetTuyen` (
   `diemXetTuyen` decimal(5,2) DEFAULT NULL,
   `trangThaiXetTuyen` varchar(30) NOT NULL DEFAULT 'Chưa xét',
   `maTruongTHPT` varchar(20) DEFAULT NULL
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
@@ -24694,7 +24694,7 @@ CREATE TABLE `LichSuChinhSuaDiem` (
   `nguoiThucHien` varchar(100) NOT NULL,
   `lyDoChinhSua` varchar(255) NOT NULL,
   `maKetQuaChamThi` varchar(20) NOT NULL
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Đang đổ dữ liệu cho bảng `LichSuChinhSuaDiem`
@@ -24933,7 +24933,7 @@ CREATE TABLE `MonThi` (
   `maMonThi` varchar(20) NOT NULL,
   `tenMonThi` varchar(100) NOT NULL,
   `thangDiem` decimal(5,2) NOT NULL
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Đang đổ dữ liệu cho bảng `MonThi`
@@ -24959,7 +24959,7 @@ CREATE TABLE `NguyenVong` (
   `ngayDangKy` datetime NOT NULL DEFAULT current_timestamp(),
   `trangThaiNguyenVong` varchar(30) NOT NULL DEFAULT 'Chờ xử lý',
   `lopChuyen` varchar(50) NOT NULL DEFAULT 'Thường'
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Đang đổ dữ liệu cho bảng `NguyenVong`
@@ -30277,7 +30277,7 @@ CREATE TABLE `PhanPhongThi` (
   `maPhong` varchar(20) NOT NULL,
   `ngayPhan` datetime NOT NULL DEFAULT current_timestamp(),
   `trangThai` varchar(30) NOT NULL
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Đang đổ dữ liệu cho bảng `PhanPhongThi`
@@ -32048,7 +32048,7 @@ CREATE TABLE `PhongThi` (
   `tenPhong` varchar(100) NOT NULL,
   `sucChua` int(11) NOT NULL,
   `maDiemThi` varchar(20) NOT NULL
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Đang đổ dữ liệu cho bảng `PhongThi`
@@ -32131,7 +32131,7 @@ CREATE TABLE `QuyDinhNguyenVong` (
   `thoiGianBatDau` datetime NOT NULL,
   `thoiGianKetThuc` datetime NOT NULL,
   `ghiChu` varchar(255) DEFAULT NULL
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Đang đổ dữ liệu cho bảng `QuyDinhNguyenVong`
@@ -32159,7 +32159,7 @@ CREATE TABLE `TaiKhoan` (
   `khoaDen` datetime DEFAULT NULL,
   `lanDangNhapCuoi` datetime DEFAULT NULL,
   `ngayTao` datetime NOT NULL DEFAULT current_timestamp()
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Đang đổ dữ liệu cho bảng `TaiKhoan`
@@ -32193,7 +32193,7 @@ CREATE TABLE `ThiSinh` (
   `dieuKienDuThi` tinyint(1) NOT NULL DEFAULT 0,
   `trangThaiDangKyDuThi` varchar(50) NOT NULL DEFAULT 'Chưa duyệt',
   `maTruongTHCS` varchar(20) NOT NULL
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Đang đổ dữ liệu cho bảng `ThiSinh`
@@ -33970,7 +33970,7 @@ CREATE TABLE `ThongTinTuyenSinh` (
   `trangThaiCongBo` varchar(50) NOT NULL DEFAULT 'Chưa công bố',
   `maTruongTHPT` varchar(20) NOT NULL,
   `maDot` varchar(20) NOT NULL
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Đang đổ dữ liệu cho bảng `ThongTinTuyenSinh`
@@ -33994,7 +33994,7 @@ CREATE TABLE `TinhTrangNhapHoc` (
   `maKetQua` varchar(20) NOT NULL,
   `trangThaiNhapHoc` varchar(40) NOT NULL DEFAULT 'Chưa xác nhận',
   `thoiGianXacNhanNhapHoc` datetime DEFAULT NULL
-) ;
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
 
