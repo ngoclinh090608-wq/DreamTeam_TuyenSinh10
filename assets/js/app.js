@@ -247,3 +247,7 @@
     });
   }
 })();
+// Form lọc tự gửi khi đổi lựa chọn (vd: năm tuyển sinh ở trang Công bố điểm thi).
+document.querySelectorAll('form[data-auto-submit] select').forEach((sel) => {
+  sel.addEventListener('change', () => sel.form.requestSubmit ? sel.form.requestSubmit() : sel.form.submit());
+});

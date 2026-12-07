@@ -38,6 +38,12 @@ try {
     error_log('UC15: ' . $e->getMessage());
     $loiHeThong = $loiHeThong ?? 'Không thể truy xuất dữ liệu kết quả chấm thi. Vui lòng thử lại sau.';
 }
+// Lọc bảng tình trạng theo năm: mặc định năm mới nhất, có lựa chọn "Tất cả các năm".
+$dsNam = array_values(array_unique(array_map(fn($t) => (int)$t['nam'], $tongQuan)));
+rsort($dsNam);
+$namLoc = ui_input('nam');
+if ($namLoc !== 'all' && !in_array((int)$namLoc, $dsNam, true)) $namLoc = $dsNam ? (string)$dsNam[0] : 'all';
+$tongQuanLoc = $namLoc === 'all' ? $tongQuan : array_values(array_filter($tongQuan, fn($t) => (string)$t['nam'] === $namLoc));
 $tenKy = $tenMon = '';
 foreach ($dsKyThi as $k) if ($k['maKyThi'] === $maKyThi) $tenKy = $k['tenKyThi'];
 foreach ($dsMonThi as $m) if ($m['maMonThi'] === $maMonThi) $tenMon = $m['tenMonThi'];
@@ -103,17 +109,26 @@ if ($loiHeThong) ui_notice('error', $loiHeThong);
 <?php endif; ?>
 
 <section class="panel table-panel">
-  <div class="table-toolbar"><div class="table-title"><h2>Tình trạng công bố theo môn</h2><p>Bấm “Chọn” để tra cứu nhanh một môn.</p></div></div>
+  <div class="table-toolbar"><div class="table-title"><h2>Tình trạng công bố theo môn</h2><p>Bấm “Chọn” để tra cứu nhanh một môn.</p></div>
+    <form method="get" class="toolbar-right" data-auto-submit>
+      <?php if ($daChon): ?><input type="hidden" name="kyThi" value="<?= e($maKyThi) ?>"><input type="hidden" name="monThi" value="<?= e($maMonThi) ?>"><input type="hidden" name="xem" value="1"><?php endif; ?>
+      <label for="loc-nam" class="muted">Năm tuyển sinh</label>
+      <select id="loc-nam" name="nam">
+        <?php foreach ($dsNam as $n): ?><option value="<?= $n ?>"<?= $namLoc === (string)$n ? ' selected' : '' ?>><?= $n ?></option><?php endforeach; ?>
+        <option value="all"<?= $namLoc === 'all' ? ' selected' : '' ?>>Tất cả các năm</option>
+      </select>
+      <noscript><button class="btn btn-outline btn-sm" type="submit">Lọc</button></noscript>
+    </form></div>
   <div class="table-scroll"><table class="data-table">
     <thead><tr><th>Kỳ thi</th><th>Môn thi</th><th>Đã chấm</th><th>Đã công bố</th><th>Trạng thái công bố</th><th></th></tr></thead>
     <tbody>
-    <?php if (!$tongQuan): ?><tr><td colspan="6" class="muted center">Chưa có bài thi nào.</td></tr><?php endif; ?>
-    <?php foreach ($tongQuan as $t): $chon = $t['maKyThi'] === $maKyThi && $t['maMonThi'] === $maMonThi && $daChon; ?>
+    <?php if (!$tongQuanLoc): ?><tr><td colspan="6" class="muted center">Chưa có bài thi nào.</td></tr><?php endif; ?>
+    <?php foreach ($tongQuanLoc as $t): $chon = $t['maKyThi'] === $maKyThi && $t['maMonThi'] === $maMonThi && $daChon; ?>
       <tr<?= $chon ? ' class="ui-row-on"' : '' ?>><td><?= e(catalog_display_name((string)$t['tenKyThi'])) ?></td><td><strong><?= e($t['tenMonThi']) ?></strong></td>
         <td><?= $t['daCham'] ?>/<?= $t['tong'] ?><?= $t['chuaCham'] ? ' <span class="status status-pending">còn ' . $t['chuaCham'] . ' chưa chấm</span>' : '' ?></td>
         <td><?= $t['daCongBo'] ?>/<?= $t['tong'] ?></td>
         <td><?= ui_status_badge($t['trangThai']) ?></td>
-        <td><a class="btn btn-outline btn-sm" href="?<?= e(http_build_query(['kyThi' => $t['maKyThi'], 'monThi' => $t['maMonThi'], 'xem' => 1])) ?>">Chọn</a></td></tr>
+        <td><a class="btn btn-outline btn-sm" href="?<?= e(http_build_query(['kyThi' => $t['maKyThi'], 'monThi' => $t['maMonThi'], 'xem' => 1, 'nam' => $namLoc])) ?>">Chọn</a></td></tr>
     <?php endforeach; ?>
     </tbody>
   </table></div>

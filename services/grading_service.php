@@ -296,7 +296,7 @@ function grading_fmt_khoang(float $v): string {
 /** Tổng quan từng phạm vi công bố (kỳ thi × môn thi). */
 function layTongQuanCongBo(): array {
     $rows = db()->query(
-        "SELECT kt.maKyThi, kt.tenKyThi, m.maMonThi, m.tenMonThi,
+        "SELECT kt.maKyThi, kt.tenKyThi, YEAR(kt.thoiGianKetThuc) AS nam, m.maMonThi, m.tenMonThi,
                 COUNT(b.maBaiThi) AS tong,
                 SUM(k.maKetQuaChamThi IS NOT NULL AND b.trangThaiCham = 'Đã chấm') AS daCham,
                 SUM(k.maKetQuaChamThi IS NULL OR b.trangThaiCham <> 'Đã chấm') AS chuaCham,
@@ -306,8 +306,8 @@ function layTongQuanCongBo(): array {
          JOIN KyThi kt ON kt.maKyThi = b.maKyThi
          JOIN MonThi m ON m.maMonThi = b.maMonThi
          LEFT JOIN KetQuaChamThi k ON k.maBaiThi = b.maBaiThi
-         GROUP BY kt.maKyThi, kt.tenKyThi, m.maMonThi, m.tenMonThi
-         ORDER BY kt.maKyThi, m.maMonThi"
+         GROUP BY kt.maKyThi, kt.tenKyThi, nam, m.maMonThi, m.tenMonThi
+         ORDER BY nam DESC, kt.maKyThi, m.maMonThi"
     )->fetchAll();
     foreach ($rows as &$r) {
         foreach (['tong', 'daCham', 'chuaCham', 'daCongBo', 'chuaCongBo'] as $c) $r[$c] = (int)$r[$c];
