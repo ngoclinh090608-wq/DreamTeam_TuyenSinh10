@@ -35,6 +35,7 @@ const QUYEN_MODULE = [
     'papers'         => ['CAT_PHACH'],                               // UC9 tra cứu lô bài thi, mã phách
     'grading'        => ['HD_CHAM_THI'],                             // UC5, UC12–UC14
     'appeals'        => ['HOC_SINH', 'HD_PHUC_KHAO'],                // UC16, UC18
+    'appeals-result' => ['HD_PHUC_KHAO'],                            // UC16 nhập kết quả phúc khảo
     'admission'      => ['HD_TUYEN_SINH'],                           // UC17 xét tuyển
     'enrollment'     => ['HOC_SINH', 'HD_TUYEN_SINH'],               // UC19, UC20 nhập học
     'publication'    => ['BAN_TUYEN_SINH', 'HD_TUYEN_SINH'],         // UC15 công bố điểm, UC22 công bố kết quả tuyển sinh
@@ -81,7 +82,9 @@ function dashboard_quick_links(?array $user): array {
         ['grading', 'grading/lich-su.php', 'Lịch sử chỉnh sửa điểm', 'Tra cứu các lần điều chỉnh', '↺', null],
         ['grading', 'grading/cap-nhat.php', 'Cập nhật điểm', 'Điều chỉnh kết quả chấm thi', '✓', null],
         ['grading', 'grading/thong-ke.php', 'Thống kê điểm', 'Theo dõi kết quả chấm thi', '▥', null],
-        ['appeals', 'appeals/', 'Phúc khảo', 'Theo dõi yêu cầu phúc khảo', '↺', null],
+        ['appeals', 'appeals/', 'Phúc khảo', 'Theo dõi yêu cầu phúc khảo', '↺', ['HOC_SINH']],
+        ['appeals', 'appeals/', 'Tiếp nhận đơn phúc khảo', 'Ghi nhận đơn học sinh nộp tại trường', '↺', ['HD_PHUC_KHAO']],
+        ['appeals-result', 'appeals/ket-qua.php', 'Nhập kết quả phúc khảo', 'Chấm lại và lưu kết quả phúc khảo', '✓', null],
         ['admission', 'admission/', 'Xét tuyển nguyện vọng', 'Xử lý kết quả xét tuyển', '◇', null],
         ['enrollment', 'enrollment/', 'Nhập học', 'Theo dõi tình trạng nhập học', '☑', null],
         ['publication', 'publication/diem-thi.php', 'Công bố điểm thi', 'Quản lý trạng thái công bố điểm', '◉', ['BAN_TUYEN_SINH']],

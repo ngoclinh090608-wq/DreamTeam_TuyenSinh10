@@ -90,14 +90,14 @@ req_id = sql("SELECT maYeuCau FROM YeuCauPhucKhao WHERE maBaiThi='QA_PA2'")
 assert sql("SELECT maThiSinh FROM YeuCauPhucKhao WHERE maYeuCau='" + req_id + "'") == 'QA_A'
 assert req_id not in request(login('qa_student_b'), '/appeals/')[1]
 print('PASS HTTP UC18: student read-only, council intake by SBD, CSRF, duplicate, output escaping and isolation')
-_, page, _ = request(council, '/appeals/')
+_, page, _ = request(council, '/appeals/ket-qua.php?ma=' + req_id)
 form = {'action': 'complete', 'request': req_id, 'score': '8.5', 'conclusion': 'Rechecked', 'evidence': 'Checked scan', 'minutes': 'Council approved', 'csrf_token': 'bad'}
-assert 'không hợp lệ' in request(council, '/appeals/', form)[1]
+assert 'không hợp lệ' in request(council, '/appeals/ket-qua.php?ma=' + req_id, form)[1]
 assert sql("SELECT COUNT(*) FROM KetQuaPhucKhao WHERE maYeuCau='" + req_id + "'") == '0'
 form['csrf_token'] = token(page)
-_, saved, _ = request(council, '/appeals/', form)
+_, saved, _ = request(council, '/appeals/ket-qua.php?ma=' + req_id, form)
 assert 'Đã lưu kết quả' in saved and '8.50' in saved
-assert 'đã được xử lý' in request(council, '/appeals/', form)[1]
+assert 'đã được xử lý' in request(council, '/appeals/ket-qua.php?ma=' + req_id, form)[1]
 assert '8.50' in request(student, '/results/')[1]
 print('PASS HTTP UC16: assigned council, CSRF, persisted score, duplicate rejection, UC04 reflects final score')
 admin = login('bantuyensinh', 'dreamteam2026')

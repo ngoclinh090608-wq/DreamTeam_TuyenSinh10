@@ -14,9 +14,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$isStudent && ui_input('action') === 'receive') {
                 $id = appeal_receive_at_school($user, ui_input('sbd'), ui_input('subject'), ui_input('reason'));
                 flash_set('success', 'Đã tiếp nhận đơn phúc khảo ' . $id . '.');
-            } elseif (!$isStudent && ui_input('action') === 'complete') {
-                appeal_complete($user, ui_input('request'), ui_input('score'), ui_input('conclusion'), ui_input('evidence'), ui_input('minutes'));
-                flash_set('success', 'Đã lưu kết quả, minh chứng, biên bản và cập nhật điểm phúc khảo.');
             } else throw new BusinessException('Thao tác không hợp lệ với vai trò của bạn.');
             ui_redirect('appeals/');
         } catch (BusinessException $e) { $error = $e->getMessage(); }
@@ -29,7 +26,7 @@ try {
     else $subjects = db()->query('SELECT maMonThi, tenMonThi FROM MonThi ORDER BY maMonThi')->fetchAll();
 } catch (BusinessException $e) { $error = $e->getMessage(); }
 catch (Throwable $e) { error_log('appeal read: ' . $e->getMessage()); $error = 'Không thể tải dữ liệu phúc khảo. Vui lòng thử lại.'; }
-ui_page_start('appeals', $isStudent ? 'Kết quả phúc khảo' : 'Kết quả phúc khảo', 'Phúc khảo điểm thi', $isStudent ? 'Xem kết quả phúc khảo các bài thi của bạn. Đơn phúc khảo được nộp trực tiếp tại trường.' : 'Tiếp nhận đơn phúc khảo nộp tại trường và xử lý yêu cầu của kỳ thi được phân công.');
+ui_page_start('appeals', $isStudent ? 'Kết quả phúc khảo' : 'Tiếp nhận đơn phúc khảo', 'Phúc khảo điểm thi', $isStudent ? 'Xem kết quả phúc khảo các bài thi của bạn. Đơn phúc khảo được nộp trực tiếp tại trường.' : 'Tiếp nhận đơn phúc khảo nộp tại trường và xử lý yêu cầu của kỳ thi được phân công.');
 ui_flashes(); if ($error) ui_notice('error', $error);
 ?>
 <?php if ($isStudent): ?>
@@ -89,16 +86,8 @@ ui_flashes(); if ($error) ui_notice('error', $error);
 <?php if ($row['diemSauPhucKhao'] !== null): ?>
 <p>Điểm trước phúc khảo: <strong><?= e(number_format((float)$row['diemTruocPhucKhao'], 2)) ?></strong> · Điểm sau phúc khảo: <strong><?= e(number_format((float)$row['diemSauPhucKhao'], 2)) ?></strong></p>
 <p>Kết luận: <?= e($row['ketLuan']) ?></p><p>Minh chứng: <?= e($row['minhChung'] ?? '') ?></p><p>Biên bản: <?= e($row['bienBan'] ?? '') ?></p>
-<?php elseif (!$isStudent && $row['trangThai'] === 'Chờ xử lý'): $formId = 'pk-' . $row['maYeuCau']; ?>
-<details><summary>Nhập kết quả phúc khảo</summary><form method="post">
-<?= csrf_field() ?><input type="hidden" name="action" value="complete"><input type="hidden" name="request" value="<?= e($row['maYeuCau']) ?>">
-<div class="field"><label for="<?= e($formId) ?>-score">Điểm sau phúc khảo (0 – <?= e($row['thangDiem']) ?>, bước <?= e((string)GRADING_BUOC_DIEM) ?>)</label><input id="<?= e($formId) ?>-score" name="score" type="number" min="0" max="<?= e($row['thangDiem']) ?>" step="<?= e((string)GRADING_BUOC_DIEM) ?>" required></div>
-<div class="field"><label for="<?= e($formId) ?>-conclusion">Kết luận</label><input id="<?= e($formId) ?>-conclusion" name="conclusion" maxlength="100" required></div>
-<p>Biên bản và minh chứng chỉ bắt buộc khi điểm thay đổi.</p>
-<div class="field"><label for="<?= e($formId) ?>-evidence">Thông tin minh chứng đã đối chiếu</label><textarea id="<?= e($formId) ?>-evidence" name="evidence" maxlength="255"></textarea></div>
-<div class="field"><label for="<?= e($formId) ?>-minutes">Nội dung biên bản</label><textarea id="<?= e($formId) ?>-minutes" name="minutes" maxlength="1000"></textarea></div>
-<button type="submit" class="btn btn-primary">Xác nhận lưu kết quả phúc khảo</button>
-</form></details>
+<?php elseif (!$isStudent && $row['trangThai'] === 'Chờ xử lý'): ?>
+<p><a class="btn btn-primary btn-sm" href="<?= e(url('appeals/ket-qua.php', ['ma' => $row['maYeuCau']])) ?>">Nhập kết quả phúc khảo →</a></p>
 <?php endif; ?></article>
 <?php endforeach; ?>
 <?php endif; ?>

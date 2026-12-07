@@ -21,6 +21,9 @@ if ($examAuthor) {
 if (has_role($sidebarUser, ['HD_COI_THI'])) {
     $nav_sections['TỔ CHỨC THI'] = [['assignments', 'Phân công coi thi', '⇆']];
 }
+if (has_role($sidebarUser, ['HD_PHUC_KHAO'])) {
+    $nav_sections['KẾT QUẢ'] = [['appeals', 'Tiếp nhận đơn phúc khảo', '↺'], ['appeals-result', 'Nhập kết quả phúc khảo', '✓']];
+}
 $isAdmissionsOffice = has_role($sidebarUser, ['BAN_TUYEN_SINH']);
 ?>
 <aside class="sidebar" id="sidebar">
@@ -34,6 +37,7 @@ $isAdmissionsOffice = has_role($sidebarUser, ['BAN_TUYEN_SINH']);
        'exam' => $examAuthor ? 'exam/phan-cong-ra-de.php' : 'exam/',
        'publication' => $isAdmissionsOffice ? 'publication/diem-thi.php' : 'publication/tuyen-sinh.php',
        'publication-approval' => 'publication/tuyen-sinh.php',
+       'appeals-result' => 'appeals/ket-qua.php',
        default => $navKey . '/',
    };
    if ($navKey === 'publication') {

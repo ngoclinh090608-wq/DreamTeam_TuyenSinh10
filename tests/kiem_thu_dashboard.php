@@ -10,7 +10,7 @@ $expected = [
     'HD_COI_THI' => ['assignments/'],
     'HD_CHAM_THI' => ['grading/nhap-diem.php','grading/lich-su.php','grading/cap-nhat.php','grading/thong-ke.php'],
     'CAT_PHACH' => ['papers/'],
-    'HD_PHUC_KHAO' => ['appeals/'],
+    'HD_PHUC_KHAO' => ['appeals/','appeals/ket-qua.php'],
     'HD_RA_DE' => ['exam/phan-cong-ra-de.php'],
     'QUAN_TRI' => [],
 ];
