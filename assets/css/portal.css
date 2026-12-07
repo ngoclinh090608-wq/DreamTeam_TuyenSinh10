@@ -1996,9 +1996,6 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--secondary);
 /* ===== Phúc khảo ===== */
 .appeal-guide { margin-top: 4px; }
 .appeal-deadlines { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.appeal-deadlines li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; color: var(--muted); }
-.appeal-deadlines li strong { color: var(--ink); }
-.appeal-deadlines li span { color: var(--primary-dark); font-weight: 600; }
 .appeal-intake { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; align-items: end; }
 .appeal-intake-reason, .appeal-intake > .btn { grid-column: 1 / -1; }
 .appeal-intake > .btn { justify-self: start; }
@@ -2061,3 +2058,12 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--secondary);
 .appeal-card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 8px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
 .appeal-card-head h3 { margin: 0; font-size: 16px; }
 .appeal-card-actions { margin-top: 10px; }
+.appeal-deadlines li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 16px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 10px; font-size: 14px; }
+.appeal-deadline-subject { display: flex; flex-direction: column; gap: 2px; }
+.appeal-deadline-subject strong { color: var(--ink); font-size: 15px; }
+.appeal-deadline-subject small { color: var(--muted); font-size: 13px; }
+.appeal-deadline-state { display: inline-flex; flex-direction: column; align-items: flex-end; padding: 6px 12px; border-radius: 8px; font-weight: 600; font-size: 13px; }
+.appeal-deadline-state small { font-weight: 400; font-size: 12px; opacity: .85; }
+.appeal-deadline-state.is-sent { background: #e8f5ee; color: #23784f; }
+.appeal-deadline-state.is-open { background: #e7f0fb; color: var(--primary-dark); }
+.appeal-deadline-state.is-closed { background: #f1f2f4; color: var(--muted); }

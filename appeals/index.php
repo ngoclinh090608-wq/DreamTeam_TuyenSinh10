@@ -37,8 +37,10 @@ ui_flashes(); if ($error) ui_notice('error', $error);
 <section class="panel ui-mt"><div class="panel-heading"><div><h2>Thời hạn nộp đơn phúc khảo</h2><p>Theo từng bài thi đã công bố điểm (giờ Việt Nam).</p></div></div>
 <?php if (!$papers && !$error): ?><p class="muted">Chưa có bài thi được công bố điểm.</p><?php endif; ?>
 <ul class="appeal-deadlines"><?php foreach ($papers as $paper): $window = appeal_window($paper['thoiDiemCongBo']); ?>
-<li><strong><?= e($paper['tenMonThi']) ?></strong> · <?= e(catalog_display_name($paper['tenKyThi'])) ?> · Điểm <?= e(number_format((float)$paper['diemThi'], 2)) ?>
-<span><?php if ($paper['maYeuCau']): ?>Đã nộp đơn phúc khảo<?php elseif ($window['start']): ?><?= e($window['start']->format('d/m/Y H:i')) ?> – <?= e($window['end']->modify('-1 second')->format('d/m/Y H:i')) ?><?= $window['open'] ? ' · đang tiếp nhận' : ' · ngoài thời hạn' ?><?php else: ?>Chưa có lịch tiếp nhận<?php endif; ?></span></li>
+<li><div class="appeal-deadline-subject"><strong><?= e($paper['tenMonThi']) ?></strong><small><?= e(catalog_display_name($paper['tenKyThi'])) ?> · Điểm <?= e(number_format((float)$paper['diemThi'], 2)) ?></small></div>
+<?php if ($paper['maYeuCau']): ?><span class="appeal-deadline-state is-sent">Đã nộp đơn · <?= e($paper['maYeuCau']) ?></span>
+<?php elseif ($window['start']): ?><span class="appeal-deadline-state <?= $window['open'] ? 'is-open' : 'is-closed' ?>"><?= $window['open'] ? 'Đang tiếp nhận' : 'Ngoài thời hạn' ?><small><?= e($window['start']->format('d/m/Y')) ?> – <?= e($window['end']->modify('-1 second')->format('d/m/Y')) ?></small></span>
+<?php else: ?><span class="appeal-deadline-state is-closed">Chưa có lịch tiếp nhận</span><?php endif; ?></li>
 <?php endforeach; ?></ul></section>
 <?php else: ?>
 <section class="panel ui-mt"><div class="panel-heading"><div><h2>Tiếp nhận đơn phúc khảo</h2><p>Nhập đơn học sinh nộp tại trường. Hệ thống kiểm tra điểm đã công bố, thời hạn 7 ngày và đơn trùng.</p></div></div>
