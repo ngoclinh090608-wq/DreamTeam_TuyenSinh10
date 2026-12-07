@@ -51,6 +51,12 @@
    $$('[data-login-tab]').forEach(t=>{const active=t===tab;t.classList.toggle('active',active);t.setAttribute('aria-selected',String(active));});
    ['student','admin'].forEach(t=>{const el=$('#'+t+'-panel');if(el)el.hidden=t!==which;});
  }));
+ // Quản trị tài khoản: chọn vai trò Học sinh thì nhập mã thí sinh, vai trò khác thì chọn cán bộ liên kết
+ $$('[data-acc-role]').forEach(sel=>{
+   const form=sel.closest('form');
+   const sync=()=>{const hs=sel.value==='HOC_SINH';form.querySelectorAll('[data-acc-link]').forEach(el=>{el.hidden=(el.dataset.accLink==='student')!==hs;});};
+   sel.addEventListener('change',sync);sync();
+ });
  // Tài khoản dùng thử: chuyển đúng tab, điền tên đăng nhập + mật khẩu, đưa con trỏ tới nút Đăng nhập
  $$('[data-demo-login]').forEach(btn=>btn.addEventListener('click',()=>{
    const which=btn.dataset.demoLogin;

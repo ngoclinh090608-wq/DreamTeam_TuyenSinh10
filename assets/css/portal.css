@@ -2138,3 +2138,41 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--secondary);
 .quick-login-list button strong { font-weight: 600; }
 .quick-login-list button code { color: var(--primary-dark); background: #eaf2f8; border-radius: 5px; padding: 2px 7px; font-size: 12px; }
 .quick-login-list button:hover, .quick-login-list button:focus-visible { background: #f2f7fb; }
+
+/* Quản trị hệ thống – quản lý tài khoản */
+.acc-gap { margin-top: 20px; }
+.acc-sub { display: block; font-size: 12px; color: #8a9bab; margin-top: 2px; }
+.acc-empty { padding: 0 25px 23px; color: var(--muted); }
+.acc-filter { display: grid; grid-template-columns: minmax(220px, 2fr) 1.3fr 1fr .8fr auto; gap: 0 14px; align-items: end; padding: 0 25px 8px; }
+.acc-filter .field { margin-bottom: 14px; }
+.acc-filter .field input, .acc-filter .field select { height: 42px; font-size: 14px; }
+.acc-filter-actions { display: flex; gap: 8px; margin-bottom: 14px; }
+.acc-filter-actions .btn { min-height: 42px; }
+.acc-table td { vertical-align: middle; }
+.acc-role { display: inline-block; white-space: nowrap; border-radius: 6px; padding: 3px 9px; font-size: 12px; font-weight: 700; background: #eaf2f8; color: var(--primary-dark); border: 1px solid #d5e4f0; }
+.acc-role-quan-tri { background: #2d607f; color: #fff; border-color: #2d607f; }
+.acc-role-hoc-sinh { background: #f4f1fb; color: #5b4a8b; border-color: #e3dcf3; }
+.acc-status-locked { background: #fdecec; color: #b23b3b; }
+.acc-pager { align-items: center; border-top: 1px solid #edf1f6; }
+.acc-pages { display: flex; gap: 6px; }
+.acc-pages a, .acc-pages span { min-width: 32px; height: 32px; display: inline-grid; place-items: center; border-radius: 8px; border: 1px solid #dfe8f0; color: var(--primary-dark); font-weight: 700; padding: 0 8px; }
+.acc-pages span[aria-current] { background: var(--primary); border-color: var(--primary); color: #fff; }
+.acc-pages a:hover { background: #eef5fb; }
+.acc-roles td:first-child { white-space: nowrap; }
+.acc-roles td:last-child a { font-weight: 800; color: var(--primary-dark); }
+.acc-summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px 30px; align-items: center; }
+.acc-summary-main { display: flex; gap: 14px; align-items: center; }
+.acc-summary-main h2 { margin: 0 0 4px; font-size: 21px; }
+.acc-summary-main p { margin: 0; font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.acc-avatar { width: 52px; height: 52px; border-radius: 14px; background: #eaf2f8; color: var(--primary-dark); display: grid; place-items: center; font-size: 22px; font-weight: 800; flex: none; }
+.acc-facts { display: grid; grid-template-columns: repeat(4, auto); gap: 4px 28px; margin: 0; }
+.acc-facts dt { font-size: 12px; color: #8a9bab; font-weight: 700; }
+.acc-facts dd { margin: 2px 0 0; font-size: 14px; color: var(--ink); }
+.acc-form .field input, .acc-form .field select { font-size: 15px; }
+.acc-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+.acc-side { display: grid; gap: 20px; align-content: start; }
+.acc-btn-lock { color: #b23b3b; border-color: #efc4c4; }
+.acc-btn-lock:hover { background: #fdecec; }
+.acc-form [data-acc-link][hidden] { display: none; }
+@media (max-width: 1100px) { .acc-filter { grid-template-columns: 1fr 1fr; } .acc-facts { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 640px) { .acc-filter, .acc-form-grid, .acc-facts { grid-template-columns: 1fr; } }
