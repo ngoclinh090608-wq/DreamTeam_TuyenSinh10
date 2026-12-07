@@ -25,7 +25,7 @@ if ((!$isStudent && !$isPreview) || $owner === '') {
 $candidate = aspiration_get_candidate($owner);
 $candidateYear = aspiration_candidate_year($owner);
 $regulation = $candidateYear !== null ? aspiration_get_regulation($candidateYear) : null;
-$schools = aspiration_get_schools();
+$schools = aspiration_get_schools($candidateYear);
 
 if (!$candidate) {
     flash_set('error', 'Không tìm thấy thông tin hồ sơ thí sinh gắn với tài khoản này.');

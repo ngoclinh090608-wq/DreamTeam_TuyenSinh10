@@ -119,9 +119,10 @@ function layDanhSachTruongTHPT(?string $maDot = null): array {
                    i.maThongTin, i.chiTieuTuyenSinh, i.heDaoTao, i.phuongThucTuyenSinh, i.hocPhi, i.noiDungChiTiet
             FROM TruongTHPT p
             JOIN KhuVuc k ON k.maKhuVuc = p.maKhuVuc
-            LEFT JOIN ThongTinTuyenSinh i ON i.maTruongTHPT = p.maTruongTHPT AND i.trangThaiCongBo = \'Đã công bố\'';
+            ' . ($maDot !== null ? 'JOIN' : 'LEFT JOIN') . ' ThongTinTuyenSinh i ON i.maTruongTHPT = p.maTruongTHPT AND i.trangThaiCongBo = \'Đã công bố\'';
     $params = [];
     if ($maDot !== null) {
+        // Chỉ các trường có công bố tuyển sinh trong đợt của thí sinh (trường năm khác không được chọn).
         $sql .= ' AND i.maDot = ?';
         $params[] = $maDot;
     }
@@ -247,7 +248,7 @@ function kiemTraHopLeNguyenVong(array $account, array $dsTruongChon, bool $boQua
     }
 
     // 5. Kiểm tra trường THPT có tồn tại trong database
-    $truongHopLe = array_column(layDanhSachTruongTHPT(), 'maTruongTHPT');
+    $truongHopLe = array_column(layDanhSachTruongTHPT($thiSinh['maDot'] ?? null), 'maTruongTHPT');
     foreach ($activeWishes as $thuTu => $maTruong) {
         if (!in_array($maTruong, $truongHopLe, true)) {
             throw new BusinessException(TB_NV_TRUONG_KHONG_HOP_LE . " (Mã trường: {$maTruong})");
@@ -421,11 +422,19 @@ function aspiration_can_update(array $account, string $owner): bool {
 /**
  * Lấy danh sách trường THPT kèm thông tin khu vực và hệ đào tạo
  */
-function aspiration_get_schools(): array {
-    $st = db()->query('SELECT t.maTruongTHPT, t.tenTruongTHPT, t.maKhuVuc, k.tenKhuVuc
-                       FROM TruongTHPT t
-                       LEFT JOIN KhuVuc k ON k.maKhuVuc = t.maKhuVuc
-                       ORDER BY t.maTruongTHPT');
+function aspiration_get_schools(?int $namTuyenSinh = null): array {
+    $sql = 'SELECT t.maTruongTHPT, t.tenTruongTHPT, t.maKhuVuc, k.tenKhuVuc
+            FROM TruongTHPT t
+            LEFT JOIN KhuVuc k ON k.maKhuVuc = t.maKhuVuc';
+    $params = [];
+    if ($namTuyenSinh !== null) {
+        // Chỉ trường có công bố tuyển sinh trong năm của thí sinh.
+        $sql .= " WHERE EXISTS (SELECT 1 FROM ThongTinTuyenSinh i JOIN DotTuyenSinh d ON d.maDot = i.maDot
+                                WHERE i.maTruongTHPT = t.maTruongTHPT AND i.trangThaiCongBo = 'Đã công bố' AND d.namTuyenSinh = ?)";
+        $params[] = $namTuyenSinh;
+    }
+    $st = db()->prepare($sql . ' ORDER BY t.maTruongTHPT');
+    $st->execute($params);
     $rows = $st->fetchAll();
     $tracksInfo = aspiration_school_tracks();
     foreach ($rows as &$r) {
@@ -540,7 +549,7 @@ function aspiration_validate(string $maThiSinh, array $rawWishes, array $regulat
         throw new BusinessException("Số lượng nguyện vọng ({$count}) vượt quá quy định của Sở GD&ĐT (tối đa {$maxWishes} nguyện vọng).");
     }
 
-    $schoolsList = aspiration_get_schools();
+    $schoolsList = aspiration_get_schools(isset($regulation['namTuyenSinh']) ? (int)$regulation['namTuyenSinh'] : null);
     $schoolsById = [];
     foreach ($schoolsList as $sch) {
         $schoolsById[$sch['maTruongTHPT']] = $sch;
