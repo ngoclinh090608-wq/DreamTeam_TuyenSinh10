@@ -176,7 +176,7 @@ $schoolIcon = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true
           <?php if ($admissionYears): ?>
           <label>Năm tuyển sinh
             <select name="nam" onchange="this.form.submit()" data-admission-year>
-              <?php foreach ($admissionYears as $y): ?><option value="<?= $y ?>"<?= $filterYear === $y ? ' selected' : '' ?>><?= $y ?><?= $y === $defaultYear ? ' (hiện hành)' : '' ?></option><?php endforeach; ?>
+              <?php foreach ($admissionYears as $y): ?><option value="<?= $y ?>"<?= $filterYear === $y ? ' selected' : '' ?>><?= $y ?></option><?php endforeach; ?>
             </select>
           </label>
           <?php endif; ?>
