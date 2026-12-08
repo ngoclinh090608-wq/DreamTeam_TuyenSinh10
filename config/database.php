@@ -33,5 +33,8 @@ function db(): PDO {
         $pass,
         $options
     );
+    // Đồng bộ múi giờ MySQL với PHP để NOW()/CURRENT_TIMESTAMP lưu đúng giờ Việt Nam
+    $tz = (require __DIR__ . '/app.php')['timezone'] ?? 'Asia/Ho_Chi_Minh';
+    $pdo->exec("SET time_zone = '" . (new DateTimeImmutable('now', new DateTimeZone($tz)))->format('P') . "'");
     return $pdo;
 }
